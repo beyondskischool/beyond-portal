@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BEYOND PORTAL  -  VERSION v7.1  (Dec 6, 2026). Shown at the bottom of the menu. -->
+<!-- BEYOND PORTAL  -  VERSION v8  (Dec 6, 2026). Shown at the bottom of the menu. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -21,7 +21,7 @@
 <style>
 :root{--navy:#010f69;--navy2:#0a1a8a;--red:#d40000;--bg:#f3f5fb;--line:#dfe3f1;--ink:#0b1033;--mute:#5a6080;--r:16px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;touch-action:manipulation}
+html,body{height:100%;touch-action:manipulation;overscroll-behavior-y:contain}
 button,.row{touch-action:manipulation}
 body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
 h1,h2,h3,.brand{font-family:Montserrat,Inter,sans-serif;font-weight:800;letter-spacing:.02em}
@@ -34,12 +34,13 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .on-navy .brand i{color:#fff;opacity:.85}
 
 /* sign-in */
-#login{min-height:100%;display:grid;grid-template-columns:1fr}
-.login-side{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 28px) 24px 28px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px}
-.login-side img{width:120px;height:auto}
-.login-side .brand{font-size:28px}
+#login{height:100vh;height:100dvh;overflow:hidden;display:grid;grid-template-rows:auto 1fr;grid-template-columns:1fr}
+.login-side{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 2vh) 24px 2.4vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px}
+.login-side img{width:auto;height:clamp(48px,11vh,110px)}
+.login-side .brand{font-size:clamp(20px,3.4vh,28px)}
+.login-side{gap:1.2vh!important}
 .login-side p{opacity:.8;font-size:14px}
-.login-main{padding:24px 20px calc(env(safe-area-inset-bottom) + 28px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+.login-main{padding:2vh 20px calc(env(safe-area-inset-bottom) + 2vh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;min-height:0}
 .login-main h2{font-size:20px;color:var(--navy)}
 .dots{display:flex;gap:14px}
 .dots span{width:16px;height:16px;border-radius:50%;border:2px solid var(--navy);transition:.12s}
@@ -48,10 +49,11 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .dots.err{animation:shake .35s}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 .msg{min-height:20px;font-size:14px;color:var(--red);text-align:center;font-weight:500}
-.pad{display:grid;grid-template-columns:repeat(3,76px);gap:12px}
-.pad button{touch-action:manipulation;user-select:none;-webkit-user-select:none;height:64px;border-radius:50%;background:#fff;border:1px solid var(--line);font:700 22px Montserrat,sans-serif;color:var(--navy);box-shadow:0 1px 0 var(--line);transition:.08s}
+.pad{display:grid;grid-template-columns:repeat(3,clamp(64px,9.5vh,84px));gap:clamp(8px,1.6vh,14px)}
+.pad button{touch-action:manipulation;user-select:none;-webkit-user-select:none;height:clamp(56px,8.4vh,72px);border-radius:50%;background:#fff;border:1px solid var(--line);font:700 22px Montserrat,sans-serif;color:var(--navy);box-shadow:0 1px 0 var(--line);transition:.08s}
 .pad button:active{background:var(--navy);color:#fff;transform:scale(.96)}
 .pad button.ghost{background:none;border:0;box-shadow:none;font-size:18px;color:var(--mute)}
+.pad button.del{font-size:26px}
 .pad button:disabled{opacity:.5}
 .note{font-size:12px;color:var(--mute);text-align:center;max-width:30ch}
 @media(min-width:820px){
@@ -59,8 +61,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   .login-side{padding:48px}
   .login-side img{width:200px}
   .login-side .brand{font-size:40px}
-  .pad{grid-template-columns:repeat(3,84px);gap:14px}
-  .pad button{height:72px}
+  .login-side img{height:clamp(60px,14vh,180px)}
 }
 
 /* app frame */
@@ -102,9 +103,13 @@ main{width:100%;max-width:980px;margin:0 auto;padding:16px 14px 90px}
 .ibtn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
 .ibtn.spin svg{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.counts{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
-.counts div{flex:1 0 auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;text-align:center;min-width:76px}
+.counts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.counts div{border-radius:12px;padding:7px 2px;text-align:center;min-width:0;border:1px solid transparent}
+.counts .c-total{background:var(--navy)}.counts .c-total b{color:#fff!important}.counts .c-total span{color:#cdd3f5!important}
+.counts .c-Started{background:#dbe3ff}.counts .c-Arrived{background:#ffefc2}.counts .c-Arrived b,.counts .c-Arrived span{color:#7a5200!important}
+.counts .c-Booked{background:#eceef7}.counts .c-Booked b,.counts .c-Booked span{color:#3b4570!important}.counts .c-Finished{background:#d8f1df}.counts .c-Finished b,.counts .c-Finished span{color:#14663a!important}
 .counts b{display:block;font:800 18px Montserrat,sans-serif;color:var(--navy)}
+.counts span{white-space:nowrap;font-size:10.5px!important;color:var(--navy)}
 .counts span{font-size:11px;color:var(--mute);font-weight:600}
 .list{display:flex;flex-direction:column;gap:6px}
 .row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:7px 8px;min-height:58px;cursor:pointer}
@@ -150,6 +155,26 @@ button.st:active{transform:scale(.97)}
   .sheet .grab{display:none}
   .row{min-height:62px}
 }
+/* Pull to refresh */
+#ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translate(-50%,-80px);z-index:25;width:38px;height:38px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(1,15,105,.25);display:grid;place-items:center;pointer-events:none;opacity:0}
+#ptr svg{width:20px;height:20px;color:var(--navy)}
+#ptr.spin svg{animation:spin .8s linear infinite}
+/* Calendar */
+.cal{position:fixed;inset:0;z-index:50;background:rgba(1,15,105,.4);display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top) + 110px) 14px 0}
+.cal .box{background:#fff;border-radius:18px;padding:12px;width:100%;max-width:360px;box-shadow:0 10px 30px rgba(1,15,105,.25)}
+.cal .mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cal .mh b{font:800 16px Montserrat,sans-serif;color:var(--navy)}
+.cal .grid7{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .wd{font-size:11px;font-weight:700;color:var(--mute);padding:4px 0}
+.cal .d{height:40px;border-radius:10px;font-weight:600;font-size:15px}
+.cal .d.today{box-shadow:inset 0 0 0 2px var(--red);color:var(--red)}
+.cal .d.sel{background:var(--navy);color:#fff;box-shadow:none}
+.cal .foot{display:flex;justify-content:space-between;margin-top:8px}
+/* Status badge and split actions */
+.badge-st{display:inline-block;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;vertical-align:middle;white-space:nowrap}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px}
+.split.one{grid-template-columns:1fr}
+.big.ghostb{background:#fff;color:var(--navy);border:1px solid var(--line);font-size:14px}
 /* Session sheet: contacts and money */
 .sheet .toprow{display:flex;align-items:center;gap:8px;position:sticky;top:-16px;background:#fff;z-index:2;margin:-16px -16px 0;padding:14px 16px 8px}
 .xbtn{width:40px;height:40px;border-radius:12px;background:var(--bg);color:var(--navy);font-size:24px;line-height:1;flex:none}
@@ -218,17 +243,29 @@ button.st:active{transform:scale(.97)}
 .fsec h4{font-size:11px;letter-spacing:.12em;color:var(--mute);text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
 .fsec h4 span{letter-spacing:0;text-transform:none;font-weight:600;color:var(--navy)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips.cols2{display:grid;grid-template-columns:1fr 1fr}
+.chips.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.chips.cols2+.chips.cols2{margin-top:6px}
+.chipb.ty{padding:7px 10px;font-size:13.5px;display:flex;align-items:center;gap:8px;min-height:44px}
+.chipb.ty svg{flex:none;width:18px;height:18px}
+.chipb.ty small{font-size:11px;margin-top:1px}
 .chipb{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 11px;font-weight:600;font-size:14px;color:var(--ink);text-align:left;line-height:1.2}
 .chipb small{display:block;font-weight:500;font-size:11.5px;color:var(--mute);margin-top:2px}
 .chipb.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .chipb.on small{color:#cdd3f5}
-.inp{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:500 16px Inter,sans-serif;color:var(--ink);background:#fff}
+.inp{min-width:0;max-width:100%;display:block;-webkit-appearance:none;appearance:none;width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:500 16px Inter,sans-serif;color:var(--ink);background:#fff}
 .inp:focus{outline:2px solid var(--navy);outline-offset:-1px}
 textarea.inp{height:70px;padding:10px 12px;resize:vertical}
-.trow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.trow>div{min-width:0}
+input[type=date].inp,input[type=time].inp{text-align:left;line-height:46px}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left}
+.dob{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1fr);gap:6px}
+select.inp{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235a6080' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center;padding-right:28px}
+.inp.bad,.fsec.bad,.newc .bad{border-color:var(--red)!important;box-shadow:0 0 0 1px var(--red)}
+.fsec.bad h4{color:var(--red)}
 .lbl{font-size:12px;color:var(--mute);font-weight:600;margin:8px 0 4px}
 .hint{font-size:12.5px;color:var(--mute);margin-top:6px}
+.form.searching{padding-bottom:75vh}
 .results{margin-top:6px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .results button{display:block;width:100%;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:600}
 .results button:last-child{border-bottom:0}
@@ -269,7 +306,7 @@ textarea.inp{height:70px;padding:10px 12px;resize:vertical}
       <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
       <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
       <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
-      <button class="ghost" disabled></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Delete">&#9003;</button>
+      <button class="ghost" disabled></button><button data-k="0">0</button><button class="del" data-k="del" aria-label="Delete">&#9003;</button>
     </div>
     <p class="note">Your personal code comes from the school owner.</p>
   </div>
@@ -289,9 +326,10 @@ textarea.inp{height:70px;padding:10px 12px;resize:vertical}
 <div id="drawer" class="drawer hidden"><div class="panel" id="panel"></div></div>
 <div id="sheetwrap"></div>
 <div id="toast" class="toast hidden"></div>
+<div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
 
 <script>
-const PORTAL_VERSION = 'v7.1'; // change on every release
+const PORTAL_VERSION = 'v8'; // change on every release
 const CODE_LEN = 4;
 let API_VERSION = '';
 const API = 'https://script.google.com/macros/s/AKfycbw2LKfTMdHmo34JuK0JkTUz5T8595h-2sIDehZ6qHVcodLRsInwATOYq5E01l0VMioE/exec';
@@ -305,19 +343,34 @@ const store = {
 /* Words shown on screen live here, so a rename touches one place. */
 const WORDS = { point: 'Starting point', started: 'In progress' };
 
-async function api(action, data) {
-  const res = await fetch(API, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(Object.assign({ action, token: store.get('bp_token') }, data || {}))
-  });
-  const j = await res.json();
+/* What each read must contain. If Google answers without it (it sometimes redirects a request), we ask again once. */
+const EXPECT = { today: 'sessions', bookingData: 'customers', sessionDetail: 'money', list: 'records', cashData: 'cash', me: 'user', login: 'token' };
+async function api(action, data, retried) {
+  const canRetry = !retried && (action in EXPECT);
+  let j;
+  try {
+    const res = await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ action, token: store.get('bp_token') }, data || {}))
+    });
+    j = await res.json();
+  } catch (err) {
+    if (canRetry) return api(action, data, true);
+    throw new Error('Could not reach the server. Check your connection and pull down to try again.');
+  }
   if (j.version) API_VERSION = j.version;
   if (!j.ok) { const e = new Error(j.error || 'Something went wrong'); e.signin = /sign in again/i.test(e.message); throw e; }
+  const need = EXPECT[action];
+  if (need && !(need in j)) {
+    if (canRetry) return api(action, data, true);
+    throw new Error('Could not load. Pull down to try again.');
+  }
   return j;
 }
 let toastTimer;
 function toast(msg, actionLabel, action, ms) {
+  if (/undefined|null is not|evaluating|is not a function|cannot read|typeerror|unexpected token|json/i.test(String(msg))) msg = 'Something went wrong. Pull down to try again.';
   const t = $('toast'); t.textContent = msg; t.onclick = null;
   if (actionLabel) {
     const b = document.createElement('button'); b.textContent = actionLabel;
@@ -439,7 +492,11 @@ function confirmModal(o) {
     '<p>' + (ph ? 'Send the confirmation to ' + esc(o.to || 'the client') + ' on WhatsApp.' : 'No phone number on file for this client.') + '</p>' +
     (ph ? '<a class="wabtn" id="cwa" href="' + esc(waLink(o.phone, confirmText(o))) + '" target="_blank" rel="noopener">Send confirmation on WhatsApp</a>' : '') +
     '<button class="skip" id="cskip">' + (ph ? 'Not now' : 'OK') + '</button></div></div>';
-  $('cmodal').onclick = e => { if (e.target.id === 'cskip' || e.target.id === 'cmodal' || e.target.id === 'cwa') setTimeout(() => { if ($('cmodal')) $('sheetwrap').innerHTML = ''; }, 50); };
+  const close = () => { if ($('cmodal')) $('sheetwrap').innerHTML = ''; };
+  $('cmodal').onclick = e => {
+    if (e.target.closest('#cwa')) { setTimeout(close, 1500); return; } // let WhatsApp open first
+    if (e.target.id === 'cskip' || e.target.id === 'cmodal') close();
+  };
 }
 
 /* ---------- Today ---------- */
@@ -454,6 +511,8 @@ const FLOW = ['Booked', 'Arrived', 'Started', 'Finished'];
 const PRIORITY = { Started: 0, Arrived: 1, Booked: 2, Finished: 3 };
 const label = s => (s === 'Started' ? WORDS.started : s);
 const nextOf = s => (FLOW.indexOf(s) >= 0 && s !== 'Finished') ? FLOW[FLOW.indexOf(s) + 1] : null;
+const ACTION = { Arrived: 'Mark as Arrived', Started: 'Start session', Finished: 'Mark as Finished' };
+const ACT_SHORT = { Arrived: 'mark arrived', Started: 'start', Finished: 'finish' };
 const prevOf = s => FLOW.indexOf(s) > 0 ? FLOW[FLOW.indexOf(s) - 1] : null;
 
 const Today = {
@@ -463,8 +522,8 @@ const Today = {
       '<div class="daybar">' +
         '<button class="ibtn" data-t="prev" aria-label="Previous day">&#8249;</button>' +
         '<div class="title"><h1 id="tTitle">Today</h1><small id="tSub"></small></div>' +
-        '<button class="ibtn" data-t="today">Today</button>' +
         '<button class="ibtn" data-t="nextday" aria-label="Next day">&#8250;</button>' +
+        '<button class="ibtn" data-t="cal" aria-label="Pick a day"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>' +
         '<button class="ibtn" data-t="new" aria-label="New session" style="font-size:22px">+</button>' +
         '<button class="ibtn primary" id="tSort" data-t="sort" title="Refresh and sort"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><span>Sort</span></button>' +
       '</div>' +
@@ -522,7 +581,7 @@ const Today = {
   },
   saveCache() { if (this.date) store.set('bp_day_' + this.date, JSON.stringify(this.list)); },
   sorted(arr) {
-    return arr.slice().sort((a, b) => {
+    return (Array.isArray(arr) ? arr : []).slice().sort((a, b) => {
       const pa = a.status in PRIORITY ? PRIORITY[a.status] : 4, pb = b.status in PRIORITY ? PRIORITY[b.status] : 4;
       return pa - pb || String(a.start).localeCompare(String(b.start)) || a.id.localeCompare(b.id);
     });
@@ -536,7 +595,7 @@ const Today = {
   },
   statusBtn(s) {
     const n = nextOf(s.status);
-    if (n) return '<button class="st st-' + s.status + '" data-t="adv" data-id="' + s.id + '">' + esc(label(s.status)) + '<small>Tap: ' + esc(label(n)) + '</small></button>';
+    if (n) return '<button class="st st-' + s.status + '" data-t="adv" data-id="' + s.id + '">' + esc(label(s.status)) + '<small>Tap: ' + esc(ACT_SHORT[n]) + '</small></button>';
     return '<span class="st st-' + s.status + '">' + esc(label(s.status)) + (s.status === 'Finished' ? ' ✓' : '') + '</span>';
   },
   render(loading) {
@@ -548,9 +607,9 @@ const Today = {
     const c = st => this.list.filter(s => s.status === st).length;
     if (this.reqCount == null) this.reqCount = Number(store.get('bp_reqcount') || 0);
     $('tReq').innerHTML = this.reqCount ? '<button class="reqbar" data-t="reqs"><b>' + this.reqCount + '</b><span>New website request' + (this.reqCount > 1 ? 's' : '') + '</span>&#8250;</button>' : '';
-    $('tCounts').innerHTML =
-      '<div><b>' + c('Started') + '</b><span>In progress</span></div><div><b>' + c('Arrived') + '</b><span>Arrived</span></div>' +
-      '<div><b>' + c('Booked') + '</b><span>Booked</span></div><div><b>' + c('Finished') + '</b><span>Finished</span></div>';
+    $('tCounts').innerHTML = '<div class="c-total"><b>' + this.list.length + '</b><span>Total</span></div>' +
+      '<div class="c-Started"><b>' + c('Started') + '</b><span>In progress</span></div><div class="c-Arrived"><b>' + c('Arrived') + '</b><span>Arrived</span></div>' +
+      '<div class="c-Booked"><b>' + c('Booked') + '</b><span>Booked</span></div><div class="c-Finished"><b>' + c('Finished') + '</b><span>Finished</span></div>';
     if (!this.list.length) { $('tList').innerHTML = '<div class="empty">' + (loading ? 'Loading…' : 'No sessions on this day.') + '</div>'; return; }
     $('tList').innerHTML = this.list.map(s => {
       const names = s.clients.map(x => esc(x.name)).join(', ') || '—';
@@ -572,7 +631,7 @@ const Today = {
       if (a === 'sort') return this.load(true);
       if (a === 'new') { PAGE = 'new'; return renderPage(); }
       if (a === 'reqs') { PAGE = 'requests'; return renderPage(); }
-      if (a === 'today') { this.date = localDay(); return this.load(true); }
+      if (a === 'cal') return this.openCal();
       if (a === 'prev') return this.shift(-1);
       if (a === 'nextday') return this.shift(1);
     }
@@ -585,6 +644,31 @@ const Today = {
     this.load(true);
   },
   find(id) { return this.list.find(s => s.id === id); },
+  /* Month calendar to jump to a day. Today is ringed in red, the day shown is filled. */
+  openCal(month) {
+    const sel = this.date || localDay(), today = localDay();
+    const m = month || sel.slice(0, 7);
+    const first = new Date(m + '-01T12:00:00'), y = first.getFullYear(), mo = first.getMonth();
+    const days = new Date(y, mo + 1, 0).getDate(), lead = (first.getDay() + 6) % 7; // weeks start on Monday
+    const shift = n => { const d = new Date(y, mo + n, 1, 12); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+    let cells = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(w => '<div class="wd">' + w + '</div>').join('');
+    for (let i = 0; i < lead; i++) cells += '<div></div>';
+    for (let d = 1; d <= days; d++) {
+      const k = m + '-' + String(d).padStart(2, '0');
+      cells += '<button class="d' + (k === today ? ' today' : '') + (k === sel ? ' sel' : '') + '" data-day="' + k + '">' + d + '</button>';
+    }
+    let w = $('calwrap'); if (!w) { w = document.createElement('div'); w.id = 'calwrap'; document.body.appendChild(w); }
+    w.innerHTML = '<div class="cal" id="calbg"><div class="box"><div class="mh"><button class="ibtn" data-m="' + shift(-1) + '" aria-label="Previous month">&#8249;</button><b>' +
+      first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + '</b><button class="ibtn" data-m="' + shift(1) + '" aria-label="Next month">&#8250;</button></div>' +
+      '<div class="grid7">' + cells + '</div><div class="foot"><button class="linkb" data-day="' + today + '">Go to today</button><button class="linkb" data-close="1" style="color:var(--mute)">Close</button></div></div></div>';
+    w.onclick = e => {
+      const b = e.target.closest('[data-day],[data-m],[data-close]');
+      if (!b && e.target.id !== 'calbg') return;
+      if (b && b.dataset.m) return this.openCal(b.dataset.m);
+      w.innerHTML = '';
+      if (b && b.dataset.day) { this.date = b.dataset.day; this.load(true); }
+    };
+  },
   async setStatus(id, status) {
     const s = this.find(id); if (!s) return;
     const before = Object.assign({}, s);
@@ -625,12 +709,16 @@ const Today = {
       '<div class="person">' + esc(c.name) + (c.level ? '<small>' + esc(c.level) + '</small>' : '') + '</div>' +
       (c.medical ? '<div class="med"><b>Medical:</b> ' + esc(c.medical) + '</div>' : '')).join('') || '<div class="person">No client yet</div>';
     const coaches = s.coaches.map(c => '<div class="person">' + esc(c.name) + '</div>').join('') || '<div class="person">No coach yet</div>';
+    /* Only the actions that make sense for the current status. Buttons are worded as actions. */
     const n = nextOf(s.status), p = prevOf(s.status);
+    const backB = p ? '<button class="big ghostb" data-sa="back">&#8249; Back to ' + esc(label(p)) + '</button>' : '';
+    const nextB = n ? '<button class="big" data-sa="next">' + esc(ACTION[n]) + ' &#8250;</button>' : '';
     let actions = '';
-    if (n) actions += '<button class="big" data-sa="next">' + esc(label(n)) + '</button>';
-    if (p) actions += '<button class="big sec2" data-sa="back" style="color:var(--navy);border-color:var(--line)">&#8249; Step back to ' + esc(label(p)) + '</button>';
-    if (n) actions += '<div class="two"><button class="big sec2" data-sa="noshow">No-show</button><button class="big sec2" data-sa="cancel">Cancel session</button></div>';
-    else if (s.status !== 'Finished') actions += '<button class="big" data-sa="reopen">Reopen</button>';
+    if (backB && nextB) actions += '<div class="split">' + backB + nextB + '</div>';
+    else if (backB || nextB) actions += '<div class="split one">' + (backB || nextB) + '</div>';
+    if (s.status === 'Booked') actions += '<div class="two"><button class="big sec2" data-sa="noshow">Mark as No-show</button><button class="big sec2" data-sa="cancel">Cancel session</button></div>';
+    else if (s.status === 'Arrived') actions += '<button class="big sec2" data-sa="cancel">Cancel session</button>';
+    else if (FLOW.indexOf(s.status) < 0) actions += '<button class="big" data-sa="reopen">Reopen session</button>';
 
     // contacts (parents; coaches) and money, from the detail call
     let contacts = '<div class="hint">Loading contacts…</div>', money = '<div class="hint">Loading…</div>', confirmBtn = '';
@@ -656,7 +744,7 @@ const Today = {
     }
     const hdr = '<div class="toprow"><h2>' + esc(s.typeName || 'Session') + '</h2>' + (D ? '<button class="mini" data-sa="edit">Edit</button>' : '') + '<button class="xbtn" data-sa="close" aria-label="Close">×</button></div>';
     $('sheetwrap').innerHTML = '<div class="scrim" data-sa="close"></div><div class="sheet">' + hdr +
-      '<div class="meta">' + esc(s.start) + (s.end ? ' – ' + esc(s.end) : '') + (s.point ? ' · ' + esc(WORDS.point) + ': ' + esc(s.point) : '') + ' · <b>' + esc(label(s.status)) + '</b></div>' +
+      '<div class="meta"><span class="badge-st st-' + esc(s.status) + '">Now: ' + esc(label(s.status)) + '</span> ' + esc(s.start) + (s.end ? ' – ' + esc(s.end) : '') + (s.point ? ' · ' + esc(WORDS.point) + ': ' + esc(s.point) : '') + '</div>' +
       '<div class="actions" style="margin-top:4px">' + actions + '</div>' +
       '<div class="sec"><h4>Clients</h4>' + people + '</div><div class="sec"><h4>Coaches</h4>' + coaches + '</div>' +
       (s.notes ? '<div class="sec"><h4>Notes</h4><div class="person" style="font-weight:500">' + esc(s.notes) + '</div></div>' : '') +
@@ -694,7 +782,7 @@ const Today = {
     if (k === 'reopen') return this.setStatus(id, 'Booked');
     if (k === 'edit') { const b = D.booking; closeSheet(); PAGE = 'new'; return NewS.mount(String(b.date).slice(0, 10), { editId: id, typeId: b.typeId, start: hhmm(b.start), end: hhmm(b.end), pointId: b.pointId, price: b.price === '' ? '' : String(b.price), priceTouched: true, source: b.source || 'Phone', transport: b.transport, notes: b.notes, clients: D.clients.map(c => ({ id: c.id })), coaches: D.coaches.map(c => c.id) }); }
     if (k === 'noshow' || k === 'cancel') {
-      if (!a.classList.contains('confirm')) { a.classList.add('confirm'); a.textContent = 'Tap again to confirm'; setTimeout(() => { if (a.isConnected) { a.classList.remove('confirm'); a.textContent = k === 'noshow' ? 'No-show' : 'Cancel session'; } }, 3000); return; }
+      if (!a.classList.contains('confirm')) { a.classList.add('confirm'); a.textContent = 'Tap again to confirm'; setTimeout(() => { if (a.isConnected) { a.classList.remove('confirm'); a.textContent = k === 'noshow' ? 'Mark as No-show' : 'Cancel session'; } }, 3000); return; }
       return this.setStatus(id, k === 'noshow' ? 'No-show' : 'Cancelled');
     }
     if (k === 'paynew') {
@@ -902,7 +990,10 @@ const Reqs = {
 /* ---------- New session ---------- */
 const NORM = x => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const DIGITS = x => String(x || '').replace(/\D/g, '');
-const SOURCES = ['Phone', 'WhatsApp', 'Online', 'Other'];
+const SOURCES = ['Phone', 'WhatsApp', 'Coordinator', 'Online', 'Other'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const ICON_ONE = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>';
+const ICON_GROUP = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="6.5" r="3.2"/><circle cx="5" cy="9" r="2.6"/><circle cx="19" cy="9" r="2.6"/><path d="M6.5 21c0-3.8 2.5-6 5.5-6s5.5 2.2 5.5 6z"/><path d="M0.5 20c0-3 1.8-5 4.5-5 1 0 1.9.3 2.6.8-1.3 1.2-2 2.9-2.1 4.2z"/><path d="M23.5 20c0-3-1.8-5-4.5-5-1 0-1.9.3-2.6.8 1.3 1.2 2 2.9 2.1 4.2z"/></svg>';
 const LEVELS = ['First time', 'Baby', 'Green', 'Blue', 'Rouge'];
 const RELS = ['Mother', 'Father', 'Other'];
 const LANGS = ['English', 'Arabic', 'French'];
@@ -986,7 +1077,12 @@ const NewS = {
     if (!this.data) { v.innerHTML = '<div class="empty">Loading…</div>'; return; }
     const f = this.f, D = this.data, t = this.type();
     const chip = (on, act, val, label, small) => '<button class="chipb' + (on ? ' on' : '') + '" data-a="' + act + '" data-v="' + esc(val) + '">' + esc(label) + (small ? '<small>' + esc(small) + '</small>' : '') + '</button>';
-    const types = D.types.map(x => chip(f.typeId === x.id, 'type', x.id, x.name, x.duration === 'Hour' ? '$' + x.price + ' per hour' : (hhmm(x.start) && hhmm(x.end) ? hhmm(x.start) + '–' + hhmm(x.end) : ''))).join('');
+    /* Per hour first, then the private lessons (one person icon), then the groups (group icon). */
+    const tchip = x => '<button class="chipb ty' + (f.typeId === x.id ? ' on' : '') + '" data-a="type" data-v="' + esc(x.id) + '">' + (x.format === 'Group' ? ICON_GROUP : ICON_ONE) +
+      '<span>' + esc(x.name) + (x.duration !== 'Hour' && hhmm(x.start) && hhmm(x.end) ? '<small>' + hhmm(x.start) + '–' + hhmm(x.end) + '</small>' : '') + '</span></button>';
+    const tg = [D.types.filter(x => x.duration === 'Hour'), D.types.filter(x => x.duration !== 'Hour' && x.format !== 'Group'), D.types.filter(x => x.duration !== 'Hour' && x.format === 'Group')];
+    const types = tg.filter(g => g.length).map(g => '<div class="chips cols2">' + g.map(tchip).join('') + '</div>').join('');
+    const E = f.err || {}, bad = k => E[k] ? ' bad' : '';
     const points = D.points.map(x => chip(f.pointId === x.id, 'point', x.id, x.parent ? x.parent + ' · ' + x.name : x.name)).join('');
     const coaches = D.coaches.map(x => chip(f.coaches.indexOf(x.id) >= 0, 'coach', x.id, x.name)).join('') || '<div class="hint">No coaches in this season yet.</div>';
     const picked = f.clients.map((c, i) => {
@@ -997,13 +1093,16 @@ const NewS = {
     const sibHtml = sibs.length ? '<div class="sib">Same family: ' + sibs.map(c => '<button data-a="pick" data-v="' + c.id + '">+ ' + esc(c.name) + '</button>').join('') + '</div>' : '';
     const a = f.adding;
     const addForm = a ? '<div class="newc">' +
-      '<div class="lbl">Client name</div><input class="inp" data-in="n.name" value="' + esc(a.name) + '" autocomplete="off">' +
-      '<div class="lbl">Phone</div><input class="inp" type="tel" data-in="n.phone" value="' + esc(a.phone) + '" placeholder="+961…">' +
+      '<div class="lbl">Client name</div><input class="inp' + (a.err && a.err.name ? ' bad' : '') + '" data-in="n.name" value="' + esc(a.name) + '" autocomplete="off">' +
+      '<div class="lbl">Phone</div><input class="inp' + (a.err && a.err.phone ? ' bad' : '') + '" type="tel" data-in="n.phone" value="' + esc(a.phone) + '" placeholder="+961…">' +
       '<div class="lbl">Parent name (leave empty if the client is an adult)</div><input class="inp" data-in="n.parentName" value="' + esc(a.parentName) + '" autocomplete="off">' +
       '<div class="lbl">Parent is the</div><div class="chips">' + RELS.map(r => chip(a.relationship === r, 'rel', r, r)).join('') + '</div>' +
       '<div class="lbl">Level</div><div class="chips">' + LEVELS.map(l => chip(a.level === l, 'lvl', l, l)).join('') + '</div>' +
-      '<div class="lbl">Language</div><div class="chips">' + LANGS.map(l => chip(a.language === l, 'lang', l, l)).join('') + '</div>' +
-      '<div class="lbl">Date of birth (optional)</div><input class="inp" type="date" data-in="n.dob" value="' + esc(a.dob) + '">' +
+      '<div class="lbl">Languages (pick one or more)</div><div class="chips">' + LANGS.map(l => chip(a.langs.indexOf(l) >= 0, 'lang', l, l)).join('') + '</div>' +
+      '<div class="lbl">Date of birth (optional)</div><div class="dob">' +
+        '<select class="inp' + (a.err && a.err.dob && !a.dobD ? ' bad' : '') + '" data-in="n.dobD"><option value="">Day</option>' + Array.from({ length: 31 }, (_, i) => '<option' + (a.dobD == i + 1 ? ' selected' : '') + '>' + (i + 1) + '</option>').join('') + '</select>' +
+        '<select class="inp' + (a.err && a.err.dob && !a.dobM ? ' bad' : '') + '" data-in="n.dobM"><option value="">Month</option>' + MONTHS.map((m, i) => '<option value="' + (i + 1) + '"' + (a.dobM == i + 1 ? ' selected' : '') + '>' + m + '</option>').join('') + '</select>' +
+        '<select class="inp' + (a.err && a.err.dob && !a.dobY ? ' bad' : '') + '" data-in="n.dobY"><option value="">Year</option>' + Array.from({ length: new Date().getFullYear() - 1929 }, (_, i) => { const y = new Date().getFullYear() - i; return '<option' + (a.dobY == y ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select></div>' +
       '<div class="lbl">Medical notes (optional)</div><input class="inp" data-in="n.medical" value="' + esc(a.medical) + '" autocomplete="off">' +
       '<div class="two" style="margin-top:10px"><button class="big sec2" data-a="cancelnew" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" data-a="addnew" style="height:46px;font-size:14px">Add client</button></div></div>' : '';
     const h = this.hours();
@@ -1018,17 +1117,18 @@ const NewS = {
     v.innerHTML = '<div class="form">' +
       '<div class="fhead"><button class="ibtn" data-a="back" aria-label="Back">&#8249;</button><h1>' + (f.editId ? 'Edit session' : 'New session') + '</h1></div>' +
       (f.requestId ? '<div class="hint" style="margin:0 0 4px">From website request ' + esc(f.requestId) + '. Check the details, then save.</div>' : '') +
-      '<div class="fsec"><h4>Date</h4><input class="inp" type="date" data-in="date" value="' + esc(f.date) + '"></div>' +
-      '<div class="fsec"><h4>Session type</h4><div class="chips cols2">' + types + '</div></div>' +
-      '<div class="fsec"><h4>Time' + (h ? '<span>' + h + (h === 1 ? ' hour' : ' hours') + '</span>' : '') + '</h4><div class="trow"><div><div class="lbl" style="margin-top:0">Start</div><input class="inp" type="time" data-in="start" value="' + esc(f.start) + '"></div><div><div class="lbl" style="margin-top:0">End</div><input class="inp" type="time" data-in="end" value="' + esc(f.end) + '"></div></div></div>' +
+      '<div class="fsec' + bad('date') + '"><h4>Date</h4><input class="inp' + bad('date') + '" type="date" data-in="date" value="' + esc(f.date) + '"></div>' +
+      '<div class="fsec' + bad('type') + '"><h4>Session type</h4>' + types + '</div>' +
+      '<div class="fsec' + bad('time') + '"><h4>Time' + (h ? '<span>' + h + (h === 1 ? ' hour' : ' hours') + '</span>' : '') + '</h4><div class="trow"><div><div class="lbl" style="margin-top:0">Start</div><input class="inp' + bad('start') + '" type="time" data-in="start" value="' + esc(f.start) + '"></div><div><div class="lbl" style="margin-top:0">End</div><input class="inp' + bad('end') + '" type="time" data-in="end" value="' + esc(f.end) + '"></div></div></div>' +
       '<div class="fsec"><h4>' + esc(WORDS.point) + '</h4><div class="chips">' + points + '</div></div>' +
-      '<div class="fsec"><h4>Clients' + (f.clients.length ? '<span>' + f.clients.length + '</span>' : '') + '</h4>' +
+      '<div class="fsec' + bad('clients') + '"><h4>Clients' + (f.clients.length ? '<span>' + f.clients.length + '</span>' : '') + '</h4>' +
         (a ? '' : '<input class="inp" id="nsQ" data-in="q" value="' + esc(f.q) + '" placeholder="Search name or parent phone" autocomplete="off" inputmode="search"><div id="nsRes"></div>') +
         picked + sibHtml + addForm +
         (a ? '' : '<button class="linkb" data-a="newclient">+ New client</button>') + '</div>' +
       '<div class="fsec"><h4>Coaches</h4><div class="chips">' + coaches + '</div></div>' +
       '<div class="fsec"><h4>Price' + (f.priceTouched && t ? '<span><button class="linkb" style="padding:0" data-a="autoprice">Use default</button></span>' : '') + '</h4><div class="money"><span>$</span><input class="inp" type="number" inputmode="decimal" min="0" step="1" data-in="price" value="' + esc(f.price) + '" placeholder="Enter price"></div>' + (priceHint ? '<div class="hint">' + esc(priceHint) + '</div>' : '') + '</div>' +
-      '<div class="fsec"><h4>Booked via</h4><div class="chips">' + SOURCES.map(x => chip(f.source === x, 'src', x, x)).join('') + chip(f.transport, 'transport', '1', 'Transport needed') + '</div>' +
+      '<div class="fsec"><h4>Booked via</h4><div class="chips">' + SOURCES.map(x => chip(f.source === x, 'src', x, x)).join('') + '</div>' +
+        '<div class="lbl">Transport</div><div class="chips">' + chip(f.transport, 'transport', '1', 'Transport needed') + '</div>' +
         '<div class="lbl">Notes</div><textarea class="inp" data-in="notes">' + esc(f.notes) + '</textarea></div>' +
       '<div class="savebar"><button class="big" data-a="save"' + (f.saving ? ' disabled' : '') + '>' + (f.saving ? 'Saving…' : f.editId ? 'Save changes' : 'Save session') + '</button></div>' +
       '</div>';
@@ -1036,6 +1136,14 @@ const NewS = {
     v.onclick = e => this.click(e);
     v.oninput = e => this.input(e);
     v.onchange = e => this.change(e);
+    const q = $('nsQ');
+    if (q) {
+      q.onfocus = () => {
+        const form = v.querySelector('.form'); form.classList.add('searching');
+        setTimeout(() => { const top = document.querySelector('.top').offsetHeight + 12; window.scrollTo({ top: q.getBoundingClientRect().top + window.scrollY - top, behavior: 'smooth' }); }, 280);
+      };
+      q.onblur = () => setTimeout(() => { const form = v.querySelector('.form'); if (form && document.activeElement !== q) form.classList.remove('searching'); }, 350);
+    }
   },
   results() {
     const box = $('nsRes'); if (!box) return;
@@ -1056,6 +1164,7 @@ const NewS = {
     const k = e.target.dataset.in; if (k !== 'start' && k !== 'end' && k !== 'date') return;
     const val = e.target.value, f = this.f;
     f[k] = val;
+    if (f.err) { delete f.err[k]; delete f.err.time; if (k === 'date') { e.target.classList.remove('bad'); e.target.closest('.fsec').classList.remove('bad'); } }
     if (k === 'date') return;
     {
       if (k === 'start' && this.type() && this.type().duration === 'Hour') { // keep the same length when the start moves
@@ -1066,26 +1175,37 @@ const NewS = {
     }
   },
   click(e) {
-    const b = e.target.closest('[data-a]'); if (!b) return;
+    const b = e.target.closest('[data-a]');
+    if (!b) { // a tap on empty space closes the keyboard
+      const ae = document.activeElement;
+      if (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && !e.target.closest('input,textarea,select,label')) ae.blur();
+      return;
+    }
     const a = b.dataset.a, val = b.dataset.v, f = this.f;
     if (a === 'back') { PAGE = f.requestId ? 'requests' : 'today'; renderPage(); if (f.editId) Today.openSheet(f.editId); return; }
-    if (a === 'type') this.pickType(val);
+    if (a === 'type') { this.pickType(val); if (f.err) { delete f.err.type; delete f.err.time; delete f.err.start; delete f.err.end; } }
     else if (a === 'point') f.pointId = f.pointId === val ? '' : val;
     else if (a === 'coach') { const i = f.coaches.indexOf(val); if (i >= 0) f.coaches.splice(i, 1); else f.coaches.push(val); }
-    else if (a === 'pick') { f.clients.push({ id: val }); f.q = ''; this.autoPrice(); }
+    else if (a === 'pick') { f.clients.push({ id: val }); f.q = ''; if (f.err) delete f.err.clients; this.autoPrice(); const q = $('nsQ'); if (q) q.blur(); }
     else if (a === 'unpick') { f.clients.splice(+val, 1); this.autoPrice(); }
-    else if (a === 'newclient') f.adding = { name: f.q && !/\d{3}/.test(f.q) ? f.q : '', phone: /\d{3}/.test(f.q) ? f.q : '', parentName: '', relationship: '', level: '', medical: '', language: '', dob: '' };
-    else if (a === 'lang') f.adding.language = f.adding.language === val ? '' : val;
+    else if (a === 'newclient') f.adding = { name: f.q && !/\d{3}/.test(f.q) ? f.q : '', phone: /\d{3}/.test(f.q) ? f.q : '', parentName: '', relationship: '', level: '', medical: '', langs: [], dobD: '', dobM: '', dobY: '' };
+    else if (a === 'lang') { const L = f.adding.langs, i = L.indexOf(val); if (i >= 0) L.splice(i, 1); else L.push(val); }
     else if (a === 'cancelnew') f.adding = null;
     else if (a === 'rel') f.adding.relationship = f.adding.relationship === val ? '' : val;
     else if (a === 'lvl') f.adding.level = f.adding.level === val ? '' : val;
     else if (a === 'addnew') {
       const n = f.adding;
-      if (!n.name.trim()) return toast('Type the client name');
-      if (DIGITS(n.phone).length < 6) return toast('Type a phone number');
+      n.err = {};
+      if (!n.name.trim()) n.err.name = 1;
+      if (DIGITS(n.phone).length < 6) n.err.phone = 1;
+      const dobParts = [n.dobD, n.dobM, n.dobY].filter(Boolean).length;
+      if (dobParts && dobParts < 3) n.err.dob = 1;
+      if (Object.keys(n.err).length) { this.draw(); return toast(n.err.name ? 'Type the client name' : n.err.phone ? 'Type a phone number' : 'Pick the day, month and year of birth'); }
       const d = DIGITS(n.phone);
       const same = this.data.customers.filter(c => [c.phone].concat(...c.guardians.map(g => g.phones)).map(DIGITS).some(p => p && (p.endsWith(d.slice(-8)))));
-      f.clients.push({ new: Object.assign({}, n) }); f.adding = null; f.q = ''; this.autoPrice();
+      const dob = dobParts === 3 ? n.dobY + '-' + String(n.dobM).padStart(2, '0') + '-' + String(n.dobD).padStart(2, '0') : '';
+      f.clients.push({ new: { name: n.name.trim(), phone: n.phone.trim(), parentName: n.parentName.trim(), relationship: n.relationship, level: n.level, medical: n.medical, language: n.langs.join(', '), dob: dob } });
+      f.adding = null; f.q = ''; delete (f.err || {}).clients; this.autoPrice();
       if (same.length) toast('This phone already belongs to ' + same.map(c => c.name).join(', ') + '. Check it is not the same client.', null, null, 6000);
     }
     else if (a === 'autoprice') { f.priceTouched = false; this.autoPrice(); }
@@ -1098,10 +1218,20 @@ const NewS = {
   async save() {
     const f = this.f;
     if (f.saving) return;
-    if (!f.typeId) return toast('Pick a session type');
-    if (!f.start || !f.end) return toast('Set the start and end time');
-    if (this.hours() <= 0) return toast('The end time must be after the start time');
-    if (!f.clients.length) return toast('Add at least one client');
+    /* Missing fields get a red outline; the first one is scrolled into view. */
+    const E = {};
+    if (!f.date) E.date = 1;
+    if (!f.typeId) E.type = 1;
+    if (!f.start) E.start = 1;
+    if (!f.end) E.end = 1;
+    if (f.start && f.end && this.hours() <= 0) { E.end = 1; E.time = 1; }
+    if (!f.clients.length) E.clients = 1;
+    f.err = E;
+    if (Object.keys(E).length) {
+      this.draw();
+      const first = document.querySelector('.fsec.bad, .inp.bad'); if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return toast(E.date ? 'Pick a date' : E.type ? 'Pick a session type' : (E.start || E.end) ? (E.time ? 'The end time must be after the start time' : 'Set the start and end time') : 'Add at least one client');
+    }
     if (f.adding) return toast('Finish adding the new client first');
     f.saving = true; this.draw();
     if (f.editId) {
@@ -1142,6 +1272,41 @@ const NewS = {
   },
   async refreshQuiet() { try { const j = await api('bookingData'); store.set('bp_booking', JSON.stringify({ types: j.types, points: j.points, coaches: j.coaches, customers: j.customers })); } catch (e) {} }
 };
+
+/* ---------- pull down to refresh (every page) ----------
+   Each page registers how it refreshes in REFRESH; a page without an entry is simply redrawn. */
+const REFRESH = {
+  today: () => Today.load(true),
+  new: () => NewS.refresh(),
+  requests: () => Reqs.load(),
+  cash: () => Cash.load()
+};
+const PTR = { y0: null, d: 0, busy: false };
+function ptrShow(px, spin) {
+  const el = $('ptr'); if (!el) return;
+  el.style.transform = 'translate(-50%,' + (px - 80) + 'px) rotate(' + (px * 4) + 'deg)';
+  el.style.opacity = px > 4 ? Math.min(1, px / 50) : 0;
+  el.classList.toggle('spin', !!spin);
+}
+document.addEventListener('touchstart', e => {
+  if ($('app').classList.contains('hidden') || Today.openId || $('cmodal') || ($('calwrap') && $('calwrap').innerHTML) || !$('drawer').classList.contains('hidden')) return;
+  if (window.scrollY > 0 || PTR.busy) return;
+  PTR.y0 = e.touches[0].clientY; PTR.d = 0;
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (PTR.y0 == null) return;
+  PTR.d = Math.max(0, e.touches[0].clientY - PTR.y0);
+  if (window.scrollY > 0) { PTR.y0 = null; return ptrShow(0); }
+  ptrShow(Math.min(PTR.d * 0.5, 90));
+}, { passive: true });
+document.addEventListener('touchend', async () => {
+  if (PTR.y0 == null) return;
+  const pulled = PTR.d * 0.5; PTR.y0 = null;
+  if (pulled < 60) return ptrShow(0);
+  PTR.busy = true; ptrShow(70, true);
+  try { await Promise.resolve((REFRESH[PAGE] || renderPage)()); } catch (err) {}
+  PTR.busy = false; ptrShow(0);
+});
 
 /* ---------- start ---------- */
 /* Speed: open the app straight away from what this phone already knows, then check with the server in the background. */
