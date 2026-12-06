@@ -469,7 +469,7 @@ const Today = {
     $('tSub').textContent = d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
     const c = st => this.list.filter(s => s.status === st).length;
     if (this.reqCount == null) this.reqCount = Number(store.get('bp_reqcount') || 0);
-    $('tReq').innerHTML = this.reqCount ? '<button class="reqbar" data-t="reqs"><b>' + this.reqCount + '</b><span>New booking request' + (this.reqCount > 1 ? 's' : '') + ' from the website</span>&#8250;</button>' : '';
+    $('tReq').innerHTML = this.reqCount ? '<button class="reqbar" data-t="reqs"><b>' + this.reqCount + '</b><span>New website request' + (this.reqCount > 1 ? 's' : '') + '</span>&#8250;</button>' : '';
     $('tCounts').innerHTML =
       '<div><b>' + c('Started') + '</b><span>In progress</span></div><div><b>' + c('Arrived') + '</b><span>Arrived</span></div>' +
       '<div><b>' + c('Booked') + '</b><span>Booked</span></div><div><b>' + c('Finished') + '</b><span>Finished</span></div>';
