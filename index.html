@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BEYOND PORTAL  -  VERSION v9  (Dec 6, 2026). Shown at the bottom of the menu. -->
+<!-- BEYOND PORTAL  -  VERSION v10  (Dec 6, 2026). Shown at the bottom of the menu. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -21,10 +21,12 @@
 <style>
 :root{--navy:#010f69;--navy2:#0a1a8a;--red:#d40000;--bg:#f3f5fb;--line:#dfe3f1;--ink:#0b1033;--mute:#5a6080;--r:16px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;touch-action:manipulation;overscroll-behavior-y:contain}
+html{height:100%}
+html,body{touch-action:manipulation;overscroll-behavior-y:contain}
 #sbar{position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--navy);z-index:60;pointer-events:none}
 button,.row{touch-action:manipulation}
-body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+html{background:var(--navy)}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh}
 h1,h2,h3,.brand{font-family:Montserrat,Inter,sans-serif;font-weight:800;letter-spacing:.02em}
 button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .hidden{display:none!important}
@@ -109,7 +111,7 @@ main{width:100%;max-width:980px;margin:0 auto;padding:16px 14px 90px}
 .counts .c-total{background:var(--navy)}.counts .c-total b{color:#fff!important}.counts .c-total span{color:#cdd3f5!important}
 .counts .c-Booked{background:#fff;border:1.5px solid #c5cbe0}.counts .c-Booked b,.counts .c-Booked span{color:#3b4570!important}
 .counts .c-Arrived{background:#ffe7a3}.counts .c-Arrived b,.counts .c-Arrived span{color:#6b4700!important}
-.counts .c-Started{background:#2f55e4}.counts .c-Started b,.counts .c-Started span{color:#fff!important}
+.counts .c-Started{background:#dbe3ff}.counts .c-Started b,.counts .c-Started span{color:var(--navy)!important}
 .counts .c-Finished{background:#d4f0dc}.counts .c-Finished b,.counts .c-Finished span{color:#14663a!important}
 .counts b{display:block;font:800 18px Montserrat,sans-serif;color:var(--navy)}
 .counts span{white-space:nowrap;font-size:10.5px!important;color:var(--navy)}
@@ -133,7 +135,7 @@ button.st:active{transform:scale(.97)}
 /* One colour per stage, used everywhere (row buttons, badges, summary boxes) */
 .st-Booked{background:#fff;color:#3b4570;border-color:#c5cbe0!important}
 .st-Arrived{background:#ffe7a3;color:#6b4700}
-.st-Started{background:#2f55e4;color:#fff}
+.st-Started{background:#dbe3ff;color:var(--navy)}
 .st-Finished{background:#d4f0dc;color:#14663a}
 .st-No-show,.st-Cancelled,.st-Rescheduled{background:#fde0e0;color:#a40000}
 .empty{background:#fff;border:1px dashed var(--line);border-radius:var(--r);padding:34px 16px;text-align:center;color:var(--mute)}
@@ -159,6 +161,46 @@ button.st:active{transform:scale(.97)}
   .sheet .grab{display:none}
   .row{min-height:62px}
 }
+/* People pages: lists, profiles, tabs */
+.plist{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:10px}
+.prow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}
+.prow .av{width:38px;height:38px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:800 14px Montserrat,sans-serif;flex:none}
+.prow .av.ad{background:#5a6080}
+.prow .nm{flex:1;min-width:0;font-weight:600}
+.prow .nm small{display:block;font-weight:500;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow.off{opacity:.55}
+.pill{display:inline-block;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:800;background:var(--bg);color:var(--navy);margin-right:4px;white-space:nowrap}
+.pill.red{background:#fde0e0;color:#a40000}.pill.grn{background:#d4f0dc;color:#14663a}.pill.amb{background:#ffe7a3;color:#6b4700}
+.phead{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-top:4px}
+.phead h2{font:800 20px Montserrat,sans-serif;color:var(--navy)}
+.phead .pills{margin-top:6px}
+.tabs{display:flex;gap:4px;background:#e6e9f4;border-radius:12px;padding:4px;margin-top:10px}
+.tabs button{flex:1;height:36px;border-radius:9px;font-weight:700;font-size:13px;color:var(--mute)}
+.tabs button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(1,15,105,.15)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px}
+.kv dt{color:var(--mute);font-weight:600}
+.kv dd{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.stages{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}
+.stages button{flex:none;scroll-snap-align:center;border-radius:12px;padding:8px 10px;font-weight:700;font-size:12.5px;border:2px solid transparent;text-align:center;min-width:84px;line-height:1.2}
+.stages button small{display:block;font-size:10.5px;font-weight:600;opacity:.8}
+.stages button.cur{border-color:var(--ink);box-shadow:0 2px 8px rgba(1,15,105,.25)}
+.stages button.past{opacity:.55}
+.lv-First{background:#eceef7;color:#3b4570}.lv-Baby{background:#efe3ff;color:#5a2a9a}.lv-Green{background:#d4f0dc;color:#14663a}.lv-Blue{background:#d6e4ff;color:#0a2a8f}.lv-Rouge{background:#fde0e0;color:#a40000}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tiles div{background:var(--bg);border-radius:12px;padding:8px 4px;text-align:center}
+.tiles b{display:block;font:800 18px Montserrat,sans-serif;color:var(--navy)}
+.tiles span{font-size:11px;color:var(--mute);font-weight:600}
+.tiles .red b{color:var(--red)}.tiles .grn b{color:#14663a}
+.hrow{padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.hrow:last-child{border-bottom:0}
+.hrow b{font-size:14px}
+.hrow .r{float:right}
+.nbox{background:#f8f9fd;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px;font-size:14px;text-align:left}
+.nbox .when{font-size:12px;color:var(--mute);margin-bottom:4px}
+.nbox b{color:var(--navy)}
+.contact.wrap .who{white-space:normal}
+.code{font:800 22px Montserrat,sans-serif;letter-spacing:.18em;color:var(--navy)}
 /* Pull to refresh */
 #ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translate(-50%,-80px);z-index:25;width:38px;height:38px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(1,15,105,.25);display:grid;place-items:center;pointer-events:none;opacity:0}
 #ptr svg{width:20px;height:20px;color:var(--navy)}
@@ -339,7 +381,7 @@ select.inp{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
 
 <script>
-const PORTAL_VERSION = 'v9'; // change on every release
+const PORTAL_VERSION = 'v10'; // change on every release
 const CODE_LEN = 4;
 let API_VERSION = '';
 const API = 'https://script.google.com/macros/s/AKfycbw2LKfTMdHmo34JuK0JkTUz5T8595h-2sIDehZ6qHVcodLRsInwATOYq5E01l0VMioE/exec';
@@ -434,11 +476,11 @@ document.addEventListener('keydown', e => {
 /* ---------- app frame ---------- */
 let ME = null, SEASON = null, PAGE = 'today';
 const MENU = {
-  Coordinator: [['today', 'Today'], ['new', 'New session'], ['requests', 'Booking requests'], ['cash', 'Cash'], ['customers', 'Customers']],
+  Coordinator: [['today', 'Today'], ['new', 'New session'], ['requests', 'Booking requests'], ['cash', 'Cash'], ['customers', 'Customers'], ['coaches', 'Coaches']],
   Owner: [['today', 'Today'], ['new', 'New session'], ['requests', 'Booking requests'], ['cash', 'Cash'], ['customers', 'Customers'], ['overview', 'Overview'], ['expenses', 'Expenses'], ['pl', 'P&L'], ['coaches', 'Coaches'], ['people', 'People and codes'], ['seasons', 'Seasons']],
   Coach: [['mine', 'My sessions']]
 };
-const BUILT = ['today', 'new', 'requests', 'cash'];
+const BUILT = ['today', 'new', 'requests', 'cash', 'customers', 'coaches', 'people'];
 function showApp(user, season) {
   ME = user; SEASON = season;
   $('boot').classList.add('hidden'); $('login').classList.add('hidden'); $('app').classList.remove('hidden');
@@ -452,6 +494,9 @@ function renderPage() {
   if (PAGE === 'new' && ME.role !== 'Coach') return NewS.mount(Today.date);
   if (PAGE === 'requests' && ME.role !== 'Coach') return Reqs.mount();
   if (PAGE === 'cash' && ME.role !== 'Coach') return Cash.mount();
+  if (PAGE === 'customers' && ME.role !== 'Coach') return Cust.mount();
+  if (PAGE === 'coaches' && ME.role !== 'Coach') return Coach.mount();
+  if (PAGE === 'people' && ME.role === 'Owner') return Ppl.mount();
   $('view').innerHTML = '<div class="empty"><h3 style="color:var(--navy);margin-bottom:6px">Coming soon</h3>This part of the portal is not built yet.</div>';
 }
 function openDrawer() {
@@ -472,7 +517,7 @@ $('drawer').addEventListener('click', e => {
 });
 
 /* ---------- shared: money, phones, WhatsApp ---------- */
-const $$ = n => (n == null || n === '' ? '—' : '$' + (Math.round(Number(n) * 100) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 }));
+const $$ = n => (n == null || n === '' ? '—' : (Number(n) < 0 ? '−$' : '$') + (Math.round(Math.abs(Number(n)) * 100) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 }));
 /* Lebanese numbers typed without the country code get 961. */
 function waNum(phone) {
   let d = String(phone || '').replace(/\D/g, '');
@@ -1357,13 +1402,449 @@ const NewS = {
   async refreshQuiet() { try { const j = await api('bookingData'); store.set('bp_booking', JSON.stringify({ types: j.types, points: j.points, coaches: j.coaches, customers: j.customers })); } catch (e) {} }
 };
 
+/* ---------- shared bits for the people pages ---------- */
+const initials = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const lvClass = l => 'lv-' + String(l || 'First').split(' ')[0];
+const chipsHtml = (list, cur, act, multi) => '<div class="chips">' + list.map(x => { const v = Array.isArray(x) ? x[0] : x, l = Array.isArray(x) ? x[1] : x;
+  const on = multi ? (cur || []).indexOf(v) >= 0 : cur === v; return '<button class="chipb' + (on ? ' on' : '') + '" data-a="' + act + '" data-v="' + esc(v) + '">' + esc(l) + '</button>'; }).join('') + '</div>';
+const fld = (label, key, val, type, ph) => '<div class="lbl">' + esc(label) + '</div>' + (type === 'area' ? '<textarea class="inp" data-in="' + key + '" placeholder="' + esc(ph || '') + '">' + esc(val) + '</textarea>'
+  : '<input class="inp" ' + (type ? 'type="' + type + '" ' : '') + 'data-in="' + key + '" value="' + esc(val == null ? '' : val) + '" placeholder="' + esc(ph || '') + '" autocomplete="off">');
+const contactBtns = phone => phone ? '<a class="mini" href="' + esc(telLink(phone)) + '">Call</a><a class="mini wa" href="' + esc(waLink(phone)) + '" target="_blank" rel="noopener">WhatsApp</a>' : '';
+const dobSelects = (d, m, y) => '<div class="dob"><select class="inp" data-in="dobD"><option value="">Day</option>' + Array.from({ length: 31 }, (_, i) => '<option' + (+d === i + 1 ? ' selected' : '') + '>' + (i + 1) + '</option>').join('') + '</select>' +
+  '<select class="inp" data-in="dobM"><option value="">Month</option>' + MONTHS.map((x, i) => '<option value="' + (i + 1) + '"' + (+m === i + 1 ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
+  '<select class="inp" data-in="dobY"><option value="">Year</option>' + Array.from({ length: new Date().getFullYear() - 1929 }, (_, i) => { const yy = new Date().getFullYear() - i; return '<option' + (+y === yy ? ' selected' : '') + '>' + yy + '</option>'; }).join('') + '</select></div>';
+function bindPage(obj) {
+  const v = $('view');
+  v.onclick = e => {
+    const b = e.target.closest('[data-a]');
+    if (!b) { const ae = document.activeElement; if (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && !e.target.closest('input,textarea,select,label')) ae.blur(); return; }
+    obj.click(b.dataset.a, b.dataset.v, b);
+  };
+  v.oninput = e => { const k = e.target.dataset.in; if (k && obj.input) obj.input(k, e.target.value, e.target); };
+  v.onchange = e => { const k = e.target.dataset.in; if (k && obj.input && e.target.tagName === 'SELECT') obj.input(k, e.target.value, e.target); };
+}
+/* Pairs of buttons that need a second tap to confirm. */
+function confirmTap(b, text) {
+  if (b.classList.contains('confirm')) return true;
+  const was = b.textContent; b.classList.add('confirm'); b.textContent = text || 'Tap again to confirm';
+  setTimeout(() => { if (b.isConnected) { b.classList.remove('confirm'); b.textContent = was; } }, 3000);
+  return false;
+}
+
+/* ---------- Customers ---------- */
+const Cust = {
+  mode: 'list', id: null, tab: 'profile', q: '', filter: 'All', showOff: false, list: null, det: {}, form: null, busy: false,
+  mount() { this.mode = 'list'; this.form = null; this.list = jget('bp_cust') || null; this.draw(); this.loadList(); },
+  async refresh() { if (this.mode === 'list') return this.loadList(); if (this.id) return this.loadDetail(this.id); },
+  async loadList() {
+    try { const j = await api('bookingData', { all: true }); this.list = j.customers; store.set('bp_cust', JSON.stringify(j.customers)); if (PAGE === 'customers' && this.mode === 'list') { const box = $('cuList'); if (box) box.innerHTML = this.rowsHtml(); else this.draw(); } }
+    catch (e) { if (e.signin) return expired(); toast(e.message); }
+  },
+  async loadDetail(id) {
+    try { const j = await api('customerDetail', { id }); this.det[id] = j; if (PAGE === 'customers' && this.id === id && !this.form) this.draw(); }
+    catch (e) { if (e.signin) return expired(); toast(e.message); }
+  },
+  open(id) { this.mode = 'profile'; this.id = id; this.tab = 'profile'; this.form = null; this.draw(); this.loadDetail(id); window.scrollTo(0, 0); },
+  head(title, back) { return '<div class="fhead"><button class="ibtn" data-a="' + back + '" aria-label="Back">&#8249;</button><h1>' + esc(title) + '</h1></div>'; },
+  draw() {
+    const v = $('view');
+    if (this.mode === 'list') v.innerHTML = this.listHtml();
+    else if (this.mode === 'new') v.innerHTML = '<div class="form">' + this.head('New client', 'tolist') + this.editHtml(true) + '</div>';
+    else v.innerHTML = '<div class="form">' + this.profileHtml() + '</div>';
+    bindPage(this);
+  },
+  listHtml() {
+    const all = this.list;
+    let h = '<div class="form">' + this.head('Customers', 'home').replace('</h1>', '</h1><button class="mini" data-a="new">+ New client</button>');
+    h += '<input class="inp" id="cuQ" data-in="q" value="' + esc(this.q) + '" placeholder="Search name, parent or phone" inputmode="search" autocomplete="off" style="margin-top:6px">';
+    h += '<div class="chips" style="margin-top:8px">' + ['All', 'Children', 'Adults'].map(x => '<button class="chipb' + (this.filter === x ? ' on' : '') + '" data-a="filter" data-v="' + x + '">' + x + '</button>').join('') +
+      '<button class="chipb' + (this.showOff ? ' on' : '') + '" data-a="off">Show inactive</button></div>';
+    return h + '<div id="cuList">' + this.rowsHtml() + '</div></div>';
+  },
+  rowsHtml() {
+    const all = this.list;
+    if (!all) return '<div class="empty" style="margin-top:10px">Loading…</div>';
+    let h = '';
+    const n = NORM(this.q).trim(), d = DIGITS(this.q);
+    const rows = all.filter(c => (this.showOff || c.status !== 'Inactive') &&
+      (this.filter === 'All' || (this.filter === 'Children' ? c.type !== 'Adult' : c.type === 'Adult')) &&
+      (!n && d.length < 3 || NORM(c.name).indexOf(n) >= 0 && n || c.guardians.some(g => n && NORM(g.name).indexOf(n) >= 0) ||
+        d.length >= 3 && [c.phone].concat(...c.guardians.map(g => g.phones)).some(p => DIGITS(p).indexOf(d) >= 0)))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    h += '<div class="hint">' + rows.length + ' client' + (rows.length === 1 ? '' : 's') + '</div>';
+    h += rows.length ? '<div class="plist">' + rows.slice(0, 200).map(c => { const g = c.guardians.find(x => x.primary) || c.guardians[0];
+      return '<button class="prow' + (c.status === 'Inactive' ? ' off' : '') + '" data-a="open" data-v="' + esc(c.id) + '"><span class="av' + (c.type === 'Adult' ? ' ad' : '') + '">' + esc(initials(c.name)) + '</span><span class="nm">' +
+        (c.medical ? '<span class="alert">!</span>' : '') + esc(c.name) + '<small>' + esc([c.level, c.type === 'Adult' ? 'Adult' : '', g ? g.name + (g.phones[0] ? ' · ' + g.phones[0] : '') : c.phone].filter(Boolean).join(' · ')) + '</small></span>&#8250;</button>'; }).join('') + '</div>'
+      : '<div class="empty" style="margin-top:10px">No client found.</div>';
+    return h;
+  },
+  profileHtml() {
+    const D = this.det[this.id], base = (this.list || []).find(c => c.id === this.id) || { name: '', guardians: [] };
+    let h = this.head(D ? D.customer['Full Name'] : base.name, 'tolist').replace('</h1>', '</h1>' + (D && !this.form ? '<button class="mini" data-a="edit">Edit</button>' : ''));
+    if (!D) return h + '<div class="empty">Loading…</div>';
+    if (this.form && this.form.kind === 'edit') return h + this.editHtml(false);
+    const C = D.customer, adult = (C['Client Type'] || (D.parents.length ? 'Child' : 'Adult')) === 'Adult';
+    const st = D.stages.find(x => x.id === C['Current Stage ID']);
+    h += '<div class="phead"><div class="pills">' + '<span class="pill">' + (adult ? 'Adult' : 'Child') + '</span>' + (C['Level'] ? '<span class="pill ' + lvClass(C['Level']) + '">' + esc(C['Level']) + '</span>' : '') +
+      (C['Age Group'] ? '<span class="pill">Age ' + esc(C['Age Group']) + '</span>' : '') + (C['Status'] === 'Inactive' ? '<span class="pill red">Inactive</span>' : '') +
+      (C['Medical Notes'] || C['Allergies'] || C['Medical Conditions'] ? '<span class="pill red">Medical</span>' : '') + '</div></div>';
+    h += '<div class="tabs">' + [['profile', 'Profile'], ['medical', 'Medical'], ['history', 'History'], ['notes', 'Notes']].map(t => '<button class="' + (this.tab === t[0] ? 'on' : '') + '" data-a="tab" data-v="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>';
+    if (this.tab === 'profile') {
+      const cur = D.stages.findIndex(x => x.id === C['Current Stage ID']);
+      h += '<div class="fsec"><h4>Stage<span>' + esc(st ? st.name : 'Not set') + '</span></h4><div class="stages" id="cuStages">' + D.stages.map((x, i) =>
+        '<button class="' + lvClass(x.level) + (i === cur ? ' cur' : '') + (cur >= 0 && i < cur ? ' past' : '') + '" data-a="stage" data-v="' + esc(x.id) + '">' + esc(x.name) + '<small>' + esc(x.level) + '</small></button>').join('') + '</div><div class="hint">Tap a stage to move the client there.</div></div>';
+      const dob = C['Date of Birth'] ? niceDay(C['Date of Birth']).replace(/^\w+ /, '') : '';
+      h += '<div class="fsec"><h4>Details</h4><dl class="kv">' + [['Born', dob], ['Languages', C['Language']], ['Sport', C['Sport']], ['Preferred coach', (D.coaches.find(x => x.id === C['Preferred Coach ID']) || {}).name], ['Found us via', C['Lead Source']], ['Photos allowed', C['Photo Consent']]]
+        .filter(x => x[1]).map(x => '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>').join('') + '</dl>' + (C['Notes'] ? '<div class="nbox"><div class="when">Notes</div>' + esc(C['Notes']) + '</div>' : '') + '</div>';
+      if (adult) h += '<div class="fsec"><h4>Contact</h4>' + (C['Own Phone'] ? '<div class="contact"><div class="who">' + esc(C['Full Name']) + '<small>' + esc(C['Own Phone']) + '</small></div>' + contactBtns(C['Own Phone']) + '</div>' : '<div class="hint">No phone yet. Tap Edit to add one.</div>') +
+        (C['Emergency Contact Name'] ? '<div class="contact"><div class="who">' + esc(C['Emergency Contact Name']) + '<small>emergency contact · ' + esc(C['Emergency Contact Phone'] || '') + '</small></div>' + contactBtns(C['Emergency Contact Phone']) + '</div>' : '') + '</div>';
+      else h += '<div class="fsec"><h4>Parents<span>' + D.parents.length + '</span></h4>' + D.parents.map(p => '<div class="contact wrap" style="flex-wrap:wrap"><div class="who">' + esc(p.name) + (p.primary ? ' <span class="pill grn">Main contact</span>' : '') +
+        '<small>' + esc([p.rel, p.phones.map(x => x.phone).join(' / ')].filter(Boolean).join(' · ')) + '</small></div>' + contactBtns(p.phones[0] && p.phones[0].phone) +
+        '<div class="linkrow" style="width:100%;margin-top:6px"><button class="mini" data-a="editparent" data-v="' + esc(p.linkId) + '">Edit</button>' + (!p.primary ? '<button class="mini" data-a="mainparent" data-v="' + esc(p.linkId) + '">Make main contact</button>' : '') +
+        '<button class="mini red" data-a="rmparent" data-v="' + esc(p.linkId) + '">Remove</button></div></div>').join('') +
+        (this.form && this.form.kind === 'parent' ? this.parentForm() : '<button class="linkb" data-a="addparent">+ Add parent</button>') + '</div>';
+    }
+    if (this.tab === 'medical') {
+      if (this.form && this.form.kind === 'medical') return h + this.medicalForm();
+      const rows = [['Blood type', C['Blood Type']], ['Allergies', C['Allergies']], ['Medical conditions', C['Medical Conditions']], ['Medications', C['Medications']], ['Other medical notes', C['Medical Notes']],
+        ['Emergency contact', [C['Emergency Contact Name'], C['Emergency Contact Phone']].filter(Boolean).join(' · ')]].filter(x => x[1]);
+      h += '<div class="fsec"><h4>Medical<span><button class="linkb" style="padding:0" data-a="editmed">Edit</button></span></h4>' + (rows.length ? '<dl class="kv">' + rows.map(x => '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>').join('') + '</dl>' : '<div class="hint">Nothing recorded. All fields are optional.</div>') + '</div>';
+    }
+    if (this.tab === 'history') {
+      const T = D.totals;
+      h += '<div class="fsec"><div class="tiles"><div><b>' + T.sessions + '</b><span>Sessions</span></div><div><b>' + T.hours + '</b><span>Hours skied</span></div><div class="' + (T.unpaid ? 'red' : 'grn') + '"><b>' + T.unpaid + '</b><span>Unpaid</span></div></div></div>';
+      h += '<div class="fsec"><h4>Sessions</h4>' + (D.sessions.length ? D.sessions.map(x => '<div class="hrow"><b>' + esc(niceDay(x.date)) + '</b><span class="r"><span class="badge-st st-' + esc(x.status) + '">' + esc(label(x.status)) + '</span></span><br>' +
+        esc([x.type, hhmm(x.start) + '–' + hhmm(x.end), x.coaches.join(', ')].filter(Boolean).join(' · ')) + (x.status === 'Finished' && x.payStatus !== 'Paid' ? ' · <span class="unpaid">' + esc(x.payStatus || 'Unpaid') + '</span>' : '') + '</div>').join('') : '<div class="hint">No sessions yet.</div>') + '</div>';
+    }
+    if (this.tab === 'notes') {
+      h += '<div class="fsec"><h4>Session feedback</h4>' + (this.form && this.form.kind === 'comment' ? this.commentForm(D) : '<button class="big" data-a="addcomment" style="width:100%;height:44px;font-size:14px">Add feedback</button>') +
+        D.comments.map(x => '<div class="nbox"><div class="when">' + esc(niceDay(x.date)) + (x.coach ? ' · ' + esc(x.coach) : '') + '</div>' + (x.comment ? '<b>Today:</b> ' + esc(x.comment) + '<br>' : '') + (x.next ? '<b>Next time:</b> ' + esc(x.next) : '') + '</div>').join('') + '</div>';
+      h += '<div class="fsec"><h4>Incidents</h4>' + (this.form && this.form.kind === 'incident' ? this.incidentForm() : '<button class="big sec2" data-a="addincident" style="width:100%;height:44px;font-size:14px">Log an incident</button>') +
+        D.incidents.map(x => '<div class="nbox"><div class="when">' + esc(niceDay(x.date)) + ' · ' + esc(x.type) + ' · by ' + esc(x.by) + ' <span class="pill ' + (x.status === 'Open' ? 'amb' : 'grn') + '">' + esc(x.status) + '</span></div>' + esc(x.description) +
+          (x.action ? '<br><b>Action:</b> ' + esc(x.action) : '') + (x.status === 'Open' ? '<div class="linkrow"><button class="mini" data-a="closeinc" data-v="' + esc(x.id) + '">Mark as closed</button></div>' : '') + '</div>').join('') + '</div>';
+    }
+    return h;
+  },
+  editHtml(isNew) {
+    const f = this.form || (this.form = this.formFrom(isNew ? {} : this.det[this.id].customer, isNew));
+    const adult = f.type === 'Adult';
+    return '<div class="fsec"><h4>Client</h4>' + chipsHtml([['Child', 'Child (with parents)'], ['Adult', 'Adult']], f.type, 'ftype') +
+      fld('Full name', 'name', f.name) + (adult || isNew ? fld(adult ? 'Phone' : 'Parent phone', 'phone', f.phone, 'tel', '+961…') : '') +
+      (isNew && !adult ? fld('Parent name', 'parent', f.parent) + '<div class="lbl">Parent is the</div>' + chipsHtml(RELS, f.rel, 'frel') : '') +
+      '<div class="lbl">Date of birth (optional)</div>' + dobSelects(f.dobD, f.dobM, f.dobY) +
+      '<div class="lbl">Languages</div>' + chipsHtml(LANGS, f.langs, 'flang', true) + '<div class="lbl">Sport</div>' + chipsHtml(['Ski', 'Snowboard'], f.sport, 'fsport') +
+      fld('Notes (from parents, things to take care of…)', 'notes', f.notes, 'area') +
+      (isNew ? '' : '<div class="lbl">Status</div>' + chipsHtml(['Active', 'Inactive'], f.status, 'fstatus')) + '</div>' +
+      '<div class="savebar"><div class="two"><button class="big sec2" data-a="cancelform" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" data-a="savecust"' + (this.busy ? ' disabled' : '') + '>' + (this.busy ? 'Saving…' : isNew ? 'Add client' : 'Save') + '</button></div></div>';
+  },
+  formFrom(C, isNew) {
+    const dob = String(C['Date of Birth'] || '').slice(0, 10).split('-');
+    const D = this.det[this.id];
+    return { kind: isNew ? 'new' : 'edit', type: C['Client Type'] || (isNew ? 'Child' : (D && D.parents.length ? 'Child' : 'Adult')), name: C['Full Name'] || '', phone: C['Own Phone'] || '', parent: '', rel: '',
+      dobY: dob[0] || '', dobM: dob[1] ? +dob[1] : '', dobD: dob[2] ? +dob[2] : '', langs: String(C['Language'] || '').split(/,\s*/).filter(Boolean), sport: C['Sport'] || '', notes: C['Notes'] || '', status: C['Status'] || 'Active' };
+  },
+  medicalForm() {
+    const f = this.form;
+    return '<div class="fsec"><h4>Medical (all optional)</h4><div class="lbl">Blood type</div>' + chipsHtml(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Unknown'], f.blood, 'fblood') +
+      fld('Allergies', 'allergies', f.allergies, 'area') + fld('Medical conditions', 'conditions', f.conditions, 'area') + fld('Medications', 'meds', f.meds, 'area') + fld('Other medical notes', 'mnotes', f.mnotes, 'area') +
+      fld('Emergency contact name', 'ecName', f.ecName) + fld('Emergency contact phone', 'ecPhone', f.ecPhone, 'tel', '+961…') + '</div>' +
+      '<div class="savebar"><div class="two"><button class="big sec2" data-a="cancelform" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" data-a="savemed"' + (this.busy ? ' disabled' : '') + '>' + (this.busy ? 'Saving…' : 'Save') + '</button></div></div>';
+  },
+  parentForm() {
+    const f = this.form;
+    return '<div class="payform">' + fld('Parent name', 'pname', f.pname) + fld('Phone', 'pphone', f.pphone, 'tel', '+961…') + fld('Second phone (optional)', 'pphone2', f.pphone2, 'tel') +
+      '<div class="lbl">Relationship</div>' + chipsHtml(['Mother', 'Father', 'Grandparent', 'Aunt or uncle', 'Sibling', 'Nanny', 'Other'], f.rel, 'prel') +
+      '<div class="lbl">Main contact</div>' + chipsHtml([['yes', 'Yes, main contact'], ['no', 'No']], f.primary ? 'yes' : 'no', 'pprim') +
+      '<div class="two" style="margin-top:10px"><button class="big sec2" data-a="cancelform" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" data-a="saveparent" style="height:46px;font-size:14px"' + (this.busy ? ' disabled' : '') + '>' + (this.busy ? 'Saving…' : 'Save parent') + '</button></div></div>';
+  },
+  commentForm(D) {
+    const f = this.form, recent = D.sessions.filter(x => x.status !== 'Cancelled').slice(0, 8);
+    return '<div class="payform"><div class="lbl" style="margin-top:0">Session (optional)</div><select class="inp" data-in="sid"><option value="">No specific session</option>' + recent.map(x => '<option value="' + esc(x.id) + '"' + (f.sid === x.id ? ' selected' : '') + '>' + esc(niceDay(x.date) + ' · ' + x.type) + '</option>').join('') + '</select>' +
+      '<div class="lbl">Coach</div><select class="inp" data-in="coach"><option value="">—</option>' + D.coaches.map(x => '<option value="' + esc(x.id) + '"' + (f.coach === x.id ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select>' +
+      fld('What did we do today?', 'comment', f.comment, 'area') + fld('What to work on next time', 'next', f.next, 'area') +
+      '<div class="two" style="margin-top:10px"><button class="big sec2" data-a="cancelform" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" data-a="savecomment" style="height:46px;font-size:14px"' + (this.busy ? ' disabled' : '') + '>' + (this.busy ? 'Saving…' : 'Save feedback') + '</button></div></div>';
+  },
+  incidentForm() {
+    const f = this.form;
+    return '<div class="payform"><div class="lbl" style="margin-top:0">Type</div>' + chipsHtml(['Injury', 'Other'], f.itype, 'itype') + fld('What happened?', 'idesc', f.idesc, 'area') + fld('Action taken (optional)', 'iact', f.iact, 'area') +
+      '<div class="two" style="margin-top:10px"><button class="big sec2" data-a="cancelform" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" data-a="saveincident" style="height:46px;font-size:14px"' + (this.busy ? ' disabled' : '') + '>' + (this.busy ? 'Saving…' : 'Save') + '</button></div></div>';
+  },
+  input(k, val) { if (this.mode === 'list' && k === 'q') { this.q = val; const box = $('cuList'); if (box) box.innerHTML = this.rowsHtml(); return; } if (this.form) this.form[k] = val; },
+  async send(action, data, okMsg, after) {
+    if (this.busy) return;
+    this.busy = true; this.draw();
+    try { const j = await api(action, data); this.busy = false; this.form = null; toast(okMsg); if (after) after(j); else { this.draw(); this.loadDetail(this.id); this.loadList(); } }
+    catch (e) { if (e.signin) return expired(); this.busy = false; this.draw(); toast(e.message || 'Could not save'); }
+  },
+  async click(a, val, b) {
+    const f = this.form, D = this.det[this.id];
+    if (a === 'home') { PAGE = 'today'; return renderPage(); }
+    if (a === 'tolist') { this.mode = 'list'; this.form = null; return this.draw(); }
+    if (a === 'open') return this.open(val);
+    if (a === 'filter') { this.filter = val; return this.draw(); }
+    if (a === 'off') { this.showOff = !this.showOff; return this.draw(); }
+    if (a === 'new') { this.mode = 'new'; this.form = null; this.form = this.formFrom({}, true); return this.draw(); }
+    if (a === 'tab') { this.tab = val; this.form = null; return this.draw(); }
+    if (a === 'edit') { this.form = this.formFrom(D.customer, false); return this.draw(); }
+    if (a === 'cancelform') { this.form = null; if (this.mode === 'new') this.mode = 'list'; return this.draw(); }
+    if (f && { ftype: 'type', frel: 'rel', fsport: 'sport', fstatus: 'status', fblood: 'blood', prel: 'rel', itype: 'itype' }[a]) { const k = { ftype: 'type', frel: 'rel', fsport: 'sport', fstatus: 'status', fblood: 'blood', prel: 'rel', itype: 'itype' }[a]; f[k] = f[k] === val && a !== 'ftype' && a !== 'fstatus' ? '' : val; return this.draw(); }
+    if (a === 'flang') { const i = f.langs.indexOf(val); if (i >= 0) f.langs.splice(i, 1); else f.langs.push(val); return this.draw(); }
+    if (a === 'pprim') { f.primary = val === 'yes'; return this.draw(); }
+    if (a === 'savecust') {
+      if (!String(f.name).trim()) return toast('Type the client name');
+      const parts = [f.dobD, f.dobM, f.dobY].filter(Boolean).length;
+      if (parts && parts < 3) return toast('Pick the day, month and year of birth');
+      const fields = { 'Full Name': f.name.trim(), 'Client Type': f.type, 'Language': f.langs.join(', '), 'Sport': f.sport, 'Notes': f.notes, 'Date of Birth': parts === 3 ? f.dobY + '-' + String(f.dobM).padStart(2, '0') + '-' + String(f.dobD).padStart(2, '0') : '' };
+      if (f.type === 'Adult') fields['Own Phone'] = f.phone;
+      if (this.mode === 'new') {
+        if (DIGITS(f.phone).length < 6) return toast('Type a phone number');
+        if (f.type === 'Child' && !String(f.parent).trim()) return toast('Type the parent name');
+        return this.send('saveCustomer', { fields }, 'Client added', async j => {
+          if (f.type === 'Child') { try { await api('saveGuardian', { customerId: j.id, guardian: { name: f.parent, phone1: f.phone }, rel: f.rel || undefined, primary: true }); } catch (e) { toast(e.message); } }
+          this.loadList(); this.open(j.id);
+        });
+      }
+      fields['Status'] = f.status;
+      return this.send('saveCustomer', { id: this.id, fields }, 'Saved');
+    }
+    if (a === 'editmed') { const C = D.customer; this.form = { kind: 'medical', blood: C['Blood Type'] || '', allergies: C['Allergies'] || '', conditions: C['Medical Conditions'] || '', meds: C['Medications'] || '', mnotes: C['Medical Notes'] || '', ecName: C['Emergency Contact Name'] || '', ecPhone: C['Emergency Contact Phone'] || '' }; return this.draw(); }
+    if (a === 'savemed') return this.send('saveCustomer', { id: this.id, fields: { 'Blood Type': f.blood, 'Allergies': f.allergies, 'Medical Conditions': f.conditions, 'Medications': f.meds, 'Medical Notes': f.mnotes, 'Emergency Contact Name': f.ecName, 'Emergency Contact Phone': f.ecPhone } }, 'Saved');
+    if (a === 'addparent') { this.form = { kind: 'parent', pname: '', pphone: '', pphone2: '', rel: '', primary: !D.parents.length }; return this.draw(); }
+    if (a === 'editparent') { const p = D.parents.find(x => x.linkId === val); this.form = { kind: 'parent', linkId: p.linkId, gid: p.id, pname: p.name, pphone: (p.phones[0] || {}).phone || '', pphone2: (p.phones[1] || {}).phone || '', rel: p.rel, primary: p.primary }; return this.draw(); }
+    if (a === 'saveparent') {
+      if (!String(f.pname).trim()) return toast('Type the parent name');
+      if (DIGITS(f.pphone).length < 6) return toast('Type a phone number');
+      return this.send('saveGuardian', { customerId: this.id, guardianId: f.gid, linkId: f.linkId, guardian: { name: f.pname, phone1: f.pphone, phone2: f.pphone2 }, rel: f.rel, primary: f.primary }, 'Parent saved');
+    }
+    if (a === 'mainparent') return this.send('saveGuardian', { customerId: this.id, linkId: val, guardian: {}, primary: true }, 'Main contact changed');
+    if (a === 'rmparent') { if (!confirmTap(b, 'Tap to remove')) return; return this.send('removeGuardian', { linkId: val }, 'Parent removed'); }
+    if (a === 'stage') {
+      const st = D.stages.find(x => x.id === val); if (!st || st.id === D.customer['Current Stage ID']) return;
+      return NewS.ask('Move ' + D.customer['Full Name'] + ' to ' + st.name + ' (' + st.level + ')?', 'Yes, move', () => this.send('setStage', { customerId: this.id, stageId: val }, 'Stage updated'));
+    }
+    if (a === 'addcomment') { this.form = { kind: 'comment', sid: (D.sessions[0] || {}).id || '', coach: '', comment: '', next: '' }; return this.draw(); }
+    if (a === 'savecomment') return this.send('addComment', { customerId: this.id, sessionId: f.sid, coachId: f.coach, comment: f.comment, next: f.next }, 'Feedback saved');
+    if (a === 'addincident') { this.form = { kind: 'incident', itype: 'Injury', idesc: '', iact: '' }; return this.draw(); }
+    if (a === 'saveincident') { if (!String(f.idesc).trim()) return toast('Describe what happened'); return this.send('addIncident', { customerId: this.id, type: f.itype, description: f.idesc, taken: f.iact }, 'Incident saved'); }
+    if (a === 'closeinc') return this.send('closeIncident', { id: val }, 'Incident closed');
+  }
+};
+
+/* ---------- Coaches ---------- */
+const COACH_EDIT = [['Full Name', 'Full name'], ['Phone', 'Phone', 'tel'], ['Emergency Contact Name', 'Emergency contact name'], ['Emergency Contact Phone', 'Emergency contact phone', 'tel'],
+  ['Languages', 'Languages'], ['Teaching Levels', 'Teaching levels'], ['Certifying Body', 'Certifying body'], ['Certification Level', 'Certification level'],
+  ['First Season', 'First season (e.g. 2022-23)'], ['Years With School', 'Years with the school', 'number'], ['Availability', 'Availability']];
+const Coach = {
+  mode: 'list', id: null, tab: 'profile', q: '', list: null, det: {}, form: null, busy: false,
+  own() { return ME.role === 'Owner'; },
+  mount() { this.mode = 'list'; this.form = null; this.list = jget('bp_coaches'); this.draw(); this.loadList(); },
+  async refresh() { if (this.mode === 'list') return this.loadList(); if (this.id) return this.loadDetail(this.id); },
+  async loadList() {
+    try { const j = await api('coachesList'); this.list = j.coaches; store.set('bp_coaches', JSON.stringify(j.coaches)); if (PAGE === 'coaches' && this.mode === 'list') { const box = $('coList'); if (box) box.innerHTML = this.rowsHtml(); else this.draw(); } }
+    catch (e) { if (e.signin) return expired(); toast(e.message); }
+  },
+  async loadDetail(id) {
+    try { const j = await api('coachDetail', { id }); this.det[id] = j; if (PAGE === 'coaches' && this.id === id && !this.form) this.draw(); }
+    catch (e) { if (e.signin) return expired(); toast(e.message); }
+  },
+  head(title, back, extra) { return '<div class="fhead"><button class="ibtn" data-a="' + back + '" aria-label="Back">&#8249;</button><h1>' + esc(title) + '</h1>' + (extra || '') + '</div>'; },
+  draw() {
+    const v = $('view');
+    let h = '<div class="form">';
+    if (this.mode === 'list') {
+      h += this.head('Coaches', 'home', this.own() ? '<button class="mini" data-a="new">+ Add coach</button>' : '');
+      h += '<input class="inp" id="coQ" data-in="q" value="' + esc(this.q) + '" placeholder="Search coach" inputmode="search" autocomplete="off" style="margin-top:6px">';
+      h += '<div id="coList">' + this.rowsHtml() + '</div>';
+    } else if (this.mode === 'new') {
+      h += this.head('New coach', 'tolist') + this.editHtml();
+    } else {
+      const D = this.det[this.id], base = (this.list || []).find(c => c.id === this.id) || {};
+      h += this.head(D ? D.coach['Full Name'] : base.name || '', 'tolist', D && this.own() && !this.form ? '<button class="mini" data-a="edit">Edit</button>' : '');
+      if (!D) h += '<div class="empty">Loading…</div>';
+      else if (this.form && this.form.kind === 'edit') h += this.editHtml();
+      else h += this.detailHtml(D);
+    }
+    v.innerHTML = h + '</div>';
+    bindPage(this);
+  },
+  rowsHtml() {
+    let h = '';
+      if (!this.list) h += '<div class="empty" style="margin-top:10px">Loading…</div>';
+      else {
+        const n = NORM(this.q).trim();
+        const rows = this.list.filter(c => !n || NORM(c.name).indexOf(n) >= 0).sort((a, b) => (a.status === 'Inactive') - (b.status === 'Inactive') || a.name.localeCompare(b.name));
+        h += rows.length ? '<div class="plist">' + rows.map(c => '<div class="prow' + (c.status === 'Inactive' ? ' off' : '') + '"><span class="av">' + esc(initials(c.name)) + '</span><button class="nm" style="text-align:left" data-a="open" data-v="' + esc(c.id) + '">' + esc(c.name) +
+          (c.grade ? ' <span class="pill">Grade ' + esc(c.grade) + '</span>' : '') + '<small>' + esc([c.phone, c.languages, c.status === 'Inactive' ? 'Inactive' : ''].filter(Boolean).join(' · ')) + '</small></button>' + contactBtns(c.phone) + '</div>').join('') + '</div>' : '<div class="empty" style="margin-top:10px">No coach found.</div>';
+      }
+    return h;
+  },
+  detailHtml(D) {
+    const C = D.coach;
+    let h = '<div class="phead"><div class="pills">' + (C['Grade'] ? '<span class="pill">Grade ' + esc(C['Grade']) + '</span>' : '') + (C['Certified'] === 'Yes' ? '<span class="pill grn">Certified</span>' : '') +
+      (C['Type'] ? '<span class="pill">' + esc(C['Type']) + '</span>' : '') + (C['Status'] === 'Inactive' ? '<span class="pill red">Inactive</span>' : '') + '</div></div>';
+    if (this.own()) h += '<div class="tabs">' + [['profile', 'Profile'], ['pay', 'Pay'], ['statement', 'Statement']].map(t => '<button class="' + (this.tab === t[0] ? 'on' : '') + '" data-a="tab" data-v="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>';
+    const tab = this.own() ? this.tab : 'profile';
+    if (tab === 'profile') {
+      h += '<div class="fsec"><h4>Contact</h4>' + (C['Phone'] ? '<div class="contact"><div class="who">' + esc(C['Full Name']) + '<small>' + esc(C['Phone']) + '</small></div>' + contactBtns(C['Phone']) + '</div>' : '') +
+        (C['Emergency Contact Name'] ? '<div class="contact"><div class="who">' + esc(C['Emergency Contact Name']) + '<small>emergency contact · ' + esc(C['Emergency Contact Phone'] || '') + '</small></div>' + contactBtns(C['Emergency Contact Phone']) + '</div>' : '') + '</div>';
+      h += '<div class="fsec"><h4>Details</h4><dl class="kv">' + [['Sport', C['Sport']], ['Languages', C['Languages']], ['Teaches', C['Teaching Levels']], ['Certified', C['Certified']], ['Certified by', C['Certifying Body']], ['Cert. level', C['Certification Level']],
+        ['First season', C['First Season']], ['Years with us', C['Years With School']], ['Availability', C['Availability']]].filter(x => x[1] !== '' && x[1] != null).map(x => '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>').join('') + '</dl>' +
+        (C['Owner Notes'] ? '<div class="nbox"><div class="when">Owner notes</div>' + esc(C['Owner Notes']) + '</div>' : '') + '</div>';
+    }
+    if (tab === 'pay') {
+      if (this.form && this.form.kind === 'pay') return h + this.payHtml(D);
+      const g = D.grades.find(x => x.grade === C['Grade']) || {};
+      const rate = (k, gk) => C[k] !== '' && C[k] != null ? $$(C[k]) : (g[gk] !== '' && g[gk] != null ? $$(g[gk]) + ' (grade)' : '—');
+      h += '<div class="fsec"><h4>Pay<span><button class="linkb" style="padding:0" data-a="editpay">Edit</button></span></h4><dl class="kv"><dt>Grade</dt><dd>' + esc(C['Grade'] || '—') + '</dd><dt>Full day</dt><dd>' + rate('Full Day Pay', 'full') + '</dd><dt>Half day</dt><dd>' + rate('Half Day Pay', 'half') +
+        '</dd><dt>Extra hour</dt><dd>' + rate('Extra Hour Pay', 'extra') + '</dd><dt>Per hour</dt><dd>' + rate('One Hour Pay', 'hour') + '</dd></dl>' + (g.guide ? '<div class="hint">Grade ' + esc(g.grade) + ': ' + esc(g.guide) + '</div>' : '') + '</div>';
+    }
+    if (tab === 'statement') {
+      const S = D.statement;
+      h += '<div class="fsec"><div class="tiles"><div><b>' + $$(S.earned) + '</b><span>Earned (' + S.sessions + ')</span></div><div><b>' + $$(S.payouts) + '</b><span>Paid out</span></div><div class="' + (S.due > 0 ? 'red' : 'grn') + '"><b>' + $$(S.due) + '</b><span>Due now</span></div></div>' +
+        '<dl class="kv" style="margin-top:10px"><dt>Season holdback</dt><dd>' + $$(S.holdbackHeld) + ' held' + (S.released ? ' (' + $$(S.released) + ' released)' : '') + '</dd><dt>Deductions</dt><dd>' + $$(S.deductions) + ' <span class="pill red">owner only</span></dd>' +
+        (S.cashHeld ? '<dt>Cash held</dt><dd>' + $$(S.cashHeld) + '</dd>' : '') + (S.adjustments ? '<dt>Adjustments</dt><dd>' + $$(S.adjustments) + '</dd>' : '') + '</dl>' +
+        '<div class="hint">Holdback is visible to the coach; deductions are not.</div></div>';
+      h += '<div class="fsec"><h4>Add an entry</h4>' + (this.form && this.form.kind === 'ledger' ? this.ledgerHtml() : '<button class="big" data-a="addledger" style="width:100%;height:44px;font-size:14px">Payout, deduction or adjustment</button>') + '</div>';
+      if (D.ledger.length) h += '<div class="fsec"><h4>Entries</h4>' + D.ledger.map(e => '<div class="hrow"><b>' + esc(e.type) + '</b><span class="r"><b class="' + (e.debit ? 'unpaid' : '') + '">' + (e.debit ? '−' + $$(e.debit) : '+' + $$(e.credit)) + '</b></span><br>' +
+        esc([String(e.date).slice(0, 10), e.description, e.visible ? '' : 'hidden from coach'].filter(Boolean).join(' · ')) + '</div>').join('') + '</div>';
+      h += '<div class="fsec"><h4>Sessions taught</h4>' + (D.work.length ? D.work.map(w => '<div class="hrow"><b>' + esc(niceDay(w.date)) + '</b><span class="r">' + (w.pay != null ? $$(w.pay) : '—') + '</span><br>' +
+        esc([w.type, w.clients.join(', ')].filter(Boolean).join(' · ')) + ' <span class="badge-st st-' + esc(w.status) + '">' + esc(label(w.status)) + '</span></div>').join('') : '<div class="hint">No sessions yet.</div>') + '</div>';
+    }
+    return h;
+  },
+  editHtml() {
+    const f = this.form || (this.form = this.formFrom(this.mode === 'new' ? {} : this.det[this.id].coach));
+    return '<div class="fsec"><h4>Coach</h4>' + COACH_EDIT.map(x => fld(x[1], 'f:' + x[0], f[x[0]], x[2])).join('') +
+      '<div class="lbl">Sport</div>' + chipsHtml(['Ski', 'Snowboard', 'Both'], f['Sport'], 'cv:Sport') + '<div class="lbl">Certified</div>' + chipsHtml(['Yes', 'No'], f['Certified'], 'cv:Certified') +
+      '<div class="lbl">Type</div>' + chipsHtml(['Fixed', 'On-call'], f['Type'], 'cv:Type') + '<div class="lbl">Status</div>' + chipsHtml(['Active', 'Inactive'], f['Status'], 'cv:Status') +
+      fld('Owner notes (only you see these)', 'f:Owner Notes', f['Owner Notes'], 'area') + '</div>' +
+      '<div class="savebar"><div class="two"><button class="big sec2" data-a="cancelform" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" data-a="savecoach"' + (this.busy ? ' disabled' : '') + '>' + (this.busy ? 'Saving…' : this.mode === 'new' ? 'Add coach' : 'Save') + '</button></div></div>';
+  },
+  formFrom(C) { const f = { kind: 'edit' }; COACH_EDIT.concat([['Sport'], ['Certified'], ['Type'], ['Status'], ['Owner Notes']]).forEach(x => f[x[0]] = C[x[0]] == null ? '' : C[x[0]]); if (!f['Status']) f['Status'] = 'Active'; return f; },
+  payHtml(D) {
+    const f = this.form, g = D.grades.find(x => x.grade === f.grade) || {};
+    return '<div class="fsec"><h4>Pay</h4><div class="lbl">Grade</div>' + chipsHtml(D.grades.map(x => x.grade), f.grade, 'pgrade') + (g.guide ? '<div class="hint">' + esc(g.guide) + '</div>' : '') +
+      [['full', 'Full day'], ['half', 'Half day'], ['extra', 'Extra hour'], ['hour', 'Per hour']].map(x => '<div class="lbl">' + x[1] + '</div><div class="money"><span>$</span><input class="inp" type="number" inputmode="decimal" data-in="' + x[0] + '" value="' + esc(f[x[0]]) + '" placeholder="' + esc(g[x[0]] === '' || g[x[0]] == null ? '' : g[x[0]] + ' (grade)') + '"></div>').join('') +
+      '<div class="hint">Leave a rate empty to use the grade default.</div><button class="linkb" data-a="gradefill">Fill with grade ' + esc(f.grade || '') + ' defaults</button></div>' +
+      '<div class="savebar"><div class="two"><button class="big sec2" data-a="cancelform" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" data-a="savepay"' + (this.busy ? ' disabled' : '') + '>' + (this.busy ? 'Saving…' : 'Save') + '</button></div></div>';
+  },
+  ledgerHtml() {
+    const f = this.form;
+    return '<div class="payform" style="margin-top:0"><div class="lbl" style="margin-top:0">Type</div>' + chipsHtml([['Payout', 'Payout'], ['Deduction', 'Deduction'], ['Adjustment+', 'Bonus / adjustment +'], ['Adjustment-', 'Adjustment −'], ['Cash held', 'Cash kept by coach'], ['Holdback release', 'Holdback paid']], f.type, 'ltype') +
+      '<div class="lbl">Amount</div><div class="money"><span>$</span><input class="inp" type="number" inputmode="decimal" data-in="amount" value="' + esc(f.amount) + '"></div>' + fld('Description', 'desc', f.desc) +
+      (f.type === 'Deduction' ? '<div class="hint">Deductions are never shown to the coach.</div>' : '') +
+      '<div class="two" style="margin-top:10px"><button class="big sec2" data-a="cancelform" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" data-a="saveledger" style="height:46px;font-size:14px"' + (this.busy ? ' disabled' : '') + '>' + (this.busy ? 'Saving…' : 'Save entry') + '</button></div></div>';
+  },
+  input(k, val) {
+    if (this.mode === 'list' && k === 'q') { this.q = val; const box = $('coList'); if (box) box.innerHTML = this.rowsHtml(); return; }
+    if (!this.form) return;
+    if (k.indexOf('f:') === 0) this.form[k.slice(2)] = val; else this.form[k] = val;
+  },
+  async send(action, data, okMsg, after) {
+    if (this.busy) return;
+    this.busy = true; this.draw();
+    try { const j = await api(action, data); this.busy = false; this.form = null; toast(okMsg); if (after) after(j); else { this.draw(); this.loadDetail(this.id); this.loadList(); } }
+    catch (e) { if (e.signin) return expired(); this.busy = false; this.draw(); toast(e.message || 'Could not save'); }
+  },
+  click(a, val, b) {
+    const f = this.form, D = this.det[this.id];
+    if (a === 'home') { PAGE = 'today'; return renderPage(); }
+    if (a === 'tolist') { this.mode = 'list'; this.form = null; return this.draw(); }
+    if (a === 'open') { this.mode = 'detail'; this.id = val; this.tab = 'profile'; this.form = null; this.draw(); window.scrollTo(0, 0); return this.loadDetail(val); }
+    if (a === 'new') { this.mode = 'new'; this.form = this.formFrom({}); return this.draw(); }
+    if (a === 'tab') { this.tab = val; this.form = null; return this.draw(); }
+    if (a === 'edit') { this.form = this.formFrom(D.coach); return this.draw(); }
+    if (a === 'cancelform') { this.form = null; if (this.mode === 'new') this.mode = 'list'; return this.draw(); }
+    if (a.indexOf('cv:') === 0) { f[a.slice(3)] = val; return this.draw(); }
+    if (a === 'savecoach') {
+      if (!String(f['Full Name']).trim()) return toast('Type the coach name');
+      const fields = {}; Object.keys(f).forEach(k => { if (k !== 'kind') fields[k] = f[k]; });
+      if (this.mode === 'new') return this.send('saveCoach', { fields }, 'Coach added', j => { this.loadList(); this.mode = 'detail'; this.id = j.id; this.tab = 'pay'; this.draw(); this.loadDetail(j.id); });
+      return this.send('saveCoach', { id: this.id, fields }, 'Saved');
+    }
+    if (a === 'editpay') { const C = D.coach; this.form = { kind: 'pay', grade: C['Grade'] || '', full: C['Full Day Pay'], half: C['Half Day Pay'], extra: C['Extra Hour Pay'], hour: C['One Hour Pay'] }; return this.draw(); }
+    if (a === 'pgrade') { f.grade = val; return this.draw(); }
+    if (a === 'gradefill') { const g = D.grades.find(x => x.grade === f.grade); if (!g) return toast('Pick a grade first'); ['full', 'half', 'extra', 'hour'].forEach(k => f[k] = g[k]); return this.draw(); }
+    if (a === 'savepay') return this.send('saveCoach', { id: this.id, fields: { 'Grade': f.grade, 'Full Day Pay': f.full, 'Half Day Pay': f.half, 'Extra Hour Pay': f.extra, 'One Hour Pay': f.hour } }, 'Pay saved');
+    if (a === 'addledger') { this.form = { kind: 'ledger', type: 'Payout', amount: '', desc: '' }; return this.draw(); }
+    if (a === 'ltype') { f.type = val; return this.draw(); }
+    if (a === 'saveledger') {
+      if (!(Number(f.amount) > 0)) return toast('Type the amount');
+      const t = f.type.indexOf('Adjustment') === 0 ? 'Adjustment' : f.type;
+      return this.send('addLedger', { coachId: this.id, entry: { type: t, direction: f.type === 'Adjustment+' ? 'credit' : 'debit', amount: f.amount, description: f.desc } }, 'Entry saved');
+    }
+  }
+};
+
+/* ---------- People and codes (owner) ---------- */
+const Ppl = {
+  users: null, coaches: [], form: null, busy: false,
+  mount() { this.form = null; this.draw(); this.load(); },
+  async load() {
+    try { const j = await api('usersList'); this.users = j.users; this.coaches = j.coaches; if (PAGE === 'people') this.draw(); }
+    catch (e) { if (e.signin) return expired(); toast(e.message); }
+  },
+  draw() {
+    let h = '<div class="form"><div class="fhead"><button class="ibtn" data-a="home" aria-label="Back">&#8249;</button><h1>People and codes</h1><button class="mini" data-a="new">+ Add person</button></div>';
+    if (this.form && this.form.isNew) h += this.formHtml();
+    if (!this.users) h += '<div class="empty">Loading…</div>';
+    else h += '<div class="plist">' + this.users.map(u => (this.form && this.form.id === u.id ? '<div style="padding:10px">' + this.formHtml() + '</div>' :
+      '<div class="prow' + (u.status === 'Inactive' ? ' off' : '') + '"><span class="av">' + esc(initials(u.name)) + '</span><span class="nm">' + esc(u.name) + ' <span class="pill">' + esc(u.role) + '</span>' + (u.status === 'Inactive' ? '<span class="pill red">Off</span>' : '') +
+      '<small>' + esc([u.coachId ? 'Coach: ' + ((this.coaches.find(c => c.id === u.coachId) || {}).name || u.coachId) : '', u.email].filter(Boolean).join(' · ')) + '</small></span><span class="code">' + esc(u.code || '—') + '</span>' +
+      '<button class="mini" data-a="edit" data-v="' + esc(u.id) + '">Edit</button></div>')).join('') + '</div><div class="hint">Codes are 4 digits. Give each person their own code; they type it once on their phone.</div>';
+    $('view').innerHTML = h + '</div>';
+    bindPage(this);
+  },
+  formHtml() {
+    const f = this.form;
+    return '<div class="payform" style="margin-top:6px">' + fld('Name', 'name', f.name) + '<div class="lbl">Role</div>' + chipsHtml(['Coordinator', 'Coach', 'Owner'], f.role, 'role') +
+      (f.role === 'Coach' ? '<div class="lbl">Coach record</div><select class="inp" data-in="coachId"><option value="">Pick the coach</option>' + this.coaches.map(c => '<option value="' + esc(c.id) + '"' + (f.coachId === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select>' : '') +
+      fld('Email (optional)', 'email', f.email, 'email') + (f.isNew ? '' : '<div class="lbl">Status</div>' + chipsHtml([['Active', 'Active'], ['Inactive', 'Switched off']], f.status, 'status') +
+      '<div class="linkrow"><button class="mini red" data-a="reset">New code</button></div>') +
+      '<div class="two" style="margin-top:10px"><button class="big sec2" data-a="cancel" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" data-a="save" style="height:46px;font-size:14px"' + (this.busy ? ' disabled' : '') + '>' + (this.busy ? 'Saving…' : f.isNew ? 'Add and make a code' : 'Save') + '</button></div></div>';
+  },
+  input(k, val) { if (this.form) this.form[k] = val; },
+  showCode(name, code) {
+    $('sheetwrap').innerHTML = '<div class="modal" id="cmodal"><div class="box"><h3>' + esc(name) + '</h3><p>Their access code is</p><div class="code" style="font-size:40px;margin:10px 0">' + esc(code) + '</div><p>Send it to them privately. They type it once on their phone.</p><button class="skip" id="cskip">Done</button></div></div>';
+    $('cmodal').onclick = e => { if (e.target.id === 'cskip' || e.target.id === 'cmodal') $('sheetwrap').innerHTML = ''; };
+  },
+  async click(a, val, b) {
+    const f = this.form;
+    if (a === 'home') { PAGE = 'today'; return renderPage(); }
+    if (a === 'new') { this.form = { isNew: true, name: '', role: 'Coordinator', coachId: '', email: '', status: 'Active' }; return this.draw(); }
+    if (a === 'edit') { const u = this.users.find(x => x.id === val); this.form = { id: u.id, name: u.name, role: u.role, coachId: u.coachId, email: u.email, status: u.status }; return this.draw(); }
+    if (a === 'cancel') { this.form = null; return this.draw(); }
+    if (a === 'role') { f.role = val; return this.draw(); }
+    if (a === 'status') { f.status = val; return this.draw(); }
+    if (a === 'reset') {
+      if (!confirmTap(b, 'Tap again: old code stops working')) return;
+      try { const j = await api('resetCode', { userId: f.id }); this.form = null; this.showCode(f.name, j.code); this.load(); } catch (e) { toast(e.message); }
+      return;
+    }
+    if (a === 'save') {
+      if (!String(f.name).trim()) return toast('Type the name');
+      if (f.role === 'Coach' && !f.coachId) return toast('Pick the coach record for this person');
+      this.busy = true; this.draw();
+      try {
+        const j = await api('saveUser', { id: f.isNew ? undefined : f.id, user: { name: f.name, role: f.role, coachId: f.role === 'Coach' ? f.coachId : '', email: f.email, status: f.isNew ? undefined : f.status } });
+        this.busy = false; this.form = null; this.draw();
+        if (j.code) this.showCode(f.name, j.code); else toast('Saved');
+        this.load();
+      } catch (e) { this.busy = false; this.draw(); toast(e.message || 'Could not save'); }
+    }
+  }
+};
+
 /* ---------- pull down to refresh (every page) ----------
    Each page registers how it refreshes in REFRESH; a page without an entry is simply redrawn. */
 const REFRESH = {
   today: () => Today.load(true),
   new: () => NewS.refresh(),
   requests: () => Reqs.load(),
-  cash: () => Cash.load()
+  cash: () => Cash.load(),
+  customers: () => Cust.refresh(),
+  coaches: () => Coach.refresh(),
+  people: () => Ppl.load()
 };
 const PTR = { y0: null, d: 0, busy: false };
 function ptrShow(px, spin) {

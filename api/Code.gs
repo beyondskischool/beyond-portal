@@ -1,8 +1,8 @@
 /**
  * ============================================================
- *  BEYOND PORTAL API  -  VERSION v8  (Dec 6, 2026)
+ *  BEYOND PORTAL API  -  VERSION v9  (Dec 6, 2026)
  *  To check which version is live, open the web app URL in a
- *  browser: it shows {"version":"v8"}. The portal menu shows it too.
+ *  browser: it shows {"version":"v9"}. The portal menu shows it too.
  * ============================================================
  * Beyond Ski School Portal - API (Google Apps Script web app)
  * Rules: columns are found by header title only; every write is under a lock;
@@ -10,7 +10,7 @@
  * The front end calls this with fetch(POST, Content-Type text/plain, JSON body).
  */
 
-const API_VERSION = 'v8';
+const API_VERSION = 'v9';
 
 const CFG = {
   MASTER_ID: '1FyzcgFK5E8Dw-hZk4rCPyN75SiELlUJ6jJBi-5bnAdY',
@@ -59,7 +59,8 @@ const TABLES = {
 const FORMULA_COLS = {
   'Customers': ['Age Group'],
   'Sessions': ['Amount Paid', 'Balance', 'Payment Status'],
-  'Cash Handovers': ['Difference']
+  'Cash Handovers': ['Difference'],
+  'Coach Ledger': ['Running Balance']
 };
 
 /** Columns only the owner may read or write. */
@@ -100,7 +101,7 @@ function route_(req) {
     case 'me': return { ok: true, version: API_VERSION, user: pubUser_(user), season: seasonInfo_() };
     case 'list': return list_(user, req);
     case 'today': return today_(user, req);
-    case 'bookingData': return bookingData_(user);
+    case 'bookingData': return bookingData_(user, req);
     case 'createSession': return withLock_(function () { return createSession_(user, req); });
     case 'updateSession': return withLock_(function () { return updateSession_(user, req); });
     case 'sessionDetail': return sessionDetail_(user, req);
@@ -110,6 +111,20 @@ function route_(req) {
     case 'moveCash': return withLock_(function () { return moveCash_(user, req); });
     case 'handover': return withLock_(function () { return handover_(user, req); });
     case 'confirmHandover': return withLock_(function () { return confirmHandover_(user, req); });
+    case 'customerDetail': return customerDetail_(user, req);
+    case 'saveCustomer': return withLock_(function () { return saveCustomer_(user, req); });
+    case 'saveGuardian': return withLock_(function () { return saveGuardian_(user, req); });
+    case 'removeGuardian': return withLock_(function () { return removeGuardian_(user, req); });
+    case 'setStage': return withLock_(function () { return setStage_(user, req); });
+    case 'addComment': return withLock_(function () { return addComment_(user, req); });
+    case 'addIncident': return withLock_(function () { return addIncident_(user, req); });
+    case 'closeIncident': return withLock_(function () { return closeIncident_(user, req); });
+    case 'coachesList': return coachesList_(user);
+    case 'coachDetail': return coachDetail_(user, req);
+    case 'saveCoach': return withLock_(function () { return saveCoach_(user, req); });
+    case 'addLedger': return withLock_(function () { return addLedger_(user, req); });
+    case 'usersList': return usersList_(user);
+    case 'saveUser': return withLock_(function () { return saveUser_(user, req); });
     case 'setStatus': return withLock_(function () { return setStatus_(user, req); });
     case 'create': return withLock_(function () { return create_(user, req); });
     case 'update': return withLock_(function () { return update_(user, req); });
@@ -662,7 +677,7 @@ function setStatus_(user, req) {
 function active_(r) { return !r['Status'] || r['Status'] === 'Active'; }
 
 /** Everything the New session screen needs, in one call. */
-function bookingData_(user) {
+function bookingData_(user, req) {
   if (OC.indexOf(user['Role']) < 0) throw new Error('Not allowed');
   const guardians = byId_(records_('Guardians'), 'Guardian ID');
   const gl = records_('Customer Guardians').filter(active_);
@@ -677,12 +692,13 @@ function bookingData_(user) {
   const coaches = records_('Coaches').filter(active_).map(function (c) {
     return { id: c['Coach ID'], name: c['Full Name'] };
   });
-  const customers = records_('Customers').filter(active_).map(function (c) {
+  const customers = records_('Customers').filter(function (c) { return (req && req.all) || active_(c); }).map(function (c) {
     const gs = gl.filter(function (l) { return l['Customer ID'] === c['Customer ID']; }).map(function (l) {
       const g = guardians[l['Guardian ID']] || {};
       return { id: l['Guardian ID'], name: g['Full Name'] || '', phones: [g['Phone 1'], g['Phone 2'], g['Phone 3']].filter(String).map(String), primary: l['Is Primary'] === 'Yes', rel: l['Relationship'] || '' };
     });
-    return { id: c['Customer ID'], name: c['Full Name'], level: c['Level'] || '', medical: String(c['Medical Notes'] || '').trim(), phone: String(c['Own Phone'] || ''), guardians: gs };
+    return { id: c['Customer ID'], name: c['Full Name'], level: c['Level'] || '', medical: String(c['Medical Notes'] || c['Allergies'] || c['Medical Conditions'] || '').trim(), phone: String(c['Own Phone'] || ''), guardians: gs,
+      status: c['Status'] || 'Active', type: c['Client Type'] || (gs.length ? 'Child' : 'Adult'), ageGroup: c['Age Group'] || '' };
   });
   return { ok: true, version: API_VERSION, types: types, points: points, coaches: coaches, customers: customers };
 }
@@ -1036,6 +1052,279 @@ function confirmHandover_(user, req) {
   writeRow_(L, h._row, { 'Owner Confirmed Amount': amt, 'Confirmed At': nowStr_(), 'Received By': user['Name'], 'Status': 'Closed' });
   log_(user, 'update', 'Cash Handovers', req.id, 'Confirmed ' + amt);
   return { ok: true };
+}
+
+/* ------------------------------------------------------------ Customers */
+
+const CUST_FIELDS = ['Full Name', 'Client Type', 'Date of Birth', 'Sport', 'Language', 'Level', 'Current Stage ID', 'Preferred Coach ID', 'Photo Consent', 'Own Phone',
+  'Lead Source', 'Notes', 'Status', 'Medical Notes', 'Blood Type', 'Allergies', 'Medical Conditions', 'Medications', 'Emergency Contact Name', 'Emergency Contact Phone'];
+
+function onlyOC_(user) { if (OC.indexOf(user['Role']) < 0) throw new Error('Not allowed'); }
+function pick_(obj, keys, L) {
+  const o = {};
+  keys.forEach(function (k) { if (obj[k] !== undefined && (!L || L.headers.indexOf(k) >= 0)) o[k] = Array.isArray(obj[k]) ? obj[k].join(', ') : obj[k]; });
+  return o;
+}
+function stages_() {
+  return records_('Levels & Stages').filter(active_).map(function (g) {
+    return { id: g['Stage ID'], name: g['Stage Name'], level: g['Level'], order: Number(g['Stage Order']) || 0 };
+  }).sort(function (a, b) { return a.order - b.order; });
+}
+
+/** Everything on a client's page in one call. */
+function customerDetail_(user, req) {
+  onlyOC_(user);
+  const id = req.id;
+  const c = records_('Customers').filter(function (r) { return r['Customer ID'] === id; })[0];
+  if (!c) throw new Error('Client not found');
+  const out = {};
+  CUST_FIELDS.concat(['Customer ID', 'Age Group', 'Created At', 'Visits', 'Total Hours', 'First Visit', 'Last Visit', 'Total Billed', 'Total Paid', 'Unpaid']).forEach(function (k) { if (c[k] !== undefined) out[k] = c[k]; });
+  const guardians = byId_(records_('Guardians'), 'Guardian ID');
+  const parents = records_('Customer Guardians').filter(function (l) { return l['Customer ID'] === id && active_(l); }).map(function (l) {
+    const g = guardians[l['Guardian ID']] || {};
+    return { linkId: l['Link ID'], id: l['Guardian ID'], name: g['Full Name'] || '', rel: l['Relationship'] || '', primary: l['Is Primary'] === 'Yes',
+      phones: [1, 2, 3].map(function (n) { return { phone: String(g['Phone ' + n] || ''), label: g['Phone ' + n + ' Label'] || '', wa: g['Phone ' + n + ' WhatsApp'] === 'Yes' }; }).filter(function (p) { return p.phone; }),
+      email: g['Email'] || '' };
+  });
+  const sessions = byId_(records_('Sessions'), 'Session ID');
+  const types = byId_(records_('Session Types'), 'Type ID');
+  const coaches = byId_(records_('Coaches'), 'Coach ID');
+  const co = records_('Session Coaches').filter(function (l) { return l['Status'] !== 'Removed'; });
+  const hist = records_('Session Clients').filter(function (l) { return l['Customer ID'] === id && l['Status'] !== 'Removed'; }).map(function (l) {
+    const s = sessions[l['Session ID']] || {};
+    return { id: l['Session ID'], date: s['Date'] || '', type: (types[s['Session Type ID']] || {})['Type Name'] || '', start: s['Start Time'] || '', end: s['End Time'] || '',
+      status: s['Status'] || '', payStatus: s['Payment Status'] || '', price: s['Price'] === '' ? null : money_(s['Price']),
+      coaches: co.filter(function (x) { return x['Session ID'] === l['Session ID']; }).map(function (x) { return (coaches[x['Coach ID']] || {})['Full Name'] || x['Coach ID']; }) };
+  }).sort(function (a, b) { return String(b.date + b.start).localeCompare(String(a.date + a.start)); });
+  const done = hist.filter(function (h) { return h.status === 'Finished'; });
+  const totals = { sessions: hist.filter(function (h) { return NOT_HAPPENING.indexOf(h.status) < 0; }).length, finished: done.length,
+    hours: Math.round(done.reduce(function (a, h) { return a + hoursBetween_(h.start, h.end); }, 0) * 10) / 10,
+    unpaid: hist.filter(function (h) { return h.status === 'Finished' && h.payStatus !== 'Paid'; }).length };
+  const coachName = function (cid) { return (coaches[cid] || {})['Full Name'] || ''; };
+  const comments = records_('Coach Comments').filter(function (r) { return r['Customer ID'] === id; }).map(function (r) {
+    return { id: r['Comment ID'], date: r['Date'], sessionId: r['Session ID'] || '', coach: coachName(r['Coach ID']), comment: r['Comment'] || '', next: r['Next Session Focus'] || '' };
+  }).reverse();
+  const incidents = records_('Incidents').filter(function (r) { return r['Customer ID'] === id; }).map(function (r) {
+    return { id: r['Incident ID'], date: r['Date'], type: r['Type'] || '', description: r['Description'] || '', action: r['Action Taken'] || '', by: r['Reported By'] || '', status: r['Status'] || '', coach: coachName(r['Coach ID']) };
+  }).reverse();
+  const stageHist = records_('Stage History').filter(function (r) { return r['Customer ID'] === id; }).map(function (r) {
+    return { date: r['Date'], from: r['From Stage ID'], to: r['To Stage ID'], by: r['Changed By'] || '', note: r['Note'] || '' };
+  }).reverse();
+  return { ok: true, customer: out, parents: parents, sessions: hist, totals: totals, comments: comments, incidents: incidents, stageHistory: stageHist, stages: stages_(),
+    coaches: Object.keys(coaches).filter(function (k) { return active_(coaches[k]); }).map(function (k) { return { id: k, name: coaches[k]['Full Name'] }; }) };
+}
+
+/** Creates or changes a client. Only the client fields listed above can be written. */
+function saveCustomer_(user, req) {
+  onlyOC_(user);
+  const L = layout_('Customers', false);
+  const f = pick_(req.fields || {}, CUST_FIELDS, L);
+  if (req.id) { update_(user, { table: 'Customers', id: req.id, changes: f }); return { ok: true, id: req.id }; }
+  if (!String(f['Full Name'] || '').trim()) throw new Error('Type the client name');
+  f['Status'] = f['Status'] || 'Active';
+  f['Created At'] = nowStr_();
+  const r = create_(user, { table: 'Customers', record: f });
+  return { ok: true, id: r.record.id };
+}
+
+/** Adds a parent to a client, or changes one. Several parents per client are allowed; one is the main contact. */
+function saveGuardian_(user, req) {
+  onlyOC_(user);
+  const cid = req.customerId, g = req.guardian || {};
+  if (!cid) throw new Error('Client missing');
+  const gf = {};
+  if (g.name !== undefined) gf['Full Name'] = String(g.name).trim();
+  [1, 2, 3].forEach(function (n) {
+    if (g['phone' + n] !== undefined) { gf['Phone ' + n] = String(g['phone' + n]).trim(); if (gf['Phone ' + n]) { gf['Phone ' + n + ' Label'] = g['label' + n] || 'Mobile'; gf['Phone ' + n + ' WhatsApp'] = g['wa' + n] === false ? 'No' : 'Yes'; } else { gf['Phone ' + n + ' Label'] = ''; gf['Phone ' + n + ' WhatsApp'] = ''; } }
+  });
+  if (g.email !== undefined) gf['Email'] = String(g.email).trim();
+  const gL = layout_('Guardians', false);
+  Object.keys(gf).forEach(function (k) { if (gL.headers.indexOf(k) < 0) delete gf[k]; });
+  let gid = req.guardianId;
+  if (gid) update_(user, { table: 'Guardians', id: gid, changes: gf });
+  else {
+    if (!gf['Full Name']) throw new Error('Type the parent name');
+    if (!gf['Phone 1']) throw new Error('Type a phone number');
+    gf['Status'] = 'Active';
+    gid = create_(user, { table: 'Guardians', record: gf }).record.id;
+  }
+  const links = records_('Customer Guardians').filter(function (l) { return l['Customer ID'] === cid && active_(l); });
+  let linkId = req.linkId;
+  const lf = {};
+  if (req.rel !== undefined) lf['Relationship'] = req.rel;
+  if (req.primary !== undefined || !links.length) lf['Is Primary'] = (req.primary || !links.length) ? 'Yes' : 'No';
+  if (linkId) { if (Object.keys(lf).length) update_(user, { table: 'Customer Guardians', id: linkId, changes: lf }); }
+  else { lf['Customer ID'] = cid; lf['Guardian ID'] = gid; lf['Status'] = 'Active'; if (!lf['Is Primary']) lf['Is Primary'] = 'No'; linkId = create_(user, { table: 'Customer Guardians', record: lf }).record.id; }
+  if (lf['Is Primary'] === 'Yes') links.forEach(function (l) { if (l['Link ID'] !== linkId && l['Is Primary'] === 'Yes') update_(user, { table: 'Customer Guardians', id: l['Link ID'], changes: { 'Is Primary': 'No' } }); });
+  return { ok: true, guardianId: gid, linkId: linkId };
+}
+
+function removeGuardian_(user, req) {
+  onlyOC_(user);
+  update_(user, { table: 'Customer Guardians', id: req.linkId, changes: { 'Status': 'Inactive', 'Is Primary': 'No' } });
+  return { ok: true };
+}
+
+/** Moves a client to a slope stage; the level follows the stage. Kept in Stage History. */
+function setStage_(user, req) {
+  onlyOC_(user);
+  const st = stages_().filter(function (g) { return g.id === req.stageId; })[0];
+  if (!st) throw new Error('Stage not found');
+  const c = records_('Customers').filter(function (r) { return r['Customer ID'] === req.customerId; })[0];
+  if (!c) throw new Error('Client not found');
+  const from = c['Current Stage ID'] || '';
+  if (from === st.id) return { ok: true };
+  update_(user, { table: 'Customers', id: req.customerId, changes: { 'Current Stage ID': st.id, 'Level': st.level } });
+  create_(user, { table: 'Stage History', record: { 'Customer ID': req.customerId, 'Date': nowStr_(), 'From Stage ID': from, 'To Stage ID': st.id, 'Changed By': user['Name'], 'Note': String(req.note || '') } });
+  return { ok: true, level: st.level };
+}
+
+/** Session feedback: what we did today, what to work on next time. */
+function addComment_(user, req) {
+  onlyOC_(user);
+  const r = { 'Customer ID': req.customerId, 'Date': nowStr_(), 'Comment': String(req.comment || '').trim(), 'Next Session Focus': String(req.next || '').trim() };
+  if (!r['Comment'] && !r['Next Session Focus']) throw new Error('Write the feedback first');
+  if (req.sessionId) r['Session ID'] = req.sessionId;
+  if (req.coachId) r['Coach ID'] = req.coachId;
+  return { ok: true, id: create_(user, { table: 'Coach Comments', record: r }).record.id };
+}
+
+function addIncident_(user, req) {
+  onlyOC_(user);
+  const r = { 'Customer ID': req.customerId, 'Date': nowStr_(), 'Type': req.type || 'Other', 'Description': String(req.description || '').trim(),
+    'Action Taken': String(req.taken || '').trim(), 'Reported By': user['Name'], 'Status': 'Open' };
+  if (!r['Description']) throw new Error('Describe what happened');
+  if (req.sessionId) r['Session ID'] = req.sessionId;
+  if (req.coachId) r['Coach ID'] = req.coachId;
+  return { ok: true, id: create_(user, { table: 'Incidents', record: r }).record.id };
+}
+
+function closeIncident_(user, req) {
+  onlyOC_(user);
+  update_(user, { table: 'Incidents', id: req.id, changes: { 'Status': 'Closed' } });
+  return { ok: true };
+}
+
+/* ------------------------------------------------------------ Coaches */
+
+const COACH_PUBLIC = ['Coach ID', 'Full Name', 'Phone', 'Emergency Contact Name', 'Emergency Contact Phone', 'Sport', 'Languages', 'Teaching Levels', 'Level Notes',
+  'Certified', 'Certifying Body', 'Certification Level', 'Certification Expiry', 'First Season', 'Years With School', 'Type', 'Availability', 'Status'];
+
+function coachesList_(user) {
+  onlyOC_(user);
+  const own = user['Role'] === OWNER;
+  const coaches = records_('Coaches').map(function (c) {
+    return { id: c['Coach ID'], name: c['Full Name'], phone: String(c['Phone'] || ''), status: c['Status'] || 'Active', sport: c['Sport'] || '', languages: c['Languages'] || '',
+      certified: c['Certified'] || '', type: c['Type'] || '', grade: own ? (c['Grade'] || '') : undefined };
+  });
+  return { ok: true, coaches: coaches };
+}
+
+/** A coach's page. The coordinator sees contact details only; the owner also sees pay, the statement, holdback and deductions. */
+function coachDetail_(user, req) {
+  onlyOC_(user);
+  const own = user['Role'] === OWNER;
+  const c = records_('Coaches').filter(function (r) { return r['Coach ID'] === req.id; })[0];
+  if (!c) throw new Error('Coach not found');
+  const fields = {};
+  Object.keys(c).forEach(function (k) { if (k !== '_row' && (own || COACH_PUBLIC.indexOf(k) >= 0)) fields[k] = c[k]; });
+  const res = { ok: true, coach: fields };
+  if (!own) return res;
+  const grades = records_('Grades').map(function (g) { return { grade: g['Grade'], full: g['Full Day Pay'], half: g['Half Day Pay'], extra: g['Extra Hour Pay'], hour: g['One Hour Pay'], guide: g['Guide'] || '' }; });
+  const sessions = byId_(records_('Sessions'), 'Session ID');
+  const types = byId_(records_('Session Types'), 'Type ID');
+  const custs = byId_(records_('Customers'), 'Customer ID');
+  const cl = records_('Session Clients').filter(function (l) { return l['Status'] !== 'Removed'; });
+  const work = records_('Session Coaches').filter(function (l) { return l['Coach ID'] === req.id && l['Status'] !== 'Removed'; }).map(function (l) {
+    const s = sessions[l['Session ID']] || {};
+    return { id: l['Session ID'], date: s['Date'] || '', start: s['Start Time'] || '', status: s['Status'] || '', type: (types[s['Session Type ID']] || {})['Type Name'] || '',
+      basis: l['Pay Basis'] || '', pay: l['Coach Pay'] === '' ? null : money_(l['Coach Pay']), locked: l['Pay Locked'] === 'Yes',
+      clients: cl.filter(function (x) { return x['Session ID'] === l['Session ID']; }).map(function (x) { return (custs[x['Customer ID']] || {})['Full Name'] || ''; }) };
+  }).sort(function (a, b) { return String(a.date + a.start).localeCompare(String(b.date + b.start)); });
+  const ledger = records_('Coach Ledger').filter(function (r) { return r['Coach ID'] === req.id && r['Status'] !== 'Voided'; }).map(function (r) {
+    return { id: r['Entry ID'], date: r['Date'], type: r['Entry Type'], sessionId: r['Session ID'] || '', description: r['Description'] || '',
+      credit: money_(r['Credit']), debit: money_(r['Debit']), visible: r['Visible To Coach'] === 'Yes' };
+  });
+  // Season holdback: a share of the first full days taught (settings: "Holdback share" and "Holdback days (full days)")
+  const set = {}; records_('Settings').forEach(function (r) { set[r['Setting']] = r['Value']; });
+  const share = Number(set['Holdback share']) || 0, days = Number(set['Holdback days (full days)']) || 0;
+  const done = work.filter(function (w) { return w.status === 'Finished'; });
+  const earned = done.reduce(function (a, w) { return a + (w.pay || 0); }, 0);
+  const holdback = done.filter(function (w) { return w.basis === 'Full'; }).slice(0, days).reduce(function (a, w) { return a + (w.pay || 0) * share; }, 0);
+  const sum = function (t, k) { return ledger.filter(function (e) { return e.type === t; }).reduce(function (a, e) { return a + e[k]; }, 0); };
+  const released = sum('Holdback release', 'credit') + sum('Holdback release', 'debit');
+  const payouts = sum('Payout', 'debit'), deductions = sum('Deduction', 'debit'), cashHeld = sum('Cash held', 'debit');
+  const adjust = sum('Adjustment', 'credit') - sum('Adjustment', 'debit') + sum('Earning', 'credit');
+  const held = Math.max(0, holdback - released);
+  const r2 = function (n) { return Math.round(n * 100) / 100; };
+  res.grades = grades;
+  res.work = work.reverse();
+  res.ledger = ledger.reverse();
+  res.statement = { earned: r2(earned), sessions: done.length, holdback: r2(holdback), holdbackHeld: r2(held), released: r2(released), payouts: r2(payouts), deductions: r2(deductions),
+    cashHeld: r2(cashHeld), adjustments: r2(adjust), due: r2(earned - held - payouts - deductions - cashHeld + adjust) };
+  return res;
+}
+
+function saveCoach_(user, req) {
+  if (user['Role'] !== OWNER) throw new Error('Only the owner can change coaches');
+  const L = layout_('Coaches', false);
+  const f = {};
+  Object.keys(req.fields || {}).forEach(function (k) { if (L.headers.indexOf(k) >= 0 && k !== L.key) f[k] = req.fields[k]; });
+  if (req.id) { update_(user, { table: 'Coaches', id: req.id, changes: f }); return { ok: true, id: req.id }; }
+  if (!String(f['Full Name'] || '').trim()) throw new Error('Type the coach name');
+  f['Status'] = f['Status'] || 'Active';
+  return { ok: true, id: create_(user, { table: 'Coaches', record: f }).record.id };
+}
+
+/** Owner: a payout, deduction, adjustment, cash held or holdback release for a coach. */
+function addLedger_(user, req) {
+  if (user['Role'] !== OWNER) throw new Error('Not allowed');
+  const e = req.entry || {};
+  const amt = money_(e.amount);
+  if (!(amt > 0)) throw new Error('Type the amount');
+  const credit = e.type === 'Adjustment' ? e.direction === 'credit' : (e.type === 'Earning');
+  const r = { 'Coach ID': req.coachId, 'Date': nowStr_(), 'Entry Type': e.type, 'Description': String(e.description || '').trim(), 'Status': 'Recorded',
+    'Visible To Coach': e.type === 'Deduction' ? 'No' : (e.visible === false ? 'No' : 'Yes') };
+  r[credit ? 'Credit' : 'Debit'] = amt;
+  if (e.sessionId) r['Session ID'] = e.sessionId;
+  return { ok: true, id: create_(user, { table: 'Coach Ledger', record: r }).record.id };
+}
+
+/* ------------------------------------------------------------ People and codes (owner) */
+
+function usersList_(user) {
+  if (user['Role'] !== OWNER) throw new Error('Not allowed');
+  const coaches = records_('Coaches').map(function (c) { return { id: c['Coach ID'], name: c['Full Name'] }; });
+  return { ok: true, users: records_('Users').map(function (u) {
+    return { id: u['User ID'], name: u['Name'], email: u['Email'] || '', role: u['Role'], coachId: u['Coach ID'] || '', status: u['Status'], code: String(u['Access Code'] || '') };
+  }), coaches: coaches };
+}
+
+/** Adds a person (with a new 4-digit code) or changes one. */
+function saveUser_(user, req) {
+  if (user['Role'] !== OWNER) throw new Error('Not allowed');
+  const u = req.user || {};
+  const f = {};
+  if (u.name !== undefined) f['Name'] = String(u.name).trim();
+  if (u.email !== undefined) f['Email'] = String(u.email).trim();
+  if (u.role !== undefined) { if ([OWNER, 'Coordinator', COACH].indexOf(u.role) < 0) throw new Error('Pick a role'); f['Role'] = u.role; }
+  if (u.coachId !== undefined) f['Coach ID'] = u.coachId;
+  if (u.status !== undefined) f['Status'] = u.status;
+  if (req.id) {
+    if (req.id === user['User ID'] && (f['Status'] === 'Inactive' || (f['Role'] && f['Role'] !== OWNER))) throw new Error('You cannot switch off or change your own owner access');
+    writeInternal_('Users', req.id, f);
+    return { ok: true, id: req.id };
+  }
+  if (!f['Name']) throw new Error('Type the name');
+  if (!f['Role']) throw new Error('Pick a role');
+  const users = records_('Users');
+  const L = layout_('Users', false);
+  f['Status'] = f['Status'] || 'Active';
+  f['Access Code'] = newCode_(users, '');
+  f[L.key] = nextId_(L, TABLES['Users']);
+  insert_(L, 'Users', f, user);
+  forget_('Users');
+  return { ok: true, id: f[L.key], code: f['Access Code'] };
 }
 
 /* ------------------------------------------------------------ Website booking requests (no sign-in) */
