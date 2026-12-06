@@ -4,7 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#010f69">
+<meta name="application-name" content="Beyond Ski School">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Beyond">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Beyond Ski School</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
@@ -17,17 +26,17 @@ h1,h2,h3,.brand{font-family:Montserrat,Inter,sans-serif;font-weight:800;letter-s
 button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .hidden{display:none!important}
 
-/* wordmark */
 .brand{line-height:1;text-transform:uppercase}
-.brand b{display:block;font-size:1em;letter-spacing:.28em}
+.brand b{display:block;letter-spacing:.28em}
 .brand i{display:block;font-style:normal;font-size:.42em;letter-spacing:.62em;color:var(--red);margin-top:.5em;font-weight:800}
 .on-navy .brand i{color:#fff;opacity:.85}
 
 /* sign-in */
 #login{min-height:100%;display:grid;grid-template-columns:1fr}
-.login-side{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 28px) 24px 28px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px}
-.login-side .brand{font-size:30px}
-.login-side p{opacity:.8;font-size:14px;max-width:26ch}
+.login-side{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 28px) 24px 28px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px}
+.login-side img{width:120px;height:auto}
+.login-side .brand{font-size:28px}
+.login-side p{opacity:.8;font-size:14px}
 .login-main{padding:24px 20px calc(env(safe-area-inset-bottom) + 28px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
 .login-main h2{font-size:20px;color:var(--navy)}
 .dots{display:flex;gap:14px}
@@ -46,45 +55,109 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 @media(min-width:820px){
   #login{grid-template-columns:1.1fr 1fr}
   .login-side{padding:48px}
-  .login-side .brand{font-size:44px}
-  .login-side p{font-size:16px}
+  .login-side img{width:200px}
+  .login-side .brand{font-size:40px}
   .pad{grid-template-columns:repeat(3,84px);gap:14px}
   .pad button{height:72px}
 }
 
-/* app */
+/* app frame */
 #app{min-height:100%;display:flex;flex-direction:column}
-.top{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
-.top .brand{font-size:15px}
+.top{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20}
+.top img{height:30px;width:auto;display:block}
+.top .brand{font-size:14px}
 .top .sp{flex:1}
 .chip{background:rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap}
-.out{font-size:13px;opacity:.85;padding:6px 4px;text-decoration:underline}
-main{width:100%;max-width:980px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:18px}
-.hello h1{font-size:22px;color:var(--navy)}
-.hello p{color:var(--mute);font-size:14px;margin-top:4px}
-.season{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;align-items:center;gap:12px}
-.season .dot{width:10px;height:10px;border-radius:50%;background:#1a9d4a}
-.season .dot.warn{background:#e0a000}
-.season small{color:var(--mute);display:block;font-size:12px}
+.burger{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.12)}
+@media(max-width:560px){.chip{display:none}}
+.drawer{position:fixed;inset:0;z-index:40;background:rgba(1,15,105,.45)}
+.drawer .panel{position:absolute;top:0;right:0;bottom:0;width:min(320px,88vw);background:#fff;padding:calc(env(safe-area-inset-top) + 16px) 16px 16px;display:flex;flex-direction:column;gap:6px}
+.drawer h3{font-size:12px;color:var(--mute);letter-spacing:.12em;margin:8px 4px}
+.drawer .item{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;font-weight:600;color:var(--navy);text-align:left;width:100%}
+.drawer .item.on{background:var(--bg)}
+.drawer .item .soon{margin-left:auto;font-size:11px;color:var(--mute);font-weight:600}
+.drawer .who{padding:6px 4px;color:var(--mute);font-size:13px}
+.drawer .out{margin-top:auto;color:var(--red);font-weight:600;padding:12px;text-align:left}
+
+main{width:100%;max-width:980px;margin:0 auto;padding:16px 14px 90px}
 .grid{display:grid;gap:12px;grid-template-columns:1fr}
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;align-items:center;gap:14px;text-align:left;width:100%}
 .card .ic{width:44px;height:44px;border-radius:12px;background:var(--navy);color:#fff;display:grid;place-items:center;font:800 18px Montserrat,sans-serif;flex:none}
-.card:nth-child(3n+2) .ic{background:var(--red)}
 .card h3{font-size:15px;color:var(--navy)}
 .card p{font-size:13px;color:var(--mute);margin-top:2px}
-.card .soon{margin-left:auto;font-size:11px;font-weight:600;color:var(--mute);background:var(--bg);border-radius:999px;padding:4px 9px;white-space:nowrap}
-@media(min-width:700px){.grid{grid-template-columns:1fr 1fr}main{padding-top:28px}}
-@media(min-width:1000px){.grid{grid-template-columns:1fr 1fr 1fr}}
-.boot{position:fixed;inset:0;background:var(--navy);display:grid;place-items:center;color:#fff;z-index:10}
-.boot .brand{font-size:26px}
+.card .soon{margin-left:auto;font-size:11px;font-weight:600;color:var(--mute);background:var(--bg);border-radius:999px;padding:4px 9px}
+@media(min-width:700px){.grid{grid-template-columns:1fr 1fr}}
+.boot{position:fixed;inset:0;background:var(--navy);display:grid;place-items:center;z-index:60}
+.boot img{width:150px}
+
+/* Today */
+.daybar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.daybar .title{flex:1;min-width:0}
+.daybar h1{font-size:19px;color:var(--navy);line-height:1.15}
+.daybar small{color:var(--mute);font-size:12px}
+.ibtn{height:40px;min-width:40px;padding:0 12px;border-radius:12px;background:#fff;border:1px solid var(--line);color:var(--navy);font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.ibtn:active{background:var(--bg)}
+.ibtn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.ibtn.spin svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.counts{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.counts div{flex:1 0 auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;text-align:center;min-width:76px}
+.counts b{display:block;font:800 18px Montserrat,sans-serif;color:var(--navy)}
+.counts span{font-size:11px;color:var(--mute);font-weight:600}
+.list{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:7px 8px;min-height:58px;cursor:pointer}
+.row:active{background:#f8f9fd}
+.row.dim{opacity:.62}
+.tile{flex:none;width:52px;height:44px;border-radius:10px;background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font-family:Montserrat,sans-serif;font-weight:800}
+.tile b{font-size:13px;letter-spacing:.02em}
+.tile span{font-size:10px;letter-spacing:.08em;opacity:.85}
+.tile.grp{background:var(--red)}
+.mid{flex:1;min-width:0}
+.mid .names{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mid .sub{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.alert{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--red);color:#fff;font:800 12px Montserrat,sans-serif;margin-right:6px;vertical-align:1px}
+.unpaid{color:var(--red);font-weight:700}
+.st{flex:none;min-width:98px;border-radius:12px;padding:7px 10px;text-align:center;font-weight:700;font-size:13px;line-height:1.15}
+.st small{display:block;font-size:10.5px;font-weight:500;opacity:.8;margin-top:2px}
+button.st:active{transform:scale(.97)}
+.st-Booked{background:#eceef7;color:#3b4570}
+.st-Arrived{background:#ffefc2;color:#7a5200}
+.st-Started{background:#dbe3ff;color:var(--navy)}
+.st-Finished{background:#d8f1df;color:#14663a}
+.st-No-show,.st-Cancelled,.st-Rescheduled{background:#fde0e0;color:#a40000}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:var(--r);padding:34px 16px;text-align:center;color:var(--mute)}
+
+/* session sheet */
+.scrim{position:fixed;inset:0;background:rgba(1,15,105,.4);z-index:30}
+.sheet{position:fixed;z-index:31;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px);box-shadow:0 -8px 30px rgba(1,15,105,.2)}
+.sheet .grab{width:42px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.sheet h2{font-size:18px;color:var(--navy)}
+.sheet .meta{color:var(--mute);font-size:13px;margin:4px 0 12px}
+.sec{margin-top:12px}
+.sec h4{font-size:11px;letter-spacing:.12em;color:var(--mute);text-transform:uppercase;margin-bottom:6px}
+.person{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;margin-bottom:6px;font-weight:600}
+.person small{margin-left:auto;font-weight:600;color:var(--mute)}
+.med{background:#fff0f0;border:1px solid #f5c2c2;color:#8a0000;border-radius:12px;padding:8px 10px;margin:-2px 0 6px;font-size:13px}
+.actions{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.big{height:54px;border-radius:14px;font:800 16px Montserrat,sans-serif;background:var(--navy);color:#fff}
+.big.sec2{background:#fff;color:var(--red);border:1px solid #f0c0c0;font-size:14px;height:46px}
+.big.sec2.confirm{background:var(--red);color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(min-width:820px){
+  .sheet{left:auto;top:0;width:430px;max-height:none;border-radius:22px 0 0 22px;padding-top:calc(env(safe-area-inset-top) + 20px)}
+  .sheet .grab{display:none}
+  .row{min-height:62px}
+}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:70;max-width:90vw;text-align:center}
 </style>
 </head>
 <body>
 
-<div id="boot" class="boot on-navy"><div class="brand"><b>Beyond</b><i>Ski School</i></div></div>
+<div id="boot" class="boot"><img src="icons/header-mark.png" alt="Beyond Ski School"></div>
 
 <section id="login" class="hidden">
   <div class="login-side on-navy">
+    <img src="icons/header-mark.png" alt="">
     <div class="brand"><b>Beyond</b><i>Ski School</i></div>
     <p>Operations portal</p>
   </div>
@@ -104,26 +177,30 @@ main{width:100%;max-width:980px;margin:0 auto;padding:20px 16px 40px;display:fle
 
 <section id="app" class="hidden">
   <header class="top on-navy">
+    <img src="icons/header-mark.png" alt="">
     <div class="brand"><b>Beyond</b></div>
     <div class="sp"></div>
     <span class="chip" id="who"></span>
-    <button class="out" id="signout">Sign out</button>
+    <button class="burger" id="burger" aria-label="Menu">&#9776;</button>
   </header>
-  <main>
-    <div class="hello"><h1 id="hello"></h1><p id="sub"></p></div>
-    <div class="season"><span class="dot" id="sdot"></span><div><b id="sname"></b><small id="sstat"></small></div></div>
-    <div class="grid" id="grid"></div>
-  </main>
+  <main id="view"></main>
 </section>
+
+<div id="drawer" class="drawer hidden"><div class="panel" id="panel"></div></div>
+<div id="sheetwrap"></div>
+<div id="toast" class="toast hidden"></div>
 
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbw2LKfTMdHmo34JuK0JkTUz5T8595h-2sIDehZ6qHVcodLRsInwATOYq5E01l0VMioE/exec';
 const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const store = {
   get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
   del: k => { try { localStorage.removeItem(k); } catch (e) {} }
 };
+/* Words shown on screen live here, so a rename touches one place. */
+const WORDS = { point: 'Meeting point', started: 'In progress' };
 
 async function api(action, data) {
   const res = await fetch(API, {
@@ -135,6 +212,12 @@ async function api(action, data) {
   if (!j.ok) { const e = new Error(j.error || 'Something went wrong'); e.signin = /sign in again/i.test(e.message); throw e; }
   return j;
 }
+let toastTimer;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 3500);
+}
+function expired() { store.del('bp_token'); showLogin('Please sign in again'); }
 
 /* ---------- sign-in ---------- */
 let code = '', busy = false;
@@ -171,27 +254,194 @@ document.addEventListener('keydown', e => {
   if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('del');
 });
 
-/* ---------- app shell ---------- */
-const SECTIONS = {
-  Coordinator: [['T', 'Today', 'Live sessions, launch and finish'], ['+', 'New session', 'Book a client and coaches'], ['$', 'Cash', 'End-of-day count and handover'], ['C', 'Customers', 'Clients and guardians']],
-  Owner: [['O', 'Overview', 'Progress of the season'], ['E', 'Expenses', 'Log every expense'], ['P', 'P&L', 'Income and expenses'], ['K', 'Coaches', 'Grades, pay and statements'], ['U', 'People and codes', 'Users and access codes'], ['S', 'Seasons', 'New season, copy from a previous one']],
-  Coach: [['T', 'My sessions', 'Today and coming days']]
+/* ---------- app frame ---------- */
+let ME = null, SEASON = null, PAGE = 'today';
+const MENU = {
+  Coordinator: [['today', 'Today'], ['new', 'New session'], ['cash', 'Cash'], ['customers', 'Customers']],
+  Owner: [['today', 'Today'], ['new', 'New session'], ['cash', 'Cash'], ['customers', 'Customers'], ['overview', 'Overview'], ['expenses', 'Expenses'], ['pl', 'P&L'], ['coaches', 'Coaches'], ['people', 'People and codes'], ['seasons', 'Seasons']],
+  Coach: [['mine', 'My sessions']]
 };
 function showApp(user, season) {
+  ME = user; SEASON = season;
   $('boot').classList.add('hidden'); $('login').classList.add('hidden'); $('app').classList.remove('hidden');
-  const first = (user.name || '').split(' ')[0];
   $('who').textContent = user.name + ' · ' + user.role;
-  $('hello').textContent = 'Hello, ' + first;
-  $('sub').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
-  $('sname').textContent = season ? 'Season ' + season.name : 'No season yet';
-  $('sstat').textContent = season ? season.status : 'Create a season to start';
-  $('sdot').classList.toggle('warn', !season || season.status !== 'Active');
-  let items = SECTIONS[user.role] || [];
-  if (user.role === 'Owner') items = SECTIONS.Coordinator.slice(0, 3).concat(items);
-  $('grid').innerHTML = items.map(s =>
-    '<button class="card"><span class="ic">' + s[0] + '</span><span><h3>' + s[1] + '</h3><p>' + s[2] + '</p></span><span class="soon">Soon</span></button>').join('');
+  PAGE = (user.role === 'Coach') ? 'mine' : 'today';
+  renderPage();
 }
-$('signout').onclick = () => { store.del('bp_token'); showLogin(); };
+function renderPage() {
+  closeSheet();
+  if (PAGE === 'today' && ME.role !== 'Coach') return Today.mount();
+  $('view').innerHTML = '<div class="empty"><h3 style="color:var(--navy);margin-bottom:6px">Coming soon</h3>This part of the portal is not built yet.</div>';
+}
+function openDrawer() {
+  const items = (MENU[ME.role] || []).map(m =>
+    '<button class="item ' + (m[0] === PAGE ? 'on' : '') + '" data-page="' + m[0] + '">' + esc(m[1]) + (m[0] === 'today' ? '' : '<span class="soon">Soon</span>') + '</button>').join('');
+  $('panel').innerHTML = '<h3>MENU</h3>' + items +
+    '<div class="who">' + esc(ME.name) + ' · ' + esc(ME.role) + (SEASON ? '<br>Season ' + esc(SEASON.name) : '') + '</div>' +
+    '<button class="out" id="signout">Sign out</button>';
+  $('drawer').classList.remove('hidden');
+}
+$('burger').onclick = openDrawer;
+$('drawer').addEventListener('click', e => {
+  if (e.target.id === 'drawer') return $('drawer').classList.add('hidden');
+  const it = e.target.closest('[data-page]');
+  if (it) { PAGE = it.dataset.page; $('drawer').classList.add('hidden'); renderPage(); }
+  if (e.target.id === 'signout') { store.del('bp_token'); $('drawer').classList.add('hidden'); showLogin(); }
+});
+
+/* ---------- Today ---------- */
+const FLOW = ['Booked', 'Arrived', 'Started', 'Finished'];
+const PRIORITY = { Started: 0, Arrived: 1, Booked: 2, Finished: 3 };
+const label = s => (s === 'Started' ? WORDS.started : s);
+const nextOf = s => (FLOW.indexOf(s) >= 0 && s !== 'Finished') ? FLOW[FLOW.indexOf(s) + 1] : null;
+
+const Today = {
+  date: null, serverDate: null, list: [], loading: false, openId: null,
+  mount() {
+    if (!this.date) this.date = null; // null = today on the server
+    $('view').innerHTML =
+      '<div class="daybar">' +
+        '<button class="ibtn" data-t="prev" aria-label="Previous day">&#8249;</button>' +
+        '<div class="title"><h1 id="tTitle">Today</h1><small id="tSub"></small></div>' +
+        '<button class="ibtn" data-t="today">Today</button>' +
+        '<button class="ibtn" data-t="nextday" aria-label="Next day">&#8250;</button>' +
+        '<button class="ibtn primary" id="tSort" data-t="sort" title="Refresh and sort"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><span>Sort</span></button>' +
+      '</div>' +
+      '<div class="counts" id="tCounts"></div>' +
+      '<div class="list" id="tList"><div class="empty">Loading…</div></div>';
+    $('view').onclick = e => this.click(e);
+    this.load(true);
+    clearInterval(this.timer);
+    this.timer = setInterval(() => { if (PAGE === 'today' && !document.hidden && !this.openId) this.load(false, true); }, 60000);
+  },
+  async load(resort, quiet) {
+    if (this.loading) return;
+    this.loading = true;
+    const b = $('tSort'); if (b && !quiet) b.classList.add('spin');
+    try {
+      const j = await api('today', this.date ? { date: this.date } : {});
+      this.date = j.date; this.serverDate = j.serverDate;
+      const old = this.list.map(s => s.id);
+      const fresh = j.sessions;
+      if (resort || !old.length) this.list = this.sorted(fresh);
+      else { // keep the current order, update in place, add new ones at the end
+        const by = {}; fresh.forEach(s => by[s.id] = s);
+        this.list = old.filter(id => by[id]).map(id => by[id]).concat(fresh.filter(s => old.indexOf(s.id) < 0));
+      }
+      this.render();
+    } catch (e) {
+      if (e.signin) return expired();
+      if (!quiet) toast(e.message || 'Could not load');
+    } finally { this.loading = false; const b2 = $('tSort'); if (b2) b2.classList.remove('spin'); }
+  },
+  sorted(arr) {
+    return arr.slice().sort((a, b) => {
+      const pa = a.status in PRIORITY ? PRIORITY[a.status] : 4, pb = b.status in PRIORITY ? PRIORITY[b.status] : 4;
+      return pa - pb || String(a.start).localeCompare(String(b.start)) || a.id.localeCompare(b.id);
+    });
+  },
+  tile(s) {
+    const d = s.duration, grp = s.format === 'Group';
+    const t = d === 'Full' ? ['FULL', 'DAY'] : d === 'Half AM' ? ['HALF', 'AM'] : d === 'Half PM' ? ['HALF', 'PM'] : d === 'Hour' ? ['1', 'HOUR'] : ['', (s.typeName || '').slice(0, 6).toUpperCase()];
+    const sub = grp ? ('GRP ' + t[1]).trim() : t[1];
+    return '<div class="tile ' + (grp ? 'grp' : '') + '"><b>' + esc(t[0]) + '</b><span>' + esc(sub) + '</span></div>';
+  },
+  statusBtn(s) {
+    const n = nextOf(s.status);
+    if (n) return '<button class="st st-' + s.status + '" data-t="adv" data-id="' + s.id + '">' + esc(label(s.status)) + '<small>Tap: ' + esc(label(n)) + '</small></button>';
+    return '<span class="st st-' + s.status + '">' + esc(label(s.status)) + (s.status === 'Finished' ? ' ✓' : '') + '</span>';
+  },
+  render() {
+    const d = new Date(this.date + 'T12:00:00');
+    const isToday = this.date === this.serverDate;
+    $('tTitle').textContent = isToday ? 'Today' : d.toLocaleDateString(undefined, { weekday: 'long' });
+    $('tSub').textContent = d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+    const c = st => this.list.filter(s => s.status === st).length;
+    $('tCounts').innerHTML =
+      '<div><b>' + c('Started') + '</b><span>In progress</span></div><div><b>' + c('Arrived') + '</b><span>Arrived</span></div>' +
+      '<div><b>' + c('Booked') + '</b><span>Booked</span></div><div><b>' + c('Finished') + '</b><span>Finished</span></div>';
+    if (!this.list.length) { $('tList').innerHTML = '<div class="empty">No sessions on this day.</div>'; return; }
+    $('tList').innerHTML = this.list.map(s => {
+      const names = s.clients.map(x => esc(x.name)).join(', ') || '—';
+      const med = s.clients.some(x => x.medical) ? '<span class="alert" title="Medical alert">!</span>' : '';
+      const coaches = s.coaches.map(x => esc(x.name)).join(', ') || 'No coach yet';
+      const unpaid = (s.status === 'Finished' && s.payStatus !== 'Paid') ? ' · <span class="unpaid">Unpaid</span>' : '';
+      const dim = (FLOW.indexOf(s.status) < 0) ? ' dim' : '';
+      return '<div class="row' + dim + '" data-id="' + s.id + '">' + this.tile(s) +
+        '<div class="mid"><div class="names">' + med + names + '</div><div class="sub">' + coaches + (s.point ? ' · ' + esc(s.point) : '') + unpaid + '</div></div>' +
+        this.statusBtn(s) + '</div>';
+    }).join('');
+    if (this.openId) this.openSheet(this.openId);
+  },
+  click(e) {
+    const t = e.target.closest('[data-t]');
+    if (t) {
+      const a = t.dataset.t;
+      if (a === 'adv') { e.stopPropagation(); return this.advance(t.dataset.id); }
+      if (a === 'sort') return this.load(true);
+      if (a === 'today') { this.date = null; return this.load(true); }
+      if (a === 'prev') return this.shift(-1);
+      if (a === 'nextday') return this.shift(1);
+    }
+    const row = e.target.closest('.row');
+    if (row) this.openSheet(row.dataset.id);
+  },
+  shift(n) {
+    const d = new Date(this.date + 'T12:00:00'); d.setDate(d.getDate() + n);
+    this.date = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    this.load(true);
+  },
+  find(id) { return this.list.find(s => s.id === id); },
+  async setStatus(id, status) {
+    const s = this.find(id); if (!s) return;
+    const before = Object.assign({}, s);
+    s.status = status; this.render();
+    try {
+      const j = await api('setStatus', { id, status });
+      const i = this.list.findIndex(x => x.id === id); if (i >= 0) this.list[i] = j.session;
+      this.render();
+    } catch (e) {
+      if (e.signin) return expired();
+      const i = this.list.findIndex(x => x.id === id); if (i >= 0) this.list[i] = before;
+      this.render(); toast(e.message || 'Could not save. Try again.');
+    }
+  },
+  advance(id) { const s = this.find(id); const n = s && nextOf(s.status); if (n) this.setStatus(id, n); },
+
+  /* session sheet */
+  openSheet(id) {
+    const s = this.find(id); if (!s) return closeSheet();
+    this.openId = id;
+    const people = s.clients.map(c =>
+      '<div class="person">' + esc(c.name) + (c.level ? '<small>' + esc(c.level) + '</small>' : '') + '</div>' +
+      (c.medical ? '<div class="med"><b>Medical:</b> ' + esc(c.medical) + '</div>' : '')).join('') || '<div class="person">No client yet</div>';
+    const coaches = s.coaches.map(c => '<div class="person">' + esc(c.name) + '</div>').join('') || '<div class="person">No coach yet</div>';
+    const n = nextOf(s.status);
+    let actions = '';
+    if (n) actions += '<button class="big" data-sa="next">' + esc(label(n)) + '</button>' +
+      '<div class="two"><button class="big sec2" data-sa="noshow">No-show</button><button class="big sec2" data-sa="cancel">Cancel session</button></div>';
+    else if (s.status === 'Finished') actions += '<div class="meta" style="margin:0">Finished' + (s.payStatus !== 'Paid' ? ' · <span class="unpaid">' + esc(s.payStatus || 'Unpaid') + '</span>' : ' · Paid') + '</div>';
+    else actions += '<button class="big" data-sa="reopen">Reopen</button>';
+    $('sheetwrap').innerHTML = '<div class="scrim" data-sa="close"></div><div class="sheet"><div class="grab"></div>' +
+      '<h2>' + esc(s.typeName || 'Session') + '</h2>' +
+      '<div class="meta">' + esc(s.start) + (s.end ? ' – ' + esc(s.end) : '') + (s.point ? ' · ' + esc(WORDS.point) + ': ' + esc(s.point) : '') + ' · <b>' + esc(label(s.status)) + '</b></div>' +
+      '<div class="sec"><h4>Clients</h4>' + people + '</div><div class="sec"><h4>Coaches</h4>' + coaches + '</div>' +
+      (s.notes ? '<div class="sec"><h4>Notes</h4><div class="person" style="font-weight:500">' + esc(s.notes) + '</div></div>' : '') +
+      '<div class="actions">' + actions + '</div></div>';
+    $('sheetwrap').onclick = e => {
+      const a = e.target.closest('[data-sa]'); if (!a) return;
+      const k = a.dataset.sa;
+      if (k === 'close') return closeSheet();
+      if (k === 'next') return this.advance(id);
+      if (k === 'reopen') return this.setStatus(id, 'Booked');
+      if (k === 'noshow' || k === 'cancel') {
+        if (!a.classList.contains('confirm')) { a.classList.add('confirm'); a.textContent = 'Tap again to confirm'; setTimeout(() => { a.classList.remove('confirm'); a.textContent = k === 'noshow' ? 'No-show' : 'Cancel session'; }, 3000); return; }
+        this.setStatus(id, k === 'noshow' ? 'No-show' : 'Cancelled');
+      }
+    };
+  }
+};
+function closeSheet() { Today.openId = null; $('sheetwrap').innerHTML = ''; }
 
 /* ---------- start ---------- */
 (async function start() {
