@@ -1,9 +1,16 @@
 /**
+ * ============================================================
+ *  BEYOND PORTAL API  -  VERSION v4  (Dec 6, 2026)
+ *  To check which version is live, open the web app URL in a
+ *  browser: it shows {"version":"v4"}. The portal menu shows it too.
+ * ============================================================
  * Beyond Ski School Portal - API (Google Apps Script web app)
  * Rules: columns are found by header title only; every write is under a lock;
  * rows are never deleted; every drop-down value is checked before writing.
  * The front end calls this with fetch(POST, Content-Type text/plain, JSON body).
  */
+
+const API_VERSION = 'v4';
 
 const CFG = {
   MASTER_ID: '1FyzcgFK5E8Dw-hZk4rCPyN75SiELlUJ6jJBi-5bnAdY',
@@ -23,7 +30,7 @@ const TABLES = {
   'Settings': { book: 'config', given: true, r: ALL, w: ONLY_OWNER },
   'Grades': { book: 'config', given: true, r: ONLY_OWNER, w: ONLY_OWNER },
   'Session Types': { book: 'config', prefix: 'ST', pad: 2, r: ALL, w: ONLY_OWNER },
-  'Meeting Points': { book: 'config', prefix: 'MP', pad: 2, r: ALL, w: ONLY_OWNER },
+  'Starting Points': { book: 'config', prefix: 'MP', pad: 2, r: ALL, w: ONLY_OWNER },
   'Levels & Stages': { book: 'config', prefix: 'SG', pad: 2, r: ALL, w: ONLY_OWNER },
   'Expense Categories': { book: 'config', prefix: 'EX', pad: 2, r: ONLY_OWNER, w: ONLY_OWNER },
   'Lists': { book: 'config', readOnly: true, r: ALL, w: NOBODY },
@@ -62,7 +69,7 @@ const OWNER_FIELDS = {
 /* ------------------------------------------------------------ entry */
 
 function doGet() {
-  return out_({ ok: true, name: 'Beyond Portal API' });
+  return out_({ ok: true, name: 'Beyond Portal API', version: API_VERSION });
 }
 
 function doPost(e) {
@@ -81,12 +88,12 @@ function doPost(e) {
 
 function route_(req) {
   switch (req.action) {
-    case 'ping': return { ok: true, time: new Date().toISOString() };
+    case 'ping': return { ok: true, version: API_VERSION, time: new Date().toISOString() };
     case 'login': return login_(req.code);
   }
   const user = auth_(req.token);
   switch (req.action) {
-    case 'me': return { ok: true, user: pubUser_(user), season: seasonInfo_() };
+    case 'me': return { ok: true, version: API_VERSION, user: pubUser_(user), season: seasonInfo_() };
     case 'list': return list_(user, req);
     case 'today': return today_(user, req);
     case 'setStatus': return withLock_(function () { return setStatus_(user, req); });
@@ -138,7 +145,7 @@ function login_(code) {
     throw new Error('Wrong code');
   }
   const payload = Utilities.base64EncodeWebSafe(JSON.stringify({ u: found['User ID'], e: Date.now() + CFG.TOKEN_DAYS * 86400000 }));
-  return { ok: true, token: payload + '.' + sign_(payload), user: pubUser_(found), season: seasonInfo_() };
+  return { ok: true, version: API_VERSION, token: payload + '.' + sign_(payload), user: pubUser_(found), season: seasonInfo_() };
 }
 
 function auth_(token) {
@@ -156,9 +163,10 @@ function pubUser_(u) {
   return { id: u['User ID'], name: u['Name'], role: u['Role'], coachId: u['Coach ID'] || '' };
 }
 
+/** Codes are 4 digits and never start with 0 (1000 to 9999). */
 function newCode_(existingUsers, userId) {
-  for (let tries = 0; tries < 50; tries++) {
-    const code = String(Math.floor(100000 + Math.random() * 900000));
+  for (let tries = 0; tries < 200; tries++) {
+    const code = String(Math.floor(1000 + Math.random() * 9000));
     const clash = existingUsers.some(function (u) {
       return u['User ID'] !== userId && String(u['Access Code']).trim() === code;
     });
@@ -167,7 +175,7 @@ function newCode_(existingUsers, userId) {
   throw new Error('Could not make a unique code');
 }
 
-/** Owner only. Makes a new 6-digit code for a user, writes it to the master Users table and returns it. */
+/** Owner only. Makes a new 4-digit code for a user, writes it to the master Users table and returns it. */
 function resetCode_(user, req) {
   if (user['Role'] !== OWNER) throw new Error('Not allowed');
   const users = records_('Users');
@@ -500,15 +508,15 @@ function today_(user, req) {
   const custs = byId_(records_('Customers'), 'Customer ID');
   const coaches = byId_(records_('Coaches'), 'Coach ID');
   const types = byId_(records_('Session Types'), 'Type ID');
-  const points = byId_(records_('Meeting Points'), 'Meeting Point ID');
+  const points = byId_(records_('Starting Points'), 'Starting Point ID');
   let out = sessions.map(function (s) { return sessionView_(s, links, cLinks, custs, coaches, types, points); });
   if (role === COACH) out = out.filter(function (v) { return v.coaches.some(function (c) { return c.id === user['Coach ID']; }); });
   out.sort(function (a, b) { return String(a.start).localeCompare(String(b.start)) || a.id.localeCompare(b.id); });
-  return { ok: true, date: date, serverDate: todayStr_(), sessions: out };
+  return { ok: true, version: API_VERSION, date: date, serverDate: todayStr_(), sessions: out };
 }
 
 function sessionView_(s, links, cLinks, custs, coaches, types, points) {
-  const id = s['Session ID'], t = types[s['Session Type ID']] || {}, p = points[s['Meeting Point ID']] || {};
+  const id = s['Session ID'], t = types[s['Session Type ID']] || {}, p = points[s['Starting Point ID']] || {};
   return {
     id: id,
     date: s['Date'],
@@ -518,7 +526,8 @@ function sessionView_(s, links, cLinks, custs, coaches, types, points) {
     format: t['Format'] || '',
     start: s['Start Time'], end: s['End Time'],
     status: s['Status'],
-    pointId: s['Meeting Point ID'], point: p['Name'] || '',
+    pointId: s['Starting Point ID'], point: p['Name'] || '',
+    perHour: t['Duration'] === 'Hour',
     notes: s['Notes'] || '',
     payStatus: s['Payment Status'] || '',
     arrivedAt: s['Arrived At'], startedAt: s['Started At'], finishedAt: s['Finished At'],
