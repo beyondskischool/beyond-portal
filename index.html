@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BEYOND PORTAL  -  VERSION v7  (Dec 6, 2026). Shown at the bottom of the menu. -->
+<!-- BEYOND PORTAL  -  VERSION v7.1  (Dec 6, 2026). Shown at the bottom of the menu. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -131,7 +131,7 @@ button.st:active{transform:scale(.97)}
 
 /* session sheet */
 .scrim{position:fixed;inset:0;background:rgba(1,15,105,.4);z-index:30}
-.sheet{position:fixed;z-index:31;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px);box-shadow:0 -8px 30px rgba(1,15,105,.2)}
+.sheet{position:fixed;z-index:31;left:0;right:0;bottom:0;max-height:calc(100% - env(safe-area-inset-top) - 56px);overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px);box-shadow:0 -8px 30px rgba(1,15,105,.2)}
 .sheet .grab{width:42px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
 .sheet h2{font-size:18px;color:var(--navy)}
 .sheet .meta{color:var(--mute);font-size:13px;margin:4px 0 12px}
@@ -151,7 +151,8 @@ button.st:active{transform:scale(.97)}
   .row{min-height:62px}
 }
 /* Session sheet: contacts and money */
-.sheet .toprow{display:flex;align-items:center;gap:8px}
+.sheet .toprow{display:flex;align-items:center;gap:8px;position:sticky;top:-16px;background:#fff;z-index:2;margin:-16px -16px 0;padding:14px 16px 8px}
+.xbtn{width:40px;height:40px;border-radius:12px;background:var(--bg);color:var(--navy);font-size:24px;line-height:1;flex:none}
 .sheet .toprow h2{flex:1}
 .mini{height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line);font-weight:700;font-size:13px;color:var(--navy);background:#fff;display:inline-flex;align-items:center;gap:4px;text-decoration:none;white-space:nowrap}
 .mini.wa{color:#14663a;border-color:#bfe6cc}
@@ -290,7 +291,7 @@ textarea.inp{height:70px;padding:10px 12px;resize:vertical}
 <div id="toast" class="toast hidden"></div>
 
 <script>
-const PORTAL_VERSION = 'v7'; // change on every release
+const PORTAL_VERSION = 'v7.1'; // change on every release
 const CODE_LEN = 4;
 let API_VERSION = '';
 const API = 'https://script.google.com/macros/s/AKfycbw2LKfTMdHmo34JuK0JkTUz5T8595h-2sIDehZ6qHVcodLRsInwATOYq5E01l0VMioE/exec';
@@ -653,8 +654,8 @@ const Today = {
       money = '<div class="money3"><div><b>' + $$(M.price) + '</b><span>Price</span></div><div><b>' + $$(M.paid) + '</b><span>Paid</span></div><div class="' + (due ? 'due' : 'ok') + '"><b>' + (over ? $$(-M.balance) : $$(M.balance)) + '</b><span>' + (over ? 'Overpaid' : due ? 'To pay' : 'Balance') + '</span></div></div>' +
         (pays ? '<div style="margin-top:8px">' + pays + '</div>' : '') + this.payForm(D);
     }
-    const hdr = '<div class="toprow"><h2>' + esc(s.typeName || 'Session') + '</h2>' + (D ? '<button class="mini" data-sa="edit">Edit</button>' : '') + '</div>';
-    $('sheetwrap').innerHTML = '<div class="scrim" data-sa="close"></div><div class="sheet"><div class="grab"></div>' + hdr +
+    const hdr = '<div class="toprow"><h2>' + esc(s.typeName || 'Session') + '</h2>' + (D ? '<button class="mini" data-sa="edit">Edit</button>' : '') + '<button class="xbtn" data-sa="close" aria-label="Close">×</button></div>';
+    $('sheetwrap').innerHTML = '<div class="scrim" data-sa="close"></div><div class="sheet">' + hdr +
       '<div class="meta">' + esc(s.start) + (s.end ? ' – ' + esc(s.end) : '') + (s.point ? ' · ' + esc(WORDS.point) + ': ' + esc(s.point) : '') + ' · <b>' + esc(label(s.status)) + '</b></div>' +
       '<div class="actions" style="margin-top:4px">' + actions + '</div>' +
       '<div class="sec"><h4>Clients</h4>' + people + '</div><div class="sec"><h4>Coaches</h4>' + coaches + '</div>' +
@@ -728,6 +729,7 @@ const Today = {
   }
 };
 function closeSheet() { Today.openId = null; $('sheetwrap').innerHTML = ''; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && Today.openId) closeSheet(); });
 
 /* ---------- Cash: what is where, and the end-of-day handover ---------- */
 const Cash = {
