@@ -1,8 +1,8 @@
 /**
  * ============================================================
- *  BEYOND PORTAL API  -  VERSION v4  (Dec 6, 2026)
+ *  BEYOND PORTAL API  -  VERSION v5  (Dec 6, 2026)
  *  To check which version is live, open the web app URL in a
- *  browser: it shows {"version":"v4"}. The portal menu shows it too.
+ *  browser: it shows {"version":"v5"}. The portal menu shows it too.
  * ============================================================
  * Beyond Ski School Portal - API (Google Apps Script web app)
  * Rules: columns are found by header title only; every write is under a lock;
@@ -10,13 +10,14 @@
  * The front end calls this with fetch(POST, Content-Type text/plain, JSON body).
  */
 
-const API_VERSION = 'v4';
+const API_VERSION = 'v5';
 
 const CFG = {
   MASTER_ID: '1FyzcgFK5E8Dw-hZk4rCPyN75SiELlUJ6jJBi-5bnAdY',
   TOKEN_DAYS: 60,
   TZ: 'Asia/Beirut',
-  MAX_BAD_CODES: 10 // wrong codes allowed per 10 minutes, all users together
+  MAX_BAD_CODES: 10, // wrong codes allowed per 10 minutes, all users together
+  CACHE_SECONDS: 120 // master tables (Users, Seasons) and season settings are kept in memory this long
 };
 
 const OWNER = 'Owner', COORD = 'Coordinator', COACH = 'Coach';
@@ -96,6 +97,8 @@ function route_(req) {
     case 'me': return { ok: true, version: API_VERSION, user: pubUser_(user), season: seasonInfo_() };
     case 'list': return list_(user, req);
     case 'today': return today_(user, req);
+    case 'bookingData': return bookingData_(user);
+    case 'createSession': return withLock_(function () { return createSession_(user, req); });
     case 'setStatus': return withLock_(function () { return setStatus_(user, req); });
     case 'create': return withLock_(function () { return create_(user, req); });
     case 'update': return withLock_(function () { return update_(user, req); });
@@ -111,7 +114,11 @@ function out_(obj) {
 function withLock_(fn) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
-  try { return fn(); } finally { lock.releaseLock(); }
+  try {
+    const res = fn();
+    flushLog_();
+    return res;
+  } finally { LOGBUF.length = 0; lock.releaseLock(); }
 }
 
 /* ------------------------------------------------------------ auth */
@@ -231,6 +238,20 @@ function seasonInfo_() {
   return s ? { id: s['Season ID'], name: s['Season Name'], status: s['Status'] } : null;
 }
 
+/* Speed: each tab is read once per request (one call for values, one for what is shown),
+   then every table on it is sliced from memory. A write drops that tab so the next read is fresh. */
+const TABS = {};
+function tabKey_(sh) { return sh.getParent().getId() + '|' + sh.getName(); }
+function tab_(sh) {
+  const k = tabKey_(sh);
+  if (!TABS[k]) {
+    const r = sh.getDataRange();
+    TABS[k] = { values: r.getValues(), shown: r.getDisplayValues() };
+  }
+  return TABS[k];
+}
+function dropTab_(sh) { delete TABS[tabKey_(sh)]; }
+
 /** Finds a table by its title in row 1, and its columns by the headers in row 2. */
 function layout_(key, forceMaster) {
   const cfg = TABLES[key];
@@ -245,11 +266,11 @@ function layout_(key, forceMaster) {
   if (LAYOUTS[lk]) return LAYOUTS[lk];
   const sh = book.getSheetByName(tab);
   if (!sh) throw new Error('Missing tab ' + tab);
-  const lastCol = sh.getLastColumn();
-  const titles = sh.getRange(1, 1, 1, lastCol).getValues()[0];
+  const t = tab_(sh);
+  if (t.values.length < 2) throw new Error('Missing table ' + key);
+  const titles = t.values[0], hdr = t.values[1], lastCol = titles.length;
   const c0 = titles.indexOf(key);
   if (c0 < 0) throw new Error('Missing table ' + key);
-  const hdr = sh.getRange(2, 1, 1, lastCol).getValues()[0];
   let c1 = c0;
   while (c1 + 1 < lastCol && String(hdr[c1 + 1]).trim() !== '') c1++;
   const headers = hdr.slice(c0, c1 + 1).map(String);
@@ -268,27 +289,44 @@ function ser_(v, shown) {
 
 /** All records of a table: array of objects keyed by header, plus _row. */
 function rowsOf_(L) {
-  const max = L.sh.getMaxRows();
-  if (max < 3) return [];
-  const keys = L.sh.getRange(3, L.c0, max - 2, 1).getValues();
-  let last = 2;
-  for (let i = 0; i < keys.length; i++) if (keys[i][0] !== '') last = i + 3;
-  if (last < 3) return [];
-  const rng = L.sh.getRange(3, L.c0, last - 2, L.w);
-  const vals = rng.getValues(), shown = rng.getDisplayValues();
-  const res = [];
-  for (let i = 0; i < vals.length; i++) {
-    if (vals[i][0] === '') continue;
-    const o = { _row: i + 3 };
-    for (let c = 0; c < L.w; c++) o[L.headers[c]] = ser_(vals[i][c], shown[i][c]);
+  const t = tab_(L.sh), res = [];
+  for (let i = 2; i < t.values.length; i++) {
+    const vals = t.values[i], shown = t.shown[i];
+    if (vals[L.c0 - 1] === '') continue;
+    const o = { _row: i + 1 };
+    for (let c = 0; c < L.w; c++) o[L.headers[c]] = ser_(vals[L.c0 - 1 + c], shown[L.c0 - 1 + c]);
     res.push(o);
   }
   return res;
 }
 
+/** Key column of a table, from memory: [{row, id}] for every row of the tab below the headers. */
+function keysOf_(L) {
+  const t = tab_(L.sh), out = [];
+  for (let i = 2; i < t.values.length; i++) out.push({ row: i + 1, id: t.values[i][L.c0 - 1] });
+  return out;
+}
+
+/* Master tables and season settings change rarely: keep them in the script cache. */
+function cacheKey_(key) {
+  const cfg = TABLES[key];
+  if (cfg.book === 'master') return 'm|' + key;
+  if (cfg.book === 'config') { const s = seasonRow_(); return 'c|' + (s ? s['Season Sheet ID'] : '-') + '|' + key; }
+  return null;
+}
+function forget_(key) {
+  const ck = cacheKey_(key);
+  if (ck) CacheService.getScriptCache().remove(ck);
+}
+
 /** Internal read (no role checks). */
 function records_(key) {
   const cfg = TABLES[key];
+  const ck = (cfg.book === 'master' || cfg.book === 'config') ? cacheKey_(key) : null;
+  if (ck) {
+    const hit = CacheService.getScriptCache().get(ck);
+    if (hit) return JSON.parse(hit);
+  }
   let recs = [];
   try {
     recs = rowsOf_(layout_(key, false));
@@ -296,6 +334,10 @@ function records_(key) {
     if (cfg.book !== 'config') throw err; // no season sheet yet: fall back to the master defaults
   }
   if (cfg.book === 'config' && recs.length === 0) recs = rowsOf_(layout_(key, true));
+  if (ck) {
+    const txt = JSON.stringify(recs);
+    if (txt.length < 90000) CacheService.getScriptCache().put(ck, txt, CFG.CACHE_SECONDS);
+  }
   return recs;
 }
 
@@ -354,10 +396,9 @@ function checkValue_(rule, v, header) {
 }
 
 function nextId_(L, cfg) {
-  const keys = L.sh.getRange(3, L.c0, Math.max(L.sh.getMaxRows() - 2, 1), 1).getValues();
   let max = 0;
-  keys.forEach(function (r) {
-    const m = String(r[0]).match(/(\d+)$/);
+  keysOf_(L).forEach(function (k) {
+    const m = String(k.id).match(/(\d+)$/);
     if (m) max = Math.max(max, Number(m[1]));
   });
   const n = String(max + 1);
@@ -366,11 +407,12 @@ function nextId_(L, cfg) {
 }
 
 function firstFreeRow_(L) {
-  const max = L.sh.getMaxRows();
-  const keys = L.sh.getRange(3, L.c0, Math.max(max - 2, 1), 1).getValues();
+  const keys = keysOf_(L);
   let free = -1;
-  for (let i = 0; i < keys.length; i++) if (keys[i][0] === '') { free = i + 3; break; }
-  if (free < 0) { L.sh.insertRowsAfter(max, 200); free = max + 1; }
+  for (let i = 0; i < keys.length; i++) if (keys[i].id === '') { free = keys[i].row; break; }
+  if (free < 0) free = keys.length + 3;
+  const max = L.sh.getMaxRows();
+  if (free > max) L.sh.insertRowsAfter(max, 200);
   prepareRow_(L, free);
   return free;
 }
@@ -390,10 +432,26 @@ function prepareRow_(L, row) {
   });
 }
 
-function writeCell_(L, row, header, value) {
-  const cell = L.sh.getRange(row, L.c0 + L.headers.indexOf(header));
-  if (/phone/i.test(header)) cell.setNumberFormat('@');
-  cell.setValue(value === null ? '' : value);
+/** Writes several cells of one row in a single call. Formulas inside the span are kept. */
+function writeRow_(L, row, changes) {
+  const idx = Object.keys(changes).map(function (h) {
+    const i = L.headers.indexOf(h);
+    if (i < 0) throw new Error('No column "' + h + '"');
+    return i;
+  });
+  if (!idx.length) return;
+  const a = Math.min.apply(null, idx), b = Math.max.apply(null, idx);
+  const rng = L.sh.getRange(row, L.c0 + a, 1, b - a + 1);
+  const f = rng.getFormulas()[0], v = rng.getValues()[0];
+  const out = v.map(function (x, i) { return f[i] ? f[i] : x; });
+  Object.keys(changes).forEach(function (h) {
+    const i = L.headers.indexOf(h);
+    if (/phone/i.test(h)) L.sh.getRange(row, L.c0 + i).setNumberFormat('@');
+    const val = changes[h];
+    out[i - a] = (val === null || val === undefined) ? '' : val;
+  });
+  rng.setValues([out]);
+  dropTab_(L.sh);
 }
 
 function create_(user, req) {
@@ -405,7 +463,9 @@ function create_(user, req) {
   checkFields_(user, key, L, data, cfg.given);
   if (cfg.given) { if (!data[L.key]) throw new Error('Missing ' + L.key); }
   else data[L.key] = nextId_(L, cfg);
-  return { ok: true, record: insert_(L, key, data, user) };
+  const rec = insert_(L, key, data, user);
+  forget_(key);
+  return { ok: true, record: rec };
 }
 
 function createConfig_(user, req) {
@@ -416,21 +476,22 @@ function createConfig_(user, req) {
   checkFields_(user, key, L, data, cfg.given);
   if (cfg.given) { if (!data[L.key]) throw new Error('Missing ' + L.key); }
   else data[L.key] = nextId_(L, cfg);
-  return { ok: true, record: insert_(L, key, data, user) };
+  const rec = insert_(L, key, data, user);
+  forget_(key);
+  return { ok: true, record: rec };
 }
 
 function insert_(L, key, data, user) {
   const row = firstFreeRow_(L);
-  const rng = L.sh.getRange(row, L.c0, 1, L.w);
-  const rules = rng.getDataValidations()[0];
+  const rules = L.sh.getRange(row, L.c0, 1, L.w).getDataValidations()[0];
   Object.keys(data).forEach(function (h) { checkValue_(rules[L.headers.indexOf(h)], data[h], h); });
-  Object.keys(data).forEach(function (h) { writeCell_(L, row, h, data[h]); });
+  writeRow_(L, row, data);
   log_(user, 'create', key, data[L.key], Object.keys(data).join(', '));
   return { _row: row, id: data[L.key] };
 }
 
 function update_(user, req) {
-  const key = req.table, cfg = TABLES[key];
+  const key = req.table;
   if (!canWrite_(user['Role'], key)) throw new Error('Not allowed');
   const L = layout_(key, false);
   const changes = Object.assign({}, req.changes || {});
@@ -438,42 +499,51 @@ function update_(user, req) {
   const row = findRow_(L, req.id);
   const rules = L.sh.getRange(row, L.c0, 1, L.w).getDataValidations()[0];
   Object.keys(changes).forEach(function (h) { checkValue_(rules[L.headers.indexOf(h)], changes[h], h); });
-  Object.keys(changes).forEach(function (h) { writeCell_(L, row, h, changes[h]); });
+  writeRow_(L, row, changes);
+  forget_(key);
   log_(user, 'update', key, req.id, Object.keys(changes).join(', '));
   return { ok: true, id: req.id };
 }
 
 function findRow_(L, id) {
-  const keys = L.sh.getRange(3, L.c0, Math.max(L.sh.getMaxRows() - 2, 1), 1).getValues();
-  for (let i = 0; i < keys.length; i++) if (String(keys[i][0]) === String(id)) return i + 3;
+  const keys = keysOf_(L);
+  for (let i = 0; i < keys.length; i++) if (String(keys[i].id) === String(id)) return keys[i].row;
   throw new Error('Record ' + id + ' not found');
 }
 
-/** Server-side write that may touch protected system columns (e.g. the access code hash). */
+/** Server-side write that may touch protected system columns (e.g. the access code). */
 function writeInternal_(key, id, changes) {
   const L = layout_(key, false);
-  const row = findRow_(L, id);
-  Object.keys(changes).forEach(function (h) {
-    if (L.headers.indexOf(h) < 0) throw new Error('No column "' + h + '"');
-    writeCell_(L, row, h, changes[h]);
-  });
+  Object.keys(changes).forEach(function (h) { if (L.headers.indexOf(h) < 0) throw new Error('No column "' + h + '"'); });
+  writeRow_(L, findRow_(L, id), changes);
+  forget_(key);
 }
 
-/** Activity log (season book). Never blocks the real write. */
+/** Activity log (season book). Entries are collected during the request and written in one go at the end. */
+const LOGBUF = [];
 function log_(user, action, key, id, details) {
+  if (key === 'Activity Log' || TABLES[key].book === 'master') return;
+  LOGBUF.push({ 'Timestamp': Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm:ss'), 'User': user ? user['Name'] : 'system',
+    'Action': action, 'Tab': key, 'Record ID': id, 'Details': details });
+}
+function flushLog_() {
+  if (!LOGBUF.length) return;
   try {
-    if (key === 'Activity Log' || TABLES[key].book === 'master') return;
     const L = layout_('Activity Log', false);
-    const row = firstFreeRow_(L);
-    const rec = {};
-    rec[L.key] = nextId_(L, TABLES['Activity Log']);
-    rec['Timestamp'] = Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm:ss');
-    rec['User'] = user ? user['Name'] : 'system';
-    rec['Action'] = action;
-    rec['Tab'] = key;
-    rec['Record ID'] = id;
-    rec['Details'] = details;
-    Object.keys(rec).forEach(function (h) { if (L.headers.indexOf(h) >= 0) writeCell_(L, row, h, rec[h]); });
+    const first = firstFreeRow_(L), n = LOGBUF.length;
+    const last = first + n - 1;
+    if (last > L.sh.getMaxRows()) L.sh.insertRowsAfter(L.sh.getMaxRows(), 200);
+    for (let r = first + 1; r <= last; r++) prepareRow_(L, r);
+    let num = 0;
+    keysOf_(L).forEach(function (k) { const m = String(k.id).match(/(\d+)$/); if (m) num = Math.max(num, Number(m[1])); });
+    const cfg = TABLES['Activity Log'];
+    const rows = LOGBUF.map(function (e) {
+      num++;
+      e[L.key] = cfg.prefix + '-' + ('00000000' + num).slice(-Math.max(cfg.pad || 5, String(num).length));
+      return L.headers.map(function (h) { return e[h] === undefined ? '' : e[h]; });
+    });
+    L.sh.getRange(first, L.c0, n, L.w).setValues(rows);
+    dropTab_(L.sh);
   } catch (err) {
     console.error('log failed: ' + err);
   }
@@ -545,13 +615,13 @@ function sessionView_(s, links, cLinks, custs, coaches, types, points) {
 const STATUS_STAMPS = { 'Arrived': 'Arrived At', 'Started': 'Started At', 'Finished': 'Finished At' };
 const STATUS_ORDER = ['Booked', 'Arrived', 'Started', 'Finished'];
 
-/** Moves a session to a status and keeps the time stamps right (also when stepping back). */
+/** Moves a session to a status and keeps the time stamps right (also when stepping back).
+    Replies with the new status and stamps only (the portal already has the rest). */
 function setStatus_(user, req) {
   if (OC.indexOf(user['Role']) < 0) throw new Error('Not allowed');
   const L = layout_('Sessions', false);
   const row = findRow_(L, req.id);
-  const rng = L.sh.getRange(row, L.c0, 1, L.w);
-  const rules = rng.getDataValidations()[0];
+  const rules = L.sh.getRange(row, L.c0, 1, L.w).getDataValidations()[0];
   const status = req.status;
   checkValue_(rules[L.headers.indexOf('Status')], status, 'Status');
   const changes = { 'Status': status };
@@ -563,9 +633,149 @@ function setStatus_(user, req) {
       else if (pos === idx && pos > 0) changes[col] = nowStr_();
     });
   }
-  Object.keys(changes).forEach(function (h) { writeCell_(L, row, h, changes[h]); });
+  const rec = Object.assign({}, rowsOf_(L).filter(function (r) { return r['Session ID'] === req.id; })[0] || {}, changes);
+  writeRow_(L, row, changes);
   log_(user, 'status', 'Sessions', req.id, status);
-  const day = String(rowsOf_(L).filter(function (r) { return r['Session ID'] === req.id; })[0]['Date']);
-  const view = today_(user, { date: day }).sessions.filter(function (v) { return v.id === req.id; })[0];
-  return { ok: true, session: view };
+  return { ok: true, session: { id: req.id, status: rec['Status'], arrivedAt: rec['Arrived At'], startedAt: rec['Started At'], finishedAt: rec['Finished At'] } };
+}
+
+/* ------------------------------------------------------------ New session */
+
+function active_(r) { return !r['Status'] || r['Status'] === 'Active'; }
+
+/** Everything the New session screen needs, in one call. */
+function bookingData_(user) {
+  if (OC.indexOf(user['Role']) < 0) throw new Error('Not allowed');
+  const guardians = byId_(records_('Guardians'), 'Guardian ID');
+  const gl = records_('Customer Guardians').filter(active_);
+  const types = records_('Session Types').filter(active_).map(function (t) {
+    return { id: t['Type ID'], name: t['Type Name'], format: t['Format'], duration: t['Duration'],
+      start: t['Default Start'], end: t['Default End'], price: Number(t['Default Price']) || 0, basis: t['Coach Pay Basis'] };
+  });
+  const pts = records_('Starting Points').filter(active_);
+  const points = pts.map(function (p) {
+    return { id: p['Starting Point ID'], name: p['Name'], parent: p['Parent Starting Point'] || '' };
+  });
+  const coaches = records_('Coaches').filter(active_).map(function (c) {
+    return { id: c['Coach ID'], name: c['Full Name'] };
+  });
+  const customers = records_('Customers').filter(active_).map(function (c) {
+    const gs = gl.filter(function (l) { return l['Customer ID'] === c['Customer ID']; }).map(function (l) {
+      const g = guardians[l['Guardian ID']] || {};
+      return { id: l['Guardian ID'], name: g['Full Name'] || '', phones: [g['Phone 1'], g['Phone 2'], g['Phone 3']].filter(String).map(String), primary: l['Is Primary'] === 'Yes', rel: l['Relationship'] || '' };
+    });
+    return { id: c['Customer ID'], name: c['Full Name'], level: c['Level'] || '', medical: String(c['Medical Notes'] || '').trim(), phone: String(c['Own Phone'] || ''), guardians: gs };
+  });
+  return { ok: true, version: API_VERSION, types: types, points: points, coaches: coaches, customers: customers };
+}
+
+function hoursBetween_(a, b) {
+  const m = function (t) { const x = String(t || '').match(/(\d{1,2}):(\d{2})/); return x ? Number(x[1]) * 60 + Number(x[2]) : null; };
+  const s = m(a), e = m(b);
+  return (s === null || e === null || e <= s) ? 0 : (e - s) / 60;
+}
+
+/** Creates a session with its clients (new ones too) and coaches, all in one call. */
+function createSession_(user, req) {
+  if (OC.indexOf(user['Role']) < 0) throw new Error('Not allowed');
+  const b = req.booking || {};
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.date || ''))) throw new Error('Pick a date');
+  const type = records_('Session Types').filter(function (t) { return t['Type ID'] === b.typeId; })[0];
+  if (!type) throw new Error('Pick a session type');
+  if (!/^\d{1,2}:\d{2}$/.test(String(b.start || '')) || !/^\d{1,2}:\d{2}$/.test(String(b.end || ''))) throw new Error('Set the start and end time');
+  if (hoursBetween_(b.start, b.end) <= 0) throw new Error('The end time must be after the start time');
+  const clients = b.clients || [];
+  if (!clients.length) throw new Error('Add at least one client');
+  const now = nowStr_();
+
+  // 1. New clients (with a parent when a parent name is given)
+  const custs = byId_(records_('Customers'), 'Customer ID');
+  const ids = [];
+  clients.forEach(function (c) {
+    if (c.id) {
+      if (!custs[c.id]) throw new Error('Client ' + c.id + ' not found');
+      ids.push({ id: c.id, guardian: c.guardianId || '' });
+      return;
+    }
+    const n = c.new || {};
+    const name = String(n.name || '').trim(), phone = String(n.phone || '').trim(), parent = String(n.parentName || '').trim();
+    if (!name) throw new Error('New client: type the name');
+    if (!phone) throw new Error('New client: type a phone number');
+    const cL = layout_('Customers', false);
+    const cust = { 'Full Name': name, 'Status': 'Active', 'Created At': now };
+    if (n.level) cust['Level'] = n.level;
+    if (n.medical) cust['Medical Notes'] = String(n.medical).trim();
+    if (!parent) cust['Own Phone'] = phone;
+    cust[cL.key] = nextId_(cL, TABLES['Customers']);
+    insert_(cL, 'Customers', cust, user);
+    let gid = '';
+    if (parent) {
+      const gL = layout_('Guardians', false);
+      const g = { 'Full Name': parent, 'Phone 1': phone, 'Phone 1 Label': 'Mobile', 'Phone 1 WhatsApp': 'Yes', 'Status': 'Active' };
+      g[gL.key] = nextId_(gL, TABLES['Guardians']);
+      insert_(gL, 'Guardians', g, user);
+      gid = g[gL.key];
+      const lL = layout_('Customer Guardians', false);
+      const link = { 'Customer ID': cust[cL.key], 'Guardian ID': gid, 'Is Primary': 'Yes', 'Status': 'Active' };
+      if (n.relationship) link['Relationship'] = n.relationship;
+      link[lL.key] = nextId_(lL, TABLES['Customer Guardians']);
+      insert_(lL, 'Customer Guardians', link, user);
+    }
+    ids.push({ id: cust[cL.key], guardian: gid });
+  });
+
+  // 2. The session
+  const sL = layout_('Sessions', false);
+  const ses = {
+    'Date': b.date, 'Session Type ID': b.typeId, 'Start Time': b.start, 'End Time': b.end,
+    'Status': 'Booked', 'Booked By': user['Name'], 'Created At': now
+  };
+  if (b.pointId) ses['Starting Point ID'] = b.pointId;
+  if (b.price !== '' && b.price !== null && b.price !== undefined) ses['Price'] = Number(b.price) || 0;
+  if (b.source) ses['Booking Source'] = b.source;
+  ses['Transport Needed'] = b.transport ? 'Yes' : 'No';
+  if (b.notes) ses['Notes'] = String(b.notes).trim();
+  ses[sL.key] = nextId_(sL, TABLES['Sessions']);
+  insert_(sL, 'Sessions', ses, user);
+  const sid = ses[sL.key];
+
+  // 3. Client links (responsible parent = the primary one)
+  const gl = records_('Customer Guardians').filter(active_);
+  const clL = layout_('Session Clients', false);
+  ids.forEach(function (c) {
+    let g = c.guardian;
+    if (!g) {
+      const mine = gl.filter(function (l) { return l['Customer ID'] === c.id; });
+      const prim = mine.filter(function (l) { return l['Is Primary'] === 'Yes'; })[0] || mine[0];
+      g = prim ? prim['Guardian ID'] : '';
+    }
+    const rec = { 'Session ID': sid, 'Customer ID': c.id, 'Status': 'Active' };
+    if (g) rec['Responsible Guardian ID'] = g;
+    rec[clL.key] = nextId_(clL, TABLES['Session Clients']);
+    insert_(clL, 'Session Clients', rec, user);
+  });
+
+  // 4. Coach links, with the coach's pay for this session (owner can change it later)
+  const coaches = byId_(records_('Coaches'), 'Coach ID');
+  const grades = byId_(records_('Grades'), 'Grade');
+  const basis = type['Coach Pay Basis'] || '';
+  const hours = hoursBetween_(b.start, b.end);
+  const coL = layout_('Session Coaches', false);
+  (b.coaches || []).forEach(function (cid) {
+    const c = coaches[cid];
+    if (!c) throw new Error('Coach ' + cid + ' not found');
+    const gr = grades[c['Grade']] || {};
+    const pick = function (h) { const v = c[h] !== '' && c[h] !== undefined ? c[h] : gr[h]; return v === '' || v === undefined ? '' : Number(v); };
+    let pay = '';
+    if (basis === 'Full') pay = pick('Full Day Pay');
+    else if (basis === 'Half') pay = pick('Half Day Pay');
+    else if (basis === 'Hour') { const h1 = pick('One Hour Pay'); pay = h1 === '' ? '' : Math.round(h1 * hours * 100) / 100; }
+    const rec = { 'Session ID': sid, 'Coach ID': cid, 'Pay Locked': 'No', 'Status': 'Active' };
+    if (basis) rec['Pay Basis'] = basis;
+    if (pay !== '') rec['Coach Pay'] = pay;
+    rec[coL.key] = nextId_(coL, TABLES['Session Coaches']);
+    insert_(coL, 'Session Coaches', rec, user);
+  });
+
+  return { ok: true, id: sid, date: b.date, newClients: ids.map(function (x) { return x.id; }) };
 }

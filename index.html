@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BEYOND PORTAL  -  VERSION v4  (Dec 6, 2026). Shown at the bottom of the menu. -->
+<!-- BEYOND PORTAL  -  VERSION v5  (Dec 6, 2026). Shown at the bottom of the menu. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -96,7 +96,7 @@ main{width:100%;max-width:980px;margin:0 auto;padding:16px 14px 90px}
 .daybar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .daybar .title{flex:1;min-width:0}
 .daybar h1{font-size:19px;color:var(--navy);line-height:1.15}
-.daybar small{color:var(--mute);font-size:12px}
+.daybar small{color:var(--mute);font-size:12px;white-space:nowrap}
 .ibtn{height:40px;min-width:40px;padding:0 12px;border-radius:12px;background:#fff;border:1px solid var(--line);color:var(--navy);font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .ibtn:active{background:var(--bg)}
 .ibtn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
@@ -150,6 +150,42 @@ button.st:active{transform:scale(.97)}
   .sheet .grab{display:none}
   .row{min-height:62px}
 }
+/* New session form */
+.form{max-width:640px;margin:0 auto;padding-bottom:20px}
+.form .fhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.form .fhead h1{flex:1;font-size:19px;color:var(--navy)}
+.fsec{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-top:10px}
+.fsec h4{font-size:11px;letter-spacing:.12em;color:var(--mute);text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+.fsec h4 span{letter-spacing:0;text-transform:none;font-weight:600;color:var(--navy)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips.cols2{display:grid;grid-template-columns:1fr 1fr}
+.chipb{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 11px;font-weight:600;font-size:14px;color:var(--ink);text-align:left;line-height:1.2}
+.chipb small{display:block;font-weight:500;font-size:11.5px;color:var(--mute);margin-top:2px}
+.chipb.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.chipb.on small{color:#cdd3f5}
+.inp{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:500 16px Inter,sans-serif;color:var(--ink);background:#fff}
+.inp:focus{outline:2px solid var(--navy);outline-offset:-1px}
+textarea.inp{height:70px;padding:10px 12px;resize:vertical}
+.trow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lbl{font-size:12px;color:var(--mute);font-weight:600;margin:8px 0 4px}
+.hint{font-size:12.5px;color:var(--mute);margin-top:6px}
+.results{margin-top:6px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.results button{display:block;width:100%;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:600}
+.results button:last-child{border-bottom:0}
+.results button small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.picked{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;margin-top:6px;background:#f8f9fd}
+.picked .nm{flex:1;min-width:0;font-weight:600}
+.picked .nm small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.picked .x{width:32px;height:32px;border-radius:10px;color:var(--red);font-size:20px}
+.tag{font-size:10px;font-weight:800;background:var(--red);color:#fff;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.sib{margin-top:8px;font-size:13px;color:var(--mute)}
+.sib button{color:var(--navy);font-weight:700;text-decoration:underline;margin-right:8px}
+.newc{border:1px dashed var(--navy);border-radius:12px;padding:10px;margin-top:8px}
+.linkb{color:var(--navy);font-weight:700;padding:10px 2px}
+.money{position:relative}.money span{position:absolute;left:12px;top:12px;font-weight:700;color:var(--mute)}.money .inp{padding-left:26px}
+.savebar{position:sticky;bottom:0;padding:12px 0 calc(env(safe-area-inset-bottom) + 6px);background:linear-gradient(transparent,var(--bg) 30%)}
+.savebar .big{width:100%}
+.big:disabled{opacity:.6}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:70;max-width:90vw;text-align:center;display:flex;align-items:center;gap:14px}
 .toast button{color:#ffd23f;font-weight:800;font-size:14px;padding:6px 4px;letter-spacing:.04em}
 .drawer .ver{font-size:11px;color:var(--mute);padding:0 4px 4px}
@@ -195,7 +231,7 @@ button.st:active{transform:scale(.97)}
 <div id="toast" class="toast hidden"></div>
 
 <script>
-const PORTAL_VERSION = 'v4'; // change on every release
+const PORTAL_VERSION = 'v5'; // change on every release
 const CODE_LEN = 4;
 let API_VERSION = '';
 const API = 'https://script.google.com/macros/s/AKfycbw2LKfTMdHmo34JuK0JkTUz5T8595h-2sIDehZ6qHVcodLRsInwATOYq5E01l0VMioE/exec';
@@ -232,7 +268,9 @@ function toast(msg, actionLabel, action, ms) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), ms || 3500);
 }
 function hideToast() { clearTimeout(toastTimer); $('toast').classList.add('hidden'); }
-function expired() { store.del('bp_token'); showLogin('Please sign in again'); }
+function expired() { store.del('bp_token'); store.del('bp_me'); showLogin('Please sign in again'); }
+const jget = k => { try { return JSON.parse(store.get(k) || 'null'); } catch (e) { return null; } };
+const localDay = (d) => { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
 /* ---------- sign-in ---------- */
 let code = '', busy = false;
@@ -254,6 +292,7 @@ async function press(k) {
     try {
       const j = await api('login', { code });
       store.set('bp_token', j.token);
+      store.set('bp_me', JSON.stringify({ user: j.user, season: j.season, v: j.version }));
       showApp(j.user, j.season);
     } catch (e) {
       paint(true); $('msg').textContent = e.message;
@@ -276,6 +315,7 @@ const MENU = {
   Owner: [['today', 'Today'], ['new', 'New session'], ['cash', 'Cash'], ['customers', 'Customers'], ['overview', 'Overview'], ['expenses', 'Expenses'], ['pl', 'P&L'], ['coaches', 'Coaches'], ['people', 'People and codes'], ['seasons', 'Seasons']],
   Coach: [['mine', 'My sessions']]
 };
+const BUILT = ['today', 'new'];
 function showApp(user, season) {
   ME = user; SEASON = season;
   $('boot').classList.add('hidden'); $('login').classList.add('hidden'); $('app').classList.remove('hidden');
@@ -286,11 +326,12 @@ function showApp(user, season) {
 function renderPage() {
   closeSheet();
   if (PAGE === 'today' && ME.role !== 'Coach') return Today.mount();
+  if (PAGE === 'new' && ME.role !== 'Coach') return NewS.mount(Today.date);
   $('view').innerHTML = '<div class="empty"><h3 style="color:var(--navy);margin-bottom:6px">Coming soon</h3>This part of the portal is not built yet.</div>';
 }
 function openDrawer() {
   const items = (MENU[ME.role] || []).map(m =>
-    '<button class="item ' + (m[0] === PAGE ? 'on' : '') + '" data-page="' + m[0] + '">' + esc(m[1]) + (m[0] === 'today' ? '' : '<span class="soon">Soon</span>') + '</button>').join('');
+    '<button class="item ' + (m[0] === PAGE ? 'on' : '') + '" data-page="' + m[0] + '">' + esc(m[1]) + (BUILT.indexOf(m[0]) >= 0 ? '' : '<span class="soon">Soon</span>') + '</button>').join('');
   $('panel').innerHTML = '<h3>MENU</h3>' + items +
     '<div class="who">' + esc(ME.name) + ' · ' + esc(ME.role) + (SEASON ? '<br>Season ' + esc(SEASON.name) : '') + '</div>' +
     '<button class="out" id="signout">Sign out</button>' +
@@ -302,7 +343,7 @@ $('drawer').addEventListener('click', e => {
   if (e.target.id === 'drawer') return $('drawer').classList.add('hidden');
   const it = e.target.closest('[data-page]');
   if (it) { PAGE = it.dataset.page; $('drawer').classList.add('hidden'); renderPage(); }
-  if (e.target.id === 'signout') { store.del('bp_token'); $('drawer').classList.add('hidden'); showLogin(); }
+  if (e.target.id === 'signout') { store.del('bp_token'); store.del('bp_me'); $('drawer').classList.add('hidden'); showLogin(); }
 });
 
 /* ---------- Today ---------- */
@@ -321,29 +362,39 @@ const nextOf = s => (FLOW.indexOf(s) >= 0 && s !== 'Finished') ? FLOW[FLOW.index
 const Today = {
   date: null, serverDate: null, list: [], loading: false, openId: null,
   mount() {
-    if (!this.date) this.date = null; // null = today on the server
     $('view').innerHTML =
       '<div class="daybar">' +
         '<button class="ibtn" data-t="prev" aria-label="Previous day">&#8249;</button>' +
         '<div class="title"><h1 id="tTitle">Today</h1><small id="tSub"></small></div>' +
         '<button class="ibtn" data-t="today">Today</button>' +
         '<button class="ibtn" data-t="nextday" aria-label="Next day">&#8250;</button>' +
+        '<button class="ibtn" data-t="new" aria-label="New session" style="font-size:22px">+</button>' +
         '<button class="ibtn primary" id="tSort" data-t="sort" title="Refresh and sort"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><span>Sort</span></button>' +
       '</div>' +
       '<div class="counts" id="tCounts"></div>' +
       '<div class="list" id="tList"><div class="empty">Loading…</div></div>';
     $('view').onclick = e => this.click(e);
+    $('view').oninput = null; $('view').onchange = null;
     this.load(true);
     clearInterval(this.timer);
     this.timer = setInterval(() => { if (PAGE === 'today' && !document.hidden && !this.openId) this.load(false, true); }, 60000);
   },
   async load(resort, quiet) {
-    if (this.loading) return;
+    if (!this.date) this.date = localDay();
+    if (!this.serverDate) this.serverDate = localDay();
+    const want = this.date;
+    const cached = jget('bp_day_' + want);
+    if (cached && (resort || !this.list.length || this.shown !== want)) { // show what we have at once
+      this.list = this.sorted(cached); this.shown = want; this.render();
+    } else if (this.shown !== want) { this.list = []; this.shown = want; this.render(true); }
+    if (this.loading) { this.again = true; return; }
     this.loading = true;
     const b = $('tSort'); if (b && !quiet) b.classList.add('spin');
     try {
-      const j = await api('today', this.date ? { date: this.date } : {});
-      this.date = j.date; this.serverDate = j.serverDate;
+      const j = await api('today', { date: want });
+      store.set('bp_day_' + j.date, JSON.stringify(j.sessions));
+      this.serverDate = j.serverDate;
+      if (this.date !== want) return; // the user moved to another day meanwhile
       const old = this.list.map(s => s.id);
       const fresh = j.sessions;
       if (resort || !old.length) this.list = this.sorted(fresh);
@@ -352,11 +403,25 @@ const Today = {
         this.list = old.filter(id => by[id]).map(id => by[id]).concat(fresh.filter(s => old.indexOf(s.id) < 0));
       }
       this.render();
+      this.prefetch();
     } catch (e) {
       if (e.signin) return expired();
       if (!quiet) toast(e.message || 'Could not load');
-    } finally { this.loading = false; const b2 = $('tSort'); if (b2) b2.classList.remove('spin'); }
+    } finally {
+      this.loading = false; const b2 = $('tSort'); if (b2) b2.classList.remove('spin');
+      if (this.again) { this.again = false; this.load(true, true); }
+    }
   },
+  /* Load the day before and after in the background, so the arrows feel instant. */
+  async prefetch() {
+    for (const n of [1, -1]) {
+      const d = new Date(this.date + 'T12:00:00'); d.setDate(d.getDate() + n);
+      const k = localDay(d);
+      if (this.fetched && this.fetched[k] && Date.now() - this.fetched[k] < 120000) continue;
+      try { const j = await api('today', { date: k }); store.set('bp_day_' + k, JSON.stringify(j.sessions)); (this.fetched = this.fetched || {})[k] = Date.now(); } catch (e) {}
+    }
+  },
+  saveCache() { if (this.date) store.set('bp_day_' + this.date, JSON.stringify(this.list)); },
   sorted(arr) {
     return arr.slice().sort((a, b) => {
       const pa = a.status in PRIORITY ? PRIORITY[a.status] : 4, pb = b.status in PRIORITY ? PRIORITY[b.status] : 4;
@@ -375,16 +440,17 @@ const Today = {
     if (n) return '<button class="st st-' + s.status + '" data-t="adv" data-id="' + s.id + '">' + esc(label(s.status)) + '<small>Tap: ' + esc(label(n)) + '</small></button>';
     return '<span class="st st-' + s.status + '">' + esc(label(s.status)) + (s.status === 'Finished' ? ' ✓' : '') + '</span>';
   },
-  render() {
+  render(loading) {
+    if (!$('tTitle')) return;
     const d = new Date(this.date + 'T12:00:00');
     const isToday = this.date === this.serverDate;
     $('tTitle').textContent = isToday ? 'Today' : d.toLocaleDateString(undefined, { weekday: 'long' });
-    $('tSub').textContent = d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+    $('tSub').textContent = d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
     const c = st => this.list.filter(s => s.status === st).length;
     $('tCounts').innerHTML =
       '<div><b>' + c('Started') + '</b><span>In progress</span></div><div><b>' + c('Arrived') + '</b><span>Arrived</span></div>' +
       '<div><b>' + c('Booked') + '</b><span>Booked</span></div><div><b>' + c('Finished') + '</b><span>Finished</span></div>';
-    if (!this.list.length) { $('tList').innerHTML = '<div class="empty">No sessions on this day.</div>'; return; }
+    if (!this.list.length) { $('tList').innerHTML = '<div class="empty">' + (loading ? 'Loading…' : 'No sessions on this day.') + '</div>'; return; }
     $('tList').innerHTML = this.list.map(s => {
       const names = s.clients.map(x => esc(x.name)).join(', ') || '—';
       const med = s.clients.some(x => x.medical) ? '<span class="alert" title="Medical alert">!</span>' : '';
@@ -403,7 +469,8 @@ const Today = {
       const a = t.dataset.t;
       if (a === 'adv') { e.stopPropagation(); return this.advance(t.dataset.id); }
       if (a === 'sort') return this.load(true);
-      if (a === 'today') { this.date = null; return this.load(true); }
+      if (a === 'new') { PAGE = 'new'; return renderPage(); }
+      if (a === 'today') { this.date = localDay(); return this.load(true); }
       if (a === 'prev') return this.shift(-1);
       if (a === 'nextday') return this.shift(1);
     }
@@ -412,22 +479,22 @@ const Today = {
   },
   shift(n) {
     const d = new Date(this.date + 'T12:00:00'); d.setDate(d.getDate() + n);
-    this.date = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    this.date = localDay(d);
     this.load(true);
   },
   find(id) { return this.list.find(s => s.id === id); },
   async setStatus(id, status) {
     const s = this.find(id); if (!s) return;
     const before = Object.assign({}, s);
-    s.status = status; this.render();
+    s.status = status; this.render(); this.saveCache();
     try {
       const j = await api('setStatus', { id, status });
-      const i = this.list.findIndex(x => x.id === id); if (i >= 0) this.list[i] = j.session;
-      this.render();
+      const cur = this.find(id); if (cur) Object.assign(cur, j.session);
+      this.render(); this.saveCache();
     } catch (e) {
       if (e.signin) return expired();
       const i = this.list.findIndex(x => x.id === id); if (i >= 0) this.list[i] = before;
-      this.render(); toast(e.message || 'Could not save. Try again.');
+      this.render(); this.saveCache(); toast(e.message || 'Could not save. Try again.');
     }
   },
   advance(id) {
@@ -472,15 +539,225 @@ const Today = {
 };
 function closeSheet() { Today.openId = null; $('sheetwrap').innerHTML = ''; }
 
+/* ---------- New session ---------- */
+const NORM = x => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const DIGITS = x => String(x || '').replace(/\D/g, '');
+const SOURCES = ['Phone', 'WhatsApp', 'Online', 'Other'];
+const LEVELS = ['First time', 'Baby', 'Green', 'Blue', 'Rouge'];
+const RELS = ['Mother', 'Father', 'Other'];
+const toMin = t => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+const fromMin = n => String(Math.floor(n / 60) % 24).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+const hhmm = t => { const n = toMin(t); return n == null ? '' : fromMin(n); };
+
+const NewS = {
+  data: null, f: null,
+  blank(date) {
+    return { date: date || localDay(), typeId: '', start: '', end: '', pointId: '', clients: [], coaches: [], price: '', priceTouched: false,
+      source: 'Phone', transport: false, notes: '', q: '', adding: null, saving: false };
+  },
+  mount(date) {
+    this.f = this.blank(date);
+    this.data = jget('bp_booking');
+    this.draw();
+    this.refresh();
+  },
+  async refresh() {
+    try {
+      const j = await api('bookingData');
+      this.data = { types: j.types, points: j.points, coaches: j.coaches, customers: j.customers };
+      store.set('bp_booking', JSON.stringify(this.data));
+      if (PAGE === 'new') this.draw();
+    } catch (e) {
+      if (e.signin) return expired();
+      if (!this.data) $('view').innerHTML = '<div class="empty">Could not load. ' + esc(e.message) + '</div>';
+    }
+  },
+  type() { return this.data && this.data.types.find(t => t.id === this.f.typeId); },
+  hours() { const a = toMin(this.f.start), b = toMin(this.f.end); return (a == null || b == null || b <= a) ? 0 : (b - a) / 60; },
+  autoPrice() {
+    const t = this.type(); if (!t || this.f.priceTouched) return;
+    if (t.duration === 'Hour') this.f.price = t.price ? String(Math.round(t.price * this.hours() * 100) / 100) : '';
+    else this.f.price = t.price ? String(t.price) : '';
+  },
+  custById(id) { return this.data.customers.find(c => c.id === id); },
+  parentLine(c) {
+    const g = c.guardians.find(x => x.primary) || c.guardians[0];
+    if (g) return g.name + (g.phones[0] ? ' · ' + g.phones[0] : '');
+    return c.phone || '';
+  },
+  search(q) {
+    const n = NORM(q).trim(), d = DIGITS(q);
+    if (!n && d.length < 3) return [];
+    const taken = this.f.clients.map(c => c.id).filter(Boolean);
+    return this.data.customers.filter(c => {
+      if (taken.indexOf(c.id) >= 0) return false;
+      if (n && NORM(c.name).indexOf(n) >= 0) return true;
+      if (n && c.guardians.some(g => NORM(g.name).indexOf(n) >= 0)) return true;
+      if (d.length >= 3) {
+        const phones = [c.phone].concat(...c.guardians.map(g => g.phones)).map(DIGITS);
+        if (phones.some(p => p && p.indexOf(d) >= 0)) return true;
+      }
+      return false;
+    }).slice(0, 8);
+  },
+  siblings() {
+    const picked = this.f.clients.filter(c => c.id).map(c => this.custById(c.id)).filter(Boolean);
+    const gids = {}; picked.forEach(c => c.guardians.forEach(g => gids[g.id] = true));
+    const taken = this.f.clients.map(c => c.id);
+    return this.data.customers.filter(c => taken.indexOf(c.id) < 0 && c.guardians.some(g => gids[g.id]));
+  },
+  draw() {
+    const v = $('view');
+    if (!this.data) { v.innerHTML = '<div class="empty">Loading…</div>'; return; }
+    const f = this.f, D = this.data, t = this.type();
+    const chip = (on, act, val, label, small) => '<button class="chipb' + (on ? ' on' : '') + '" data-a="' + act + '" data-v="' + esc(val) + '">' + esc(label) + (small ? '<small>' + esc(small) + '</small>' : '') + '</button>';
+    const types = D.types.map(x => chip(f.typeId === x.id, 'type', x.id, x.name, x.duration === 'Hour' ? '$' + x.price + ' per hour' : (hhmm(x.start) && hhmm(x.end) ? hhmm(x.start) + '–' + hhmm(x.end) : ''))).join('');
+    const points = D.points.map(x => chip(f.pointId === x.id, 'point', x.id, x.parent ? x.parent + ' · ' + x.name : x.name)).join('');
+    const coaches = D.coaches.map(x => chip(f.coaches.indexOf(x.id) >= 0, 'coach', x.id, x.name)).join('') || '<div class="hint">No coaches in this season yet.</div>';
+    const picked = f.clients.map((c, i) => {
+      if (c.id) { const k = this.custById(c.id) || { name: c.id, guardians: [] }; return '<div class="picked"><div class="nm">' + (k.medical ? '<span class="alert">!</span>' : '') + esc(k.name) + '<small>' + esc([k.level, this.parentLine(k)].filter(Boolean).join(' · ')) + '</small></div><button class="x" data-a="unpick" data-v="' + i + '" aria-label="Remove">×</button></div>'; }
+      const n = c.new; return '<div class="picked"><div class="nm">' + esc(n.name) + '<span class="tag">NEW</span><small>' + esc([n.level, n.parentName, n.phone].filter(Boolean).join(' · ')) + '</small></div><button class="x" data-a="unpick" data-v="' + i + '" aria-label="Remove">×</button></div>';
+    }).join('');
+    const sibs = this.siblings();
+    const sibHtml = sibs.length ? '<div class="sib">Same family: ' + sibs.map(c => '<button data-a="pick" data-v="' + c.id + '">+ ' + esc(c.name) + '</button>').join('') + '</div>' : '';
+    const a = f.adding;
+    const addForm = a ? '<div class="newc">' +
+      '<div class="lbl">Client name</div><input class="inp" data-in="n.name" value="' + esc(a.name) + '" autocomplete="off">' +
+      '<div class="lbl">Phone</div><input class="inp" type="tel" data-in="n.phone" value="' + esc(a.phone) + '" placeholder="+961…">' +
+      '<div class="lbl">Parent name (leave empty if the client is an adult)</div><input class="inp" data-in="n.parentName" value="' + esc(a.parentName) + '" autocomplete="off">' +
+      '<div class="lbl">Parent is the</div><div class="chips">' + RELS.map(r => chip(a.relationship === r, 'rel', r, r)).join('') + '</div>' +
+      '<div class="lbl">Level</div><div class="chips">' + LEVELS.map(l => chip(a.level === l, 'lvl', l, l)).join('') + '</div>' +
+      '<div class="lbl">Medical notes (optional)</div><input class="inp" data-in="n.medical" value="' + esc(a.medical) + '" autocomplete="off">' +
+      '<div class="two" style="margin-top:10px"><button class="big sec2" data-a="cancelnew" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" data-a="addnew" style="height:46px;font-size:14px">Add client</button></div></div>' : '';
+    const h = this.hours();
+    const priceHint = t && t.duration === 'Hour' ? (h ? '$' + t.price + ' × ' + h + (h === 1 ? ' hour' : ' hours') : 'Set the times') : '';
+    v.innerHTML = '<div class="form">' +
+      '<div class="fhead"><button class="ibtn" data-a="back" aria-label="Back">&#8249;</button><h1>New session</h1></div>' +
+      '<div class="fsec"><h4>Date</h4><input class="inp" type="date" data-in="date" value="' + esc(f.date) + '"></div>' +
+      '<div class="fsec"><h4>Session type</h4><div class="chips cols2">' + types + '</div></div>' +
+      '<div class="fsec"><h4>Time' + (h ? '<span>' + h + (h === 1 ? ' hour' : ' hours') + '</span>' : '') + '</h4><div class="trow"><div><div class="lbl" style="margin-top:0">Start</div><input class="inp" type="time" data-in="start" value="' + esc(f.start) + '"></div><div><div class="lbl" style="margin-top:0">End</div><input class="inp" type="time" data-in="end" value="' + esc(f.end) + '"></div></div></div>' +
+      '<div class="fsec"><h4>' + esc(WORDS.point) + '</h4><div class="chips">' + points + '</div></div>' +
+      '<div class="fsec"><h4>Clients' + (f.clients.length ? '<span>' + f.clients.length + '</span>' : '') + '</h4>' +
+        (a ? '' : '<input class="inp" id="nsQ" data-in="q" value="' + esc(f.q) + '" placeholder="Search name or parent phone" autocomplete="off" inputmode="search"><div id="nsRes"></div>') +
+        picked + sibHtml + addForm +
+        (a ? '' : '<button class="linkb" data-a="newclient">+ New client</button>') + '</div>' +
+      '<div class="fsec"><h4>Coaches</h4><div class="chips">' + coaches + '</div></div>' +
+      '<div class="fsec"><h4>Price' + (f.priceTouched && t ? '<span><button class="linkb" style="padding:0" data-a="autoprice">Use default</button></span>' : '') + '</h4><div class="money"><span>$</span><input class="inp" type="number" inputmode="decimal" min="0" step="1" data-in="price" value="' + esc(f.price) + '" placeholder="Enter price"></div>' + (priceHint ? '<div class="hint">' + esc(priceHint) + '</div>' : '') + '</div>' +
+      '<div class="fsec"><h4>Booked via</h4><div class="chips">' + SOURCES.map(x => chip(f.source === x, 'src', x, x)).join('') + chip(f.transport, 'transport', '1', 'Transport needed') + '</div>' +
+        '<div class="lbl">Notes</div><textarea class="inp" data-in="notes">' + esc(f.notes) + '</textarea></div>' +
+      '<div class="savebar"><button class="big" data-a="save"' + (f.saving ? ' disabled' : '') + '>' + (f.saving ? 'Saving…' : 'Save session') + '</button></div>' +
+      '</div>';
+    this.results();
+    v.onclick = e => this.click(e);
+    v.oninput = e => this.input(e);
+    v.onchange = e => this.change(e);
+  },
+  results() {
+    const box = $('nsRes'); if (!box) return;
+    const r = this.search(this.f.q);
+    box.innerHTML = r.length ? '<div class="results">' + r.map(c => '<button data-a="pick" data-v="' + c.id + '">' + (c.medical ? '<span class="alert">!</span>' : '') + esc(c.name) + '<small>' + esc([c.level, this.parentLine(c)].filter(Boolean).join(' · ')) + '</small></button>').join('') + '</div>'
+      : (this.f.q.trim().length >= 2 ? '<div class="hint">No match. Use “+ New client”.</div>' : '');
+  },
+  input(e) {
+    const k = e.target.dataset.in; if (!k) return;
+    const val = e.target.value, f = this.f;
+    if (k.indexOf('n.') === 0) { f.adding[k.slice(2)] = val; return; }
+    if (k === 'start' || k === 'end' || k === 'date') return; // handled on change, so the time picker is not closed while scrolling
+    f[k] = val;
+    if (k === 'q') return this.results();
+    if (k === 'price') { f.priceTouched = true; return; }
+  },
+  change(e) {
+    const k = e.target.dataset.in; if (k !== 'start' && k !== 'end' && k !== 'date') return;
+    const val = e.target.value, f = this.f;
+    f[k] = val;
+    if (k === 'date') return;
+    {
+      if (k === 'start' && this.type() && this.type().duration === 'Hour') { // keep the same length when the start moves
+        const len = this.lastLen || 60, a = toMin(val); if (a != null && !this.endTouched) f.end = fromMin(a + len);
+      }
+      if (k === 'end') { this.endTouched = true; const a = toMin(f.start), b = toMin(f.end); if (a != null && b > a) this.lastLen = b - a; }
+      this.autoPrice(); this.draw();
+    }
+  },
+  click(e) {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const a = b.dataset.a, val = b.dataset.v, f = this.f;
+    if (a === 'back') { PAGE = 'today'; return renderPage(); }
+    if (a === 'type') {
+      f.typeId = val; const t = this.type();
+      f.start = hhmm(t.start) || f.start;
+      f.end = hhmm(t.end) || (t.duration === 'Hour' && toMin(f.start) != null ? fromMin(toMin(f.start) + 60) : f.end);
+      this.endTouched = false; this.lastLen = 60;
+      f.priceTouched = false; this.autoPrice();
+    }
+    else if (a === 'point') f.pointId = f.pointId === val ? '' : val;
+    else if (a === 'coach') { const i = f.coaches.indexOf(val); if (i >= 0) f.coaches.splice(i, 1); else f.coaches.push(val); }
+    else if (a === 'pick') { f.clients.push({ id: val }); f.q = ''; }
+    else if (a === 'unpick') f.clients.splice(+val, 1);
+    else if (a === 'newclient') f.adding = { name: f.q && !/\d{3}/.test(f.q) ? f.q : '', phone: /\d{3}/.test(f.q) ? f.q : '', parentName: '', relationship: '', level: '', medical: '' };
+    else if (a === 'cancelnew') f.adding = null;
+    else if (a === 'rel') f.adding.relationship = f.adding.relationship === val ? '' : val;
+    else if (a === 'lvl') f.adding.level = f.adding.level === val ? '' : val;
+    else if (a === 'addnew') {
+      const n = f.adding;
+      if (!n.name.trim()) return toast('Type the client name');
+      if (DIGITS(n.phone).length < 6) return toast('Type a phone number');
+      const d = DIGITS(n.phone);
+      const same = this.data.customers.filter(c => [c.phone].concat(...c.guardians.map(g => g.phones)).map(DIGITS).some(p => p && (p.endsWith(d.slice(-8)))));
+      f.clients.push({ new: Object.assign({}, n) }); f.adding = null; f.q = '';
+      if (same.length) toast('This phone already belongs to ' + same.map(c => c.name).join(', ') + '. Check it is not the same client.', null, null, 6000);
+    }
+    else if (a === 'autoprice') { f.priceTouched = false; this.autoPrice(); }
+    else if (a === 'src') f.source = val;
+    else if (a === 'transport') f.transport = !f.transport;
+    else if (a === 'save') return this.save();
+    else return;
+    this.draw();
+  },
+  async save() {
+    const f = this.f;
+    if (f.saving) return;
+    if (!f.typeId) return toast('Pick a session type');
+    if (!f.start || !f.end) return toast('Set the start and end time');
+    if (this.hours() <= 0) return toast('The end time must be after the start time');
+    if (!f.clients.length) return toast('Add at least one client');
+    if (f.adding) return toast('Finish adding the new client first');
+    f.saving = true; this.draw();
+    try {
+      const j = await api('createSession', { booking: { date: f.date, typeId: f.typeId, start: f.start, end: f.end, pointId: f.pointId, price: f.price,
+        source: f.source, transport: f.transport, notes: f.notes, coaches: f.coaches, clients: f.clients } });
+      store.del('bp_day_' + j.date);
+      toast('Session booked');
+      Today.date = j.date; PAGE = 'today'; renderPage();
+      if (f.clients.some(c => c.new)) this.refreshQuiet();
+    } catch (e) {
+      if (e.signin) return expired();
+      f.saving = false; this.draw(); toast(e.message || 'Could not save. Try again.');
+    }
+  },
+  async refreshQuiet() { try { const j = await api('bookingData'); store.set('bp_booking', JSON.stringify({ types: j.types, points: j.points, coaches: j.coaches, customers: j.customers })); } catch (e) {} }
+};
+
 /* ---------- start ---------- */
+/* Speed: open the app straight away from what this phone already knows, then check with the server in the background. */
 (async function start() {
   if (!store.get('bp_token')) return showLogin();
-  try { const j = await api('me'); showApp(j.user, j.season); }
-  catch (e) {
-    if (e.signin) { store.del('bp_token'); showLogin(); }
-    else showLogin('Could not reach the server. Check your connection.');
+  const known = jget('bp_me');
+  if (known && known.user) { API_VERSION = known.v || ''; showApp(known.user, known.season); }
+  try {
+    const j = await api('me');
+    store.set('bp_me', JSON.stringify({ user: j.user, season: j.season, v: j.version }));
+    if (!known || !known.user) showApp(j.user, j.season); else { ME = j.user; SEASON = j.season; }
+  } catch (e) {
+    if (e.signin) { store.del('bp_token'); store.del('bp_me'); showLogin(); }
+    else if (!known) showLogin('Could not reach the server. Check your connection.');
   }
 })();
+/* Keep the server awake while the app is open (the first call after a quiet spell is the slow one). */
+function warm() { if (!document.hidden) fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: '{"action":"ping"}' }).catch(() => {}); }
+document.addEventListener('visibilitychange', warm);
+setInterval(warm, 4 * 60000);
 </script>
 </body>
 </html>
