@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BEYOND PORTAL  -  VERSION v5  (Dec 6, 2026). Shown at the bottom of the menu. -->
+<!-- BEYOND PORTAL  -  VERSION v6  (Dec 6, 2026). Shown at the bottom of the menu. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -150,6 +150,24 @@ button.st:active{transform:scale(.97)}
   .sheet .grab{display:none}
   .row{min-height:62px}
 }
+/* Requests */
+.reqbar{display:flex;align-items:center;gap:10px;width:100%;background:#fff4d6;border:1px solid #f1d58a;color:#6b4a00;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-weight:700;text-align:left}
+.reqbar b{background:var(--red);color:#fff;border-radius:999px;min-width:24px;height:24px;display:inline-grid;place-items:center;font-size:13px;padding:0 7px}
+.reqbar span{flex:1}
+.badge{margin-left:auto;background:var(--red);color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:2px 8px}
+.rq{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px}
+.rq.done{opacity:.6}
+.rq h3{font-size:16px;color:var(--navy)}
+.rq .when{font-size:12px;color:var(--mute);margin-top:2px}
+.rq .facts{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13.5px;margin-top:10px}
+.rq .facts dt{color:var(--mute);font-weight:600}
+.rq .facts dd{font-weight:600}
+.rq .acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:12px}
+.rq .acts a,.rq .acts button{height:42px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:14px;border:1px solid var(--line);color:var(--navy);text-decoration:none;background:#fff}
+.rq .acts .go{background:var(--navy);border-color:var(--navy);color:#fff}
+.rq .acts .no.confirm{background:var(--red);border-color:var(--red);color:#fff}
+.stamp{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+.stamp.Booked{background:#d8f1df;color:#14663a}.stamp.Declined{background:#fde0e0;color:#a40000}
 /* New session form */
 .form{max-width:640px;margin:0 auto;padding-bottom:20px}
 .form .fhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
@@ -231,7 +249,7 @@ textarea.inp{height:70px;padding:10px 12px;resize:vertical}
 <div id="toast" class="toast hidden"></div>
 
 <script>
-const PORTAL_VERSION = 'v5'; // change on every release
+const PORTAL_VERSION = 'v6'; // change on every release
 const CODE_LEN = 4;
 let API_VERSION = '';
 const API = 'https://script.google.com/macros/s/AKfycbw2LKfTMdHmo34JuK0JkTUz5T8595h-2sIDehZ6qHVcodLRsInwATOYq5E01l0VMioE/exec';
@@ -311,11 +329,11 @@ document.addEventListener('keydown', e => {
 /* ---------- app frame ---------- */
 let ME = null, SEASON = null, PAGE = 'today';
 const MENU = {
-  Coordinator: [['today', 'Today'], ['new', 'New session'], ['cash', 'Cash'], ['customers', 'Customers']],
-  Owner: [['today', 'Today'], ['new', 'New session'], ['cash', 'Cash'], ['customers', 'Customers'], ['overview', 'Overview'], ['expenses', 'Expenses'], ['pl', 'P&L'], ['coaches', 'Coaches'], ['people', 'People and codes'], ['seasons', 'Seasons']],
+  Coordinator: [['today', 'Today'], ['new', 'New session'], ['requests', 'Booking requests'], ['cash', 'Cash'], ['customers', 'Customers']],
+  Owner: [['today', 'Today'], ['new', 'New session'], ['requests', 'Booking requests'], ['cash', 'Cash'], ['customers', 'Customers'], ['overview', 'Overview'], ['expenses', 'Expenses'], ['pl', 'P&L'], ['coaches', 'Coaches'], ['people', 'People and codes'], ['seasons', 'Seasons']],
   Coach: [['mine', 'My sessions']]
 };
-const BUILT = ['today', 'new'];
+const BUILT = ['today', 'new', 'requests'];
 function showApp(user, season) {
   ME = user; SEASON = season;
   $('boot').classList.add('hidden'); $('login').classList.add('hidden'); $('app').classList.remove('hidden');
@@ -327,11 +345,12 @@ function renderPage() {
   closeSheet();
   if (PAGE === 'today' && ME.role !== 'Coach') return Today.mount();
   if (PAGE === 'new' && ME.role !== 'Coach') return NewS.mount(Today.date);
+  if (PAGE === 'requests' && ME.role !== 'Coach') return Reqs.mount();
   $('view').innerHTML = '<div class="empty"><h3 style="color:var(--navy);margin-bottom:6px">Coming soon</h3>This part of the portal is not built yet.</div>';
 }
 function openDrawer() {
   const items = (MENU[ME.role] || []).map(m =>
-    '<button class="item ' + (m[0] === PAGE ? 'on' : '') + '" data-page="' + m[0] + '">' + esc(m[1]) + (BUILT.indexOf(m[0]) >= 0 ? '' : '<span class="soon">Soon</span>') + '</button>').join('');
+    '<button class="item ' + (m[0] === PAGE ? 'on' : '') + '" data-page="' + m[0] + '">' + esc(m[1]) + (BUILT.indexOf(m[0]) >= 0 ? (m[0] === 'requests' && Today.reqCount ? '<span class="badge">' + Today.reqCount + '</span>' : '') : '<span class="soon">Soon</span>') + '</button>').join('');
   $('panel').innerHTML = '<h3>MENU</h3>' + items +
     '<div class="who">' + esc(ME.name) + ' · ' + esc(ME.role) + (SEASON ? '<br>Season ' + esc(SEASON.name) : '') + '</div>' +
     '<button class="out" id="signout">Sign out</button>' +
@@ -371,6 +390,7 @@ const Today = {
         '<button class="ibtn" data-t="new" aria-label="New session" style="font-size:22px">+</button>' +
         '<button class="ibtn primary" id="tSort" data-t="sort" title="Refresh and sort"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><span>Sort</span></button>' +
       '</div>' +
+      '<div id="tReq"></div>' +
       '<div class="counts" id="tCounts"></div>' +
       '<div class="list" id="tList"><div class="empty">Loading…</div></div>';
     $('view').onclick = e => this.click(e);
@@ -394,6 +414,7 @@ const Today = {
       const j = await api('today', { date: want });
       store.set('bp_day_' + j.date, JSON.stringify(j.sessions));
       this.serverDate = j.serverDate;
+      if (typeof j.newRequests === 'number') { this.reqCount = j.newRequests; store.set('bp_reqcount', String(j.newRequests)); }
       if (this.date !== want) return; // the user moved to another day meanwhile
       const old = this.list.map(s => s.id);
       const fresh = j.sessions;
@@ -447,6 +468,8 @@ const Today = {
     $('tTitle').textContent = isToday ? 'Today' : d.toLocaleDateString(undefined, { weekday: 'long' });
     $('tSub').textContent = d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
     const c = st => this.list.filter(s => s.status === st).length;
+    if (this.reqCount == null) this.reqCount = Number(store.get('bp_reqcount') || 0);
+    $('tReq').innerHTML = this.reqCount ? '<button class="reqbar" data-t="reqs"><b>' + this.reqCount + '</b><span>New booking request' + (this.reqCount > 1 ? 's' : '') + ' from the website</span>&#8250;</button>' : '';
     $('tCounts').innerHTML =
       '<div><b>' + c('Started') + '</b><span>In progress</span></div><div><b>' + c('Arrived') + '</b><span>Arrived</span></div>' +
       '<div><b>' + c('Booked') + '</b><span>Booked</span></div><div><b>' + c('Finished') + '</b><span>Finished</span></div>';
@@ -470,6 +493,7 @@ const Today = {
       if (a === 'adv') { e.stopPropagation(); return this.advance(t.dataset.id); }
       if (a === 'sort') return this.load(true);
       if (a === 'new') { PAGE = 'new'; return renderPage(); }
+      if (a === 'reqs') { PAGE = 'requests'; return renderPage(); }
       if (a === 'today') { this.date = localDay(); return this.load(true); }
       if (a === 'prev') return this.shift(-1);
       if (a === 'nextday') return this.shift(1);
@@ -539,12 +563,96 @@ const Today = {
 };
 function closeSheet() { Today.openId = null; $('sheetwrap').innerHTML = ''; }
 
+/* ---------- Booking requests (from the website) ---------- */
+const WEB_LEVEL = { 'Never skied': 'First time' };
+const Reqs = {
+  list: [],
+  mount() {
+    this.list = jget('bp_reqs') || [];
+    this.draw(!this.list.length);
+    this.load();
+    if (!jget('bp_booking')) NewS.refreshQuiet();
+  },
+  async load() {
+    try {
+      const j = await api('list', { table: 'Booking Requests', limit: 60 });
+      this.list = j.records.reverse();
+      store.set('bp_reqs', JSON.stringify(this.list));
+      Today.reqCount = this.list.filter(r => r['Status'] === 'New').length; store.set('bp_reqcount', String(Today.reqCount));
+      if (PAGE === 'requests') this.draw();
+    } catch (e) { if (e.signin) return expired(); toast(e.message || 'Could not load'); }
+  },
+  names() {
+    const d = jget('bp_booking') || { types: [], points: [] };
+    const t = {}, p = {}; d.types.forEach(x => t[x.id] = x.name); d.points.forEach(x => p[x.id] = x.parent ? x.parent + ' · ' + x.name : x.name);
+    return { t, p };
+  },
+  draw(loading) {
+    const N = this.names();
+    const fresh = this.list.filter(r => r['Status'] === 'New'), old = this.list.filter(r => r['Status'] !== 'New').slice(0, 15);
+    const fmtDay = d => { if (!d) return '—'; const x = new Date(String(d).slice(0, 10) + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); };
+    const card = r => {
+      const phone = String(r['Phone'] || ''), wa = DIGITS(phone).replace(/^0+/, '');
+      const facts = [['Who', r['Participants']], ['Date', fmtDay(r['Preferred Date'])], ['Lesson', N.t[r['Session Type ID']] || r['Session Type ID'] || '—'],
+        [WORDS.point, N.p[r['Starting Point ID']] || r['Starting Point ID'] || '—'], ['Language', r['Language'] || '—'], ['Phone', phone]];
+      if (r['Notes']) facts.push(['Notes', r['Notes']]);
+      const isNew = r['Status'] === 'New';
+      return '<div class="rq' + (isNew ? '' : ' done') + '"><h3>' + esc(r['Contact Name']) + (isNew ? '' : '<span class="stamp ' + esc(r['Status']) + '">' + esc(r['Status']) + '</span>') + '</h3>' +
+        '<div class="when">' + esc(r['Request ID']) + ' · received ' + esc(r['Received At']) + (r['Session ID'] ? ' · ' + esc(r['Session ID']) : '') + '</div>' +
+        '<dl class="facts">' + facts.map(f => '<dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd>').join('') + '</dl>' +
+        (isNew ? '<div class="acts"><a href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener">WhatsApp</a><button class="no" data-r="no" data-id="' + esc(r['Request ID']) + '">Decline</button><button class="go" data-r="book" data-id="' + esc(r['Request ID']) + '">Book it</button></div>' : '') + '</div>';
+    };
+    $('view').innerHTML = '<div class="form"><div class="fhead"><button class="ibtn" data-r="back" aria-label="Back">&#8249;</button><h1>Booking requests</h1><button class="ibtn" data-r="reload" aria-label="Refresh">&#8635;</button></div>' +
+      (loading ? '<div class="empty">Loading…</div>' : (fresh.length ? fresh.map(card).join('') : '<div class="empty">No new requests.</div>')) +
+      (old.length ? '<div class="sec"><h4 style="margin:16px 4px 8px">Handled</h4>' + old.map(card).join('') + '</div>' : '') + '</div>';
+    $('view').onclick = e => this.click(e); $('view').oninput = null; $('view').onchange = null;
+  },
+  find(id) { return this.list.find(r => r['Request ID'] === id); },
+  async click(e) {
+    const b = e.target.closest('[data-r]'); if (!b) return;
+    const a = b.dataset.r, r = this.find(b.dataset.id);
+    if (a === 'back') { PAGE = 'today'; return renderPage(); }
+    if (a === 'reload') return this.load();
+    if (a === 'book') return this.book(r);
+    if (a === 'no') {
+      if (!b.classList.contains('confirm')) { b.classList.add('confirm'); b.textContent = 'Tap to confirm'; setTimeout(() => { if (b.isConnected) { b.classList.remove('confirm'); b.textContent = 'Decline'; } }, 3000); return; }
+      const before = r['Status']; r['Status'] = 'Declined'; this.draw();
+      try {
+        await api('update', { table: 'Booking Requests', id: r['Request ID'], changes: { 'Status': 'Declined', 'Handled By': ME.name, 'Handled At': localDay() + ' ' + new Date().toTimeString().slice(0, 5) } });
+        Today.reqCount = Math.max(0, (Today.reqCount || 1) - 1); store.set('bp_reqcount', String(Today.reqCount));
+        store.set('bp_reqs', JSON.stringify(this.list));
+      } catch (err) { r['Status'] = before; this.draw(); toast(err.message || 'Could not save'); }
+    }
+  },
+  /* Opens New session with everything from the request filled in. Existing clients are matched by phone and first name. */
+  book(r) {
+    let det = {}; try { det = JSON.parse(r['Details JSON'] || '{}'); } catch (x) {}
+    const people = det.people || [];
+    const d = jget('bp_booking') || { customers: [] };
+    const phone = String(r['Phone'] || ''), tail = DIGITS(phone).slice(-8);
+    const contact = NORM(r['Contact Name']).trim();
+    const clients = people.map(p => {
+      const first = NORM(p.name).split(/\s+/)[0];
+      const hit = tail.length >= 7 && d.customers.find(c => NORM(c.name).split(/\s+/)[0] === first &&
+        [c.phone].concat(...c.guardians.map(g => g.phones)).map(DIGITS).some(x => x && x.endsWith(tail)));
+      if (hit) return { id: hit.id };
+      const adult = (p.age && +p.age >= 18) || NORM(p.name).trim() === contact;
+      return { new: { name: p.name, phone: phone, parentName: adult ? '' : r['Contact Name'], relationship: '', level: WEB_LEVEL[p.level] || '',
+        language: r['Language'] || '', dob: '', medical: '', source: 'Website', notes: [p.age ? 'Age ' + p.age : '', p.level].filter(Boolean).join(', ') + ' (website)' } };
+    });
+    const date = String(r['Preferred Date'] || '').slice(0, 10);
+    PAGE = 'new';
+    NewS.mount(/^\d{4}-\d{2}-\d{2}$/.test(date) ? date : localDay(), { typeId: r['Session Type ID'] || '', pointId: r['Starting Point ID'] || '', clients, source: 'Online', notes: r['Notes'] || '', requestId: r['Request ID'] });
+  }
+};
+
 /* ---------- New session ---------- */
 const NORM = x => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const DIGITS = x => String(x || '').replace(/\D/g, '');
 const SOURCES = ['Phone', 'WhatsApp', 'Online', 'Other'];
 const LEVELS = ['First time', 'Baby', 'Green', 'Blue', 'Rouge'];
 const RELS = ['Mother', 'Father', 'Other'];
+const LANGS = ['English', 'Arabic', 'French'];
 const toMin = t => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? (+m[1]) * 60 + (+m[2]) : null; };
 const fromMin = n => String(Math.floor(n / 60) % 24).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
 const hhmm = t => { const n = toMin(t); return n == null ? '' : fromMin(n); };
@@ -553,19 +661,30 @@ const NewS = {
   data: null, f: null,
   blank(date) {
     return { date: date || localDay(), typeId: '', start: '', end: '', pointId: '', clients: [], coaches: [], price: '', priceTouched: false,
-      source: 'Phone', transport: false, notes: '', q: '', adding: null, saving: false };
+      source: 'Phone', transport: false, notes: '', q: '', adding: null, saving: false, requestId: '' };
   },
-  mount(date) {
-    this.f = this.blank(date);
-    this.data = jget('bp_booking');
+  mount(date, prefill) {
+    this.f = Object.assign(this.blank(date), prefill || {});
+    this.endTouched = false; this.lastLen = 60;
+    if (prefill && prefill.typeId) { this.f.typeId = ''; this.data = jget('bp_booking'); if (this.data) this.pickType(prefill.typeId); }
+    else this.data = jget('bp_booking');
+    this.pendingType = prefill && prefill.typeId && !this.f.typeId ? prefill.typeId : '';
     this.draw();
     this.refresh();
+  },
+  pickType(id) {
+    const f = this.f; f.typeId = id; const t = this.type(); if (!t) { f.typeId = ''; return; }
+    f.start = hhmm(t.start) || f.start;
+    f.end = hhmm(t.end) || (t.duration === 'Hour' && toMin(f.start) != null ? fromMin(toMin(f.start) + 60) : f.end);
+    this.endTouched = false; this.lastLen = 60;
+    f.priceTouched = false; this.autoPrice();
   },
   async refresh() {
     try {
       const j = await api('bookingData');
       this.data = { types: j.types, points: j.points, coaches: j.coaches, customers: j.customers };
       store.set('bp_booking', JSON.stringify(this.data));
+      if (this.pendingType) { this.pickType(this.pendingType); this.pendingType = ''; }
       if (PAGE === 'new') this.draw();
     } catch (e) {
       if (e.signin) return expired();
@@ -574,10 +693,12 @@ const NewS = {
   },
   type() { return this.data && this.data.types.find(t => t.id === this.f.typeId); },
   hours() { const a = toMin(this.f.start), b = toMin(this.f.end); return (a == null || b == null || b <= a) ? 0 : (b - a) / 60; },
+  /* Private lessons are priced per person (as on the website); group prices are typed in. */
+  people() { const t = this.type(); return t && t.format === 'Private' ? Math.max(1, this.f.clients.length) : 1; },
   autoPrice() {
     const t = this.type(); if (!t || this.f.priceTouched) return;
-    if (t.duration === 'Hour') this.f.price = t.price ? String(Math.round(t.price * this.hours() * 100) / 100) : '';
-    else this.f.price = t.price ? String(t.price) : '';
+    const each = t.duration === 'Hour' ? t.price * this.hours() : t.price;
+    this.f.price = t.price ? String(Math.round(each * this.people() * 100) / 100) : '';
   },
   custById(id) { return this.data.customers.find(c => c.id === id); },
   parentLine(c) {
@@ -616,7 +737,7 @@ const NewS = {
     const coaches = D.coaches.map(x => chip(f.coaches.indexOf(x.id) >= 0, 'coach', x.id, x.name)).join('') || '<div class="hint">No coaches in this season yet.</div>';
     const picked = f.clients.map((c, i) => {
       if (c.id) { const k = this.custById(c.id) || { name: c.id, guardians: [] }; return '<div class="picked"><div class="nm">' + (k.medical ? '<span class="alert">!</span>' : '') + esc(k.name) + '<small>' + esc([k.level, this.parentLine(k)].filter(Boolean).join(' · ')) + '</small></div><button class="x" data-a="unpick" data-v="' + i + '" aria-label="Remove">×</button></div>'; }
-      const n = c.new; return '<div class="picked"><div class="nm">' + esc(n.name) + '<span class="tag">NEW</span><small>' + esc([n.level, n.parentName, n.phone].filter(Boolean).join(' · ')) + '</small></div><button class="x" data-a="unpick" data-v="' + i + '" aria-label="Remove">×</button></div>';
+      const n = c.new; return '<div class="picked"><div class="nm">' + esc(n.name) + '<span class="tag">NEW</span><small>' + esc([n.level, n.language, n.parentName, n.phone, n.notes].filter(Boolean).join(' · ')) + '</small></div><button class="x" data-a="unpick" data-v="' + i + '" aria-label="Remove">×</button></div>';
     }).join('');
     const sibs = this.siblings();
     const sibHtml = sibs.length ? '<div class="sib">Same family: ' + sibs.map(c => '<button data-a="pick" data-v="' + c.id + '">+ ' + esc(c.name) + '</button>').join('') + '</div>' : '';
@@ -627,12 +748,22 @@ const NewS = {
       '<div class="lbl">Parent name (leave empty if the client is an adult)</div><input class="inp" data-in="n.parentName" value="' + esc(a.parentName) + '" autocomplete="off">' +
       '<div class="lbl">Parent is the</div><div class="chips">' + RELS.map(r => chip(a.relationship === r, 'rel', r, r)).join('') + '</div>' +
       '<div class="lbl">Level</div><div class="chips">' + LEVELS.map(l => chip(a.level === l, 'lvl', l, l)).join('') + '</div>' +
+      '<div class="lbl">Language</div><div class="chips">' + LANGS.map(l => chip(a.language === l, 'lang', l, l)).join('') + '</div>' +
+      '<div class="lbl">Date of birth (optional)</div><input class="inp" type="date" data-in="n.dob" value="' + esc(a.dob) + '">' +
       '<div class="lbl">Medical notes (optional)</div><input class="inp" data-in="n.medical" value="' + esc(a.medical) + '" autocomplete="off">' +
       '<div class="two" style="margin-top:10px"><button class="big sec2" data-a="cancelnew" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" data-a="addnew" style="height:46px;font-size:14px">Add client</button></div></div>' : '';
     const h = this.hours();
-    const priceHint = t && t.duration === 'Hour' ? (h ? '$' + t.price + ' × ' + h + (h === 1 ? ' hour' : ' hours') : 'Set the times') : '';
+    const pp = this.people();
+    let priceHint = '';
+    if (t && t.price) {
+      const parts = ['$' + t.price];
+      if (t.duration === 'Hour') parts.push(h ? h + (h === 1 ? ' hour' : ' hours') : 'set the times');
+      if (pp > 1) parts.push(pp + ' clients');
+      if (parts.length > 1) priceHint = parts.join(' × ');
+    }
     v.innerHTML = '<div class="form">' +
       '<div class="fhead"><button class="ibtn" data-a="back" aria-label="Back">&#8249;</button><h1>New session</h1></div>' +
+      (f.requestId ? '<div class="hint" style="margin:0 0 4px">From website request ' + esc(f.requestId) + '. Check the details, then save.</div>' : '') +
       '<div class="fsec"><h4>Date</h4><input class="inp" type="date" data-in="date" value="' + esc(f.date) + '"></div>' +
       '<div class="fsec"><h4>Session type</h4><div class="chips cols2">' + types + '</div></div>' +
       '<div class="fsec"><h4>Time' + (h ? '<span>' + h + (h === 1 ? ' hour' : ' hours') + '</span>' : '') + '</h4><div class="trow"><div><div class="lbl" style="margin-top:0">Start</div><input class="inp" type="time" data-in="start" value="' + esc(f.start) + '"></div><div><div class="lbl" style="margin-top:0">End</div><input class="inp" type="time" data-in="end" value="' + esc(f.end) + '"></div></div></div>' +
@@ -683,19 +814,14 @@ const NewS = {
   click(e) {
     const b = e.target.closest('[data-a]'); if (!b) return;
     const a = b.dataset.a, val = b.dataset.v, f = this.f;
-    if (a === 'back') { PAGE = 'today'; return renderPage(); }
-    if (a === 'type') {
-      f.typeId = val; const t = this.type();
-      f.start = hhmm(t.start) || f.start;
-      f.end = hhmm(t.end) || (t.duration === 'Hour' && toMin(f.start) != null ? fromMin(toMin(f.start) + 60) : f.end);
-      this.endTouched = false; this.lastLen = 60;
-      f.priceTouched = false; this.autoPrice();
-    }
+    if (a === 'back') { PAGE = f.requestId ? 'requests' : 'today'; return renderPage(); }
+    if (a === 'type') this.pickType(val);
     else if (a === 'point') f.pointId = f.pointId === val ? '' : val;
     else if (a === 'coach') { const i = f.coaches.indexOf(val); if (i >= 0) f.coaches.splice(i, 1); else f.coaches.push(val); }
-    else if (a === 'pick') { f.clients.push({ id: val }); f.q = ''; }
-    else if (a === 'unpick') f.clients.splice(+val, 1);
-    else if (a === 'newclient') f.adding = { name: f.q && !/\d{3}/.test(f.q) ? f.q : '', phone: /\d{3}/.test(f.q) ? f.q : '', parentName: '', relationship: '', level: '', medical: '' };
+    else if (a === 'pick') { f.clients.push({ id: val }); f.q = ''; this.autoPrice(); }
+    else if (a === 'unpick') { f.clients.splice(+val, 1); this.autoPrice(); }
+    else if (a === 'newclient') f.adding = { name: f.q && !/\d{3}/.test(f.q) ? f.q : '', phone: /\d{3}/.test(f.q) ? f.q : '', parentName: '', relationship: '', level: '', medical: '', language: '', dob: '' };
+    else if (a === 'lang') f.adding.language = f.adding.language === val ? '' : val;
     else if (a === 'cancelnew') f.adding = null;
     else if (a === 'rel') f.adding.relationship = f.adding.relationship === val ? '' : val;
     else if (a === 'lvl') f.adding.level = f.adding.level === val ? '' : val;
@@ -705,7 +831,7 @@ const NewS = {
       if (DIGITS(n.phone).length < 6) return toast('Type a phone number');
       const d = DIGITS(n.phone);
       const same = this.data.customers.filter(c => [c.phone].concat(...c.guardians.map(g => g.phones)).map(DIGITS).some(p => p && (p.endsWith(d.slice(-8)))));
-      f.clients.push({ new: Object.assign({}, n) }); f.adding = null; f.q = '';
+      f.clients.push({ new: Object.assign({}, n) }); f.adding = null; f.q = ''; this.autoPrice();
       if (same.length) toast('This phone already belongs to ' + same.map(c => c.name).join(', ') + '. Check it is not the same client.', null, null, 6000);
     }
     else if (a === 'autoprice') { f.priceTouched = false; this.autoPrice(); }
@@ -726,8 +852,9 @@ const NewS = {
     f.saving = true; this.draw();
     try {
       const j = await api('createSession', { booking: { date: f.date, typeId: f.typeId, start: f.start, end: f.end, pointId: f.pointId, price: f.price,
-        source: f.source, transport: f.transport, notes: f.notes, coaches: f.coaches, clients: f.clients } });
+        source: f.source, transport: f.transport, notes: f.notes, coaches: f.coaches, clients: f.clients, requestId: f.requestId } });
       store.del('bp_day_' + j.date);
+      if (f.requestId) { Today.reqCount = Math.max(0, (Today.reqCount || 1) - 1); store.set('bp_reqcount', String(Today.reqCount)); }
       toast('Session booked');
       Today.date = j.date; PAGE = 'today'; renderPage();
       if (f.clients.some(c => c.new)) this.refreshQuiet();

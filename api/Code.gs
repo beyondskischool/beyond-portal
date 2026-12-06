@@ -1,8 +1,8 @@
 /**
  * ============================================================
- *  BEYOND PORTAL API  -  VERSION v5  (Dec 6, 2026)
+ *  BEYOND PORTAL API  -  VERSION v6  (Dec 6, 2026)
  *  To check which version is live, open the web app URL in a
- *  browser: it shows {"version":"v5"}. The portal menu shows it too.
+ *  browser: it shows {"version":"v6"}. The portal menu shows it too.
  * ============================================================
  * Beyond Ski School Portal - API (Google Apps Script web app)
  * Rules: columns are found by header title only; every write is under a lock;
@@ -10,7 +10,7 @@
  * The front end calls this with fetch(POST, Content-Type text/plain, JSON body).
  */
 
-const API_VERSION = 'v5';
+const API_VERSION = 'v6';
 
 const CFG = {
   MASTER_ID: '1FyzcgFK5E8Dw-hZk4rCPyN75SiELlUJ6jJBi-5bnAdY',
@@ -44,6 +44,7 @@ const TABLES = {
   'Session Clients': { book: 'season', tab: 'Session Links', prefix: 'SCL', r: OC, w: OC },
   'Session Coaches': { book: 'season', tab: 'Session Links', prefix: 'SCO', r: OC, w: OC },
   'Payments': { book: 'season', tab: 'Payments', prefix: 'PAY', r: OC, w: OC },
+  'Booking Requests': { book: 'season', tab: 'Requests', prefix: 'REQ', r: OC, w: OC },
   'Cash Handovers': { book: 'season', tab: 'Cash & Expenses', prefix: 'HND', r: OC, w: OC },
   'Expenses': { book: 'season', tab: 'Cash & Expenses', prefix: 'EXP', r: ONLY_OWNER, w: ONLY_OWNER },
   'Coach Ledger': { book: 'season', tab: 'Coach Ledger', prefix: 'LED', r: ONLY_OWNER, w: ONLY_OWNER },
@@ -91,6 +92,8 @@ function route_(req) {
   switch (req.action) {
     case 'ping': return { ok: true, version: API_VERSION, time: new Date().toISOString() };
     case 'login': return login_(req.code);
+    case 'publicOptions': return publicOptions_();
+    case 'requestBooking': return withLock_(function () { return requestBooking_(req); });
   }
   const user = auth_(req.token);
   switch (req.action) {
@@ -447,8 +450,11 @@ function writeRow_(L, row, changes) {
   Object.keys(changes).forEach(function (h) {
     const i = L.headers.indexOf(h);
     if (/phone/i.test(h)) L.sh.getRange(row, L.c0 + i).setNumberFormat('@');
-    const val = changes[h];
-    out[i - a] = (val === null || val === undefined) ? '' : val;
+    let val = changes[h];
+    if (val === null || val === undefined) val = '';
+    // typed text that starts like a formula is stored as plain text
+    if (typeof val === 'string' && /^[=+\-@]/.test(val) && !/phone/i.test(h) && !/^-?\d/.test(val.slice(1))) val = "'" + val;
+    out[i - a] = val;
   });
   rng.setValues([out]);
   dropTab_(L.sh);
@@ -582,7 +588,11 @@ function today_(user, req) {
   let out = sessions.map(function (s) { return sessionView_(s, links, cLinks, custs, coaches, types, points); });
   if (role === COACH) out = out.filter(function (v) { return v.coaches.some(function (c) { return c.id === user['Coach ID']; }); });
   out.sort(function (a, b) { return String(a.start).localeCompare(String(b.start)) || a.id.localeCompare(b.id); });
-  return { ok: true, version: API_VERSION, date: date, serverDate: todayStr_(), sessions: out };
+  let newRequests = 0;
+  if (role !== COACH) {
+    try { newRequests = records_('Booking Requests').filter(function (r) { return r['Status'] === 'New'; }).length; } catch (err) {}
+  }
+  return { ok: true, version: API_VERSION, date: date, serverDate: todayStr_(), sessions: out, newRequests: newRequests };
 }
 
 function sessionView_(s, links, cLinks, custs, coaches, types, points) {
@@ -705,6 +715,10 @@ function createSession_(user, req) {
     const cust = { 'Full Name': name, 'Status': 'Active', 'Created At': now };
     if (n.level) cust['Level'] = n.level;
     if (n.medical) cust['Medical Notes'] = String(n.medical).trim();
+    if (n.language) cust['Language'] = n.language;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(n.dob || ''))) cust['Date of Birth'] = n.dob;
+    if (n.notes) cust['Notes'] = String(n.notes).trim();
+    if (n.source) cust['Lead Source'] = n.source;
     if (!parent) cust['Own Phone'] = phone;
     cust[cL.key] = nextId_(cL, TABLES['Customers']);
     insert_(cL, 'Customers', cust, user);
@@ -777,5 +791,69 @@ function createSession_(user, req) {
     insert_(coL, 'Session Coaches', rec, user);
   });
 
+  // 5. A website request that became this session
+  if (b.requestId) {
+    try {
+      const rL = layout_('Booking Requests', false);
+      writeRow_(rL, findRow_(rL, b.requestId), { 'Status': 'Booked', 'Session ID': sid, 'Handled By': user['Name'], 'Handled At': now });
+      log_(user, 'update', 'Booking Requests', b.requestId, 'Booked as ' + sid);
+    } catch (err) { console.error('request link failed: ' + err); }
+  }
+
   return { ok: true, id: sid, date: b.date, newClients: ids.map(function (x) { return x.id; }) };
+}
+
+/* ------------------------------------------------------------ Website booking requests (no sign-in) */
+
+/** Session types and starting points for the public booking form. No money other than list prices, no people. */
+function publicOptions_() {
+  const types = records_('Session Types').filter(active_).map(function (t) {
+    return { id: t['Type ID'], name: t['Type Name'], format: t['Format'], duration: t['Duration'], start: t['Default Start'], end: t['Default End'], price: Number(t['Default Price']) || 0 };
+  });
+  const points = records_('Starting Points').filter(active_).map(function (p) {
+    return { id: p['Starting Point ID'], name: p['Name'], parent: p['Parent Starting Point'] || '' };
+  });
+  return { ok: true, version: API_VERSION, types: types, points: points };
+}
+
+function clip_(v, n) { return String(v === undefined || v === null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n); }
+
+/** A booking request from the website form. Saved as "New" for the coordinator to confirm. */
+function requestBooking_(req) {
+  const r = req.request || {};
+  if (r.website) return { ok: true }; // hidden field filled = a robot; pretend it worked
+  const cache = CacheService.getScriptCache();
+  const all = Number(cache.get('rb_all') || 0);
+  if (all >= 60) throw new Error('Too many requests right now. Please message us on WhatsApp.');
+  const name = clip_(r.name, 80), phone = clip_(r.phone, 30), digits = phone.replace(/\D/g, '');
+  if (!name) throw new Error('Please type your name');
+  if (digits.length < 7) throw new Error('Please type a valid phone number');
+  const mine = Number(cache.get('rb_' + digits) || 0);
+  if (mine >= 5) throw new Error('We already have your requests. We will contact you on WhatsApp.');
+  const people = (Array.isArray(r.people) ? r.people : []).slice(0, 10).map(function (x) {
+    return { name: clip_(x.name, 60), age: clip_(x.age, 3).replace(/\D/g, ''), level: clip_(x.level, 30) };
+  }).filter(function (x) { return x.name; });
+  if (!people.length) throw new Error('Please add who is skiing');
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || '')) ? r.date : '';
+  if (!date) throw new Error('Please pick a date');
+  if (date < todayStr_()) throw new Error('Please pick a date from today on');
+  const types = records_('Session Types').filter(active_), points = records_('Starting Points').filter(active_);
+  const typeId = types.some(function (t) { return t['Type ID'] === r.typeId; }) ? r.typeId : '';
+  const pointId = points.some(function (p) { return p['Starting Point ID'] === r.pointId; }) ? r.pointId : '';
+  const language = ['English', 'Arabic', 'French'].indexOf(r.language) >= 0 ? r.language : '';
+  const L = layout_('Booking Requests', false);
+  const rec = {
+    'Received At': nowStr_(), 'Contact Name': name, 'Phone': phone, 'Preferred Date': date, 'Status': 'New',
+    'Participants': people.map(function (x) { return x.name + ' (' + [x.age ? x.age + ' yrs' : '', x.level].filter(String).join(', ') + ')'; }).join('; '),
+    'Notes': clip_(r.notes, 500),
+    'Details JSON': JSON.stringify({ people: people, time: clip_(r.time, 5) })
+  };
+  if (typeId) rec['Session Type ID'] = typeId;
+  if (pointId) rec['Starting Point ID'] = pointId;
+  if (language) rec['Language'] = language;
+  rec[L.key] = nextId_(L, TABLES['Booking Requests']);
+  insert_(L, 'Booking Requests', rec, null);
+  cache.put('rb_all', String(all + 1), 3600);
+  cache.put('rb_' + digits, String(mine + 1), 3600);
+  return { ok: true, id: rec[L.key] };
 }

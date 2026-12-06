@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<!-- BEYOND SKI SCHOOL - PUBLIC BOOKING FORM - VERSION v6 (Dec 6, 2026). Sends a request to the portal; the coordinator confirms on WhatsApp. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#010f69">
+<title>Book a lesson · Beyond Ski School</title>
+<meta name="description" content="Request a ski lesson with Beyond Ski School. We confirm on WhatsApp.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#010f69;--red:#d40000;--bg:#f3f5fb;--line:#dfe3f1;--ink:#0b1033;--mute:#5a6080;--r:16px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{touch-action:manipulation}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;touch-action:manipulation}
+.hidden{display:none!important}
+header{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 22px) 20px 26px;text-align:center}
+header img{width:74px;height:auto}
+header h1{font:800 24px Montserrat,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin-top:10px}
+header p{opacity:.85;font-size:14px;margin-top:6px}
+main{max-width:620px;margin:0 auto;padding:14px 14px 40px}
+.sec{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-top:12px}
+.sec h2{font:800 13px Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--navy);margin-bottom:10px}
+.lbl{font-size:12.5px;color:var(--mute);font-weight:600;margin:10px 0 5px}
+.inp{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:500 16px Inter,sans-serif;color:var(--ink);background:#fff}
+.inp:focus{outline:2px solid var(--navy);outline-offset:-1px}
+textarea.inp{height:80px;padding:10px 12px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips.cols2{display:grid;grid-template-columns:1fr 1fr}
+.chip{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px;text-align:left;line-height:1.2}
+.chip small{display:block;font-weight:500;font-size:12px;color:var(--mute);margin-top:3px}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip.on small{color:#cdd3f5}
+.person{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:#fafbfe}
+.person .top{display:flex;gap:8px}
+.person .top .inp:first-child{flex:1}
+.person .top .age{width:84px}
+.person .rm{color:var(--red);font-weight:700;font-size:13px;margin-top:8px}
+.add{color:var(--navy);font-weight:700;padding:6px 2px}
+.trow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note{font-size:12.5px;color:var(--mute);margin-top:8px;line-height:1.45}
+.send{width:100%;height:56px;border-radius:14px;background:var(--red);color:#fff;font:800 17px Montserrat,sans-serif;letter-spacing:.03em;margin-top:16px}
+.send:disabled{opacity:.6}
+.err{color:var(--red);font-weight:600;font-size:14px;text-align:center;margin-top:10px;min-height:18px}
+.done{text-align:center;padding:30px 18px}
+.done .tick{width:64px;height:64px;border-radius:50%;background:#d8f1df;color:#14663a;display:grid;place-items:center;font-size:32px;margin:0 auto 14px}
+.done h2{font:800 22px Montserrat,sans-serif;color:var(--navy)}
+.done p{color:var(--mute);margin-top:8px;line-height:1.5}
+.wa{display:inline-flex;align-items:center;justify-content:center;height:50px;padding:0 22px;border-radius:14px;background:#1fa855;color:#fff;font-weight:700;text-decoration:none;margin-top:18px}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+footer{text-align:center;font-size:12px;color:var(--mute);padding:10px 0 30px}
+footer a{color:var(--navy)}
+</style>
+</head>
+<body>
+<header>
+  <img src="icons/header-mark.png" alt="Beyond Ski School">
+  <h1>Book a lesson</h1>
+  <p>Send your request. We confirm the time, price and starting point on WhatsApp.</p>
+</header>
+<main id="main">
+  <form id="form" autocomplete="on" novalidate>
+    <div class="sec">
+      <h2>Who is skiing?</h2>
+      <div id="people"></div>
+      <button type="button" class="add" id="addPerson">+ Add another person</button>
+    </div>
+
+    <div class="sec">
+      <h2>Lesson</h2>
+      <div class="chips cols2" id="types"></div>
+      <div class="note">Private lesson prices are per person. Lift pass and equipment not included.</div>
+      <div class="lbl">Preferred date</div>
+      <input class="inp" type="date" id="date" required>
+      <div class="lbl">Starting point</div>
+      <div class="chips" id="points"></div>
+      <div class="lbl">Lesson language</div>
+      <div class="chips" id="langs"></div>
+    </div>
+
+    <div class="sec">
+      <h2>Your details</h2>
+      <div class="lbl">Your name</div>
+      <input class="inp" id="name" autocomplete="name" required>
+      <div class="lbl">WhatsApp number</div>
+      <input class="inp" id="phone" type="tel" autocomplete="tel" placeholder="+961 70 123 456" required>
+      <div class="lbl">Anything we should know? (optional)</div>
+      <textarea class="inp" id="notes" placeholder="Preferred time, medical notes, transport, rentals…"></textarea>
+      <div class="trap" aria-hidden="true"><label>Website <input id="website" tabindex="-1" autocomplete="off"></label></div>
+    </div>
+
+    <button class="send" id="send" type="submit">Send request</button>
+    <div class="err" id="err"></div>
+  </form>
+  <div id="done" class="sec done hidden"></div>
+</main>
+<footer>Prefer to talk? <a href="https://wa.me/96170886980?text=Hi%20Beyond%20Ski%20School!">WhatsApp</a> · <a href="tel:+96170886980">Call</a> · <a href="https://beyondski.net">beyondski.net</a></footer>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbw2LKfTMdHmo34JuK0JkTUz5T8595h-2sIDehZ6qHVcodLRsInwATOYq5E01l0VMioE/exec';
+const WA = '96170886980';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LEVELS = ['Never skied', 'Beginner', 'Intermediate', 'Advanced'];
+const LANGS = ['English', 'Arabic', 'French'];
+/* Shown at once; replaced by the live list from the portal when it arrives. */
+let OPTS = {
+  types: [
+    { id: 'ST-01', name: 'Private per hour', format: 'Private', duration: 'Hour', start: '12:00', price: 60 },
+    { id: 'ST-02', name: 'Private half day AM', format: 'Private', duration: 'Half AM', start: '08:00', end: '12:00', price: 200 },
+    { id: 'ST-03', name: 'Private half day PM', format: 'Private', duration: 'Half PM', start: '12:00', end: '15:30', price: 170 },
+    { id: 'ST-04', name: 'Private full day', format: 'Private', duration: 'Full', start: '08:00', end: '15:30', price: 330 },
+    { id: 'ST-05', name: 'Group half day AM', format: 'Group', duration: 'Half AM', start: '08:00', end: '12:00', price: 0 },
+    { id: 'ST-06', name: 'Group half day PM', format: 'Group', duration: 'Half PM', start: '12:00', end: '15:30', price: 0 },
+    { id: 'ST-07', name: 'Group full day', format: 'Group', duration: 'Full', start: '08:00', end: '15:30', price: 0 }
+  ],
+  points: [
+    { id: 'MP-01', name: 'Refuge', parent: '' }, { id: 'MP-02', name: 'Warde', parent: '' }, { id: 'MP-03', name: 'Domaine', parent: '' },
+    { id: 'MP-04', name: 'Baby 1', parent: 'Domaine' }, { id: 'MP-05', name: 'Jonction', parent: 'Domaine' }
+  ]
+};
+const st = { people: [{ name: '', age: '', level: '' }], typeId: '', pointId: '', language: '' };
+const hm = t => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? m[1].padStart(2, '0') + ':' + m[2] : ''; };
+
+function drawPeople() {
+  $('people').innerHTML = st.people.map((p, i) =>
+    '<div class="person"><div class="top"><input class="inp" placeholder="Name" data-p="' + i + '" data-k="name" value="' + esc(p.name) + '"><input class="inp age" type="number" inputmode="numeric" min="2" max="99" placeholder="Age" data-p="' + i + '" data-k="age" value="' + esc(p.age) + '"></div>' +
+    '<div class="lbl">Level</div><div class="chips">' + LEVELS.map(l => '<button type="button" class="chip' + (p.level === l ? ' on' : '') + '" data-lv="' + i + '" data-v="' + esc(l) + '">' + esc(l) + '</button>').join('') + '</div>' +
+    (st.people.length > 1 ? '<button type="button" class="rm" data-rm="' + i + '">Remove</button>' : '') + '</div>').join('');
+}
+function drawOpts() {
+  $('types').innerHTML = OPTS.types.map(t => {
+    const time = t.duration === 'Hour' ? 'From ' + (hm(t.start) || '12:00') : (hm(t.start) && hm(t.end) ? hm(t.start) + '–' + hm(t.end) : '');
+    const price = t.price ? '$' + t.price + (t.duration === 'Hour' ? ' per hour' : '') : 'Price on request';
+    return '<button type="button" class="chip' + (st.typeId === t.id ? ' on' : '') + '" data-t="' + esc(t.id) + '">' + esc(t.name) + '<small>' + esc([time, price].filter(Boolean).join(' · ')) + '</small></button>';
+  }).join('');
+  $('points').innerHTML = OPTS.points.map(p => '<button type="button" class="chip' + (st.pointId === p.id ? ' on' : '') + '" data-pt="' + esc(p.id) + '">' + esc(p.parent ? p.parent + ' · ' + p.name : p.name) + '</button>').join('') +
+    '<button type="button" class="chip' + (st.pointId === '' ? ' on' : '') + '" data-pt="">Not sure</button>';
+  $('langs').innerHTML = LANGS.map(l => '<button type="button" class="chip' + (st.language === l ? ' on' : '') + '" data-lg="' + l + '">' + l + '</button>').join('');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.lv != null) { const p = st.people[+b.dataset.lv]; p.level = p.level === b.dataset.v ? '' : b.dataset.v; drawPeople(); }
+  else if (b.dataset.rm != null) { st.people.splice(+b.dataset.rm, 1); drawPeople(); }
+  else if (b.id === 'addPerson') { if (st.people.length < 10) st.people.push({ name: '', age: '', level: '' }); drawPeople(); const ins = $('people').querySelectorAll('[data-k="name"]'); ins[ins.length - 1].focus(); }
+  else if (b.dataset.t != null) { st.typeId = st.typeId === b.dataset.t ? '' : b.dataset.t; drawOpts(); }
+  else if (b.dataset.pt != null) { st.pointId = b.dataset.pt; drawOpts(); }
+  else if (b.dataset.lg != null) { st.language = st.language === b.dataset.lg ? '' : b.dataset.lg; drawOpts(); }
+});
+$('people').addEventListener('input', e => { const i = e.target.dataset.p; if (i != null) st.people[+i][e.target.dataset.k] = e.target.value; });
+
+const today = new Date(); const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+$('date').min = iso(today);
+drawPeople(); drawOpts();
+
+async function call(body) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Something went wrong'); return j;
+}
+call({ action: 'publicOptions' }).then(j => { if (j.types && j.types.length) { OPTS = { types: j.types, points: j.points }; drawOpts(); } }).catch(() => {});
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = m => { $('err').textContent = m; return false; };
+  err('');
+  const people = st.people.map(p => ({ name: p.name.trim(), age: String(p.age || '').trim(), level: p.level })).filter(p => p.name);
+  if (!people.length) return err('Please add the name of who is skiing.');
+  if (!$('date').value) return err('Please pick a date.');
+  if (!st.typeId) return err('Please pick a lesson.');
+  if (!$('name').value.trim()) return err('Please type your name.');
+  if ($('phone').value.replace(/\D/g, '').length < 7) return err('Please type your WhatsApp number.');
+  const btn = $('send'); btn.disabled = true; btn.textContent = 'Sending…';
+  const req = { name: $('name').value.trim(), phone: $('phone').value.trim(), date: $('date').value, typeId: st.typeId, pointId: st.pointId,
+    language: st.language, notes: $('notes').value.trim(), people, website: $('website').value };
+  try {
+    const j = await call({ action: 'requestBooking', request: req });
+    const t = OPTS.types.find(x => x.id === st.typeId);
+    const msg = 'Hi Beyond Ski School! I just sent a booking request' + (j.id ? ' (' + j.id + ')' : '') + ': ' + (t ? t.name : '') + ' on ' + req.date + ' for ' + people.map(p => p.name).join(', ') + '.';
+    $('form').classList.add('hidden');
+    $('done').innerHTML = '<div class="tick">✓</div><h2>Request sent</h2><p>Thank you, ' + esc(req.name.split(' ')[0]) + '. We will confirm the time, price and starting point on WhatsApp shortly.</p>' +
+      '<a class="wa" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(msg) + '">Message us on WhatsApp</a>';
+    $('done').classList.remove('hidden'); window.scrollTo(0, 0);
+  } catch (x) {
+    btn.disabled = false; btn.textContent = 'Send request';
+    err((x.message || 'Could not send.') + ' You can also message us on WhatsApp.');
+  }
+});
+</script>
+</body>
+</html>
