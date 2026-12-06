@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BEYOND PORTAL  -  VERSION v6  (Dec 6, 2026). Shown at the bottom of the menu. -->
+<!-- BEYOND PORTAL  -  VERSION v7  (Dec 6, 2026). Shown at the bottom of the menu. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -150,6 +150,47 @@ button.st:active{transform:scale(.97)}
   .sheet .grab{display:none}
   .row{min-height:62px}
 }
+/* Session sheet: contacts and money */
+.sheet .toprow{display:flex;align-items:center;gap:8px}
+.sheet .toprow h2{flex:1}
+.mini{height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line);font-weight:700;font-size:13px;color:var(--navy);background:#fff;display:inline-flex;align-items:center;gap:4px;text-decoration:none;white-space:nowrap}
+.mini.wa{color:#14663a;border-color:#bfe6cc}
+.mini.red{color:var(--red);border-color:#f0c0c0}
+.mini.red.confirm{background:var(--red);color:#fff}
+.contact{display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;margin-bottom:6px}
+.contact .who{flex:1;min-width:0;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.contact .who small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.money3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.money3 div{background:var(--bg);border-radius:12px;padding:8px;text-align:center}
+.money3 b{display:block;font:800 17px Montserrat,sans-serif;color:var(--navy)}
+.money3 span{font-size:11px;color:var(--mute);font-weight:600}
+.money3 .due b{color:var(--red)}
+.money3 .ok b{color:#14663a}
+.payrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.payrow:last-child{border-bottom:0}
+.payrow .amt{font-weight:800;min-width:64px}
+.payrow .info{flex:1;min-width:0;color:var(--mute)}
+.payrow.void{opacity:.5;text-decoration:line-through}
+.payform{border:1px dashed var(--navy);border-radius:12px;padding:10px;margin-top:8px}
+.linkrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(1,15,105,.45);display:grid;place-items:center;padding:20px}
+.modal .box{background:#fff;border-radius:20px;padding:22px 18px;max-width:380px;width:100%;text-align:center}
+.modal .tick{width:56px;height:56px;border-radius:50%;background:#d8f1df;color:#14663a;display:grid;place-items:center;font-size:28px;margin:0 auto 10px}
+.modal h3{font:800 19px Montserrat,sans-serif;color:var(--navy)}
+.modal p{color:var(--mute);font-size:14px;margin-top:6px}
+.modal .wabtn{display:flex;align-items:center;justify-content:center;height:52px;border-radius:14px;background:#1fa855;color:#fff;font-weight:800;text-decoration:none;margin-top:16px}
+.modal .skip{margin-top:10px;color:var(--mute);font-weight:600;padding:8px}
+/* Cash */
+.cashrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.cashrow:last-child{border-bottom:0}
+.cashrow .info{flex:1;min-width:0;font-size:13.5px}
+.cashrow .info b{display:block;font-size:14px}
+.cashrow .info small{color:var(--mute)}
+.cashrow .amt{font-weight:800;font-size:15px}
+.total{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:800;color:var(--navy)}
+.total b{font:800 22px Montserrat,sans-serif}
+.diff{font-weight:800;margin-top:8px}
+.diff.bad{color:var(--red)}.diff.good{color:#14663a}
 /* Requests */
 .reqbar{display:flex;align-items:center;gap:10px;width:100%;background:#fff4d6;border:1px solid #f1d58a;color:#6b4a00;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-weight:700;text-align:left}
 .reqbar b{background:var(--red);color:#fff;border-radius:999px;min-width:24px;height:24px;display:inline-grid;place-items:center;font-size:13px;padding:0 7px}
@@ -249,7 +290,7 @@ textarea.inp{height:70px;padding:10px 12px;resize:vertical}
 <div id="toast" class="toast hidden"></div>
 
 <script>
-const PORTAL_VERSION = 'v6'; // change on every release
+const PORTAL_VERSION = 'v7'; // change on every release
 const CODE_LEN = 4;
 let API_VERSION = '';
 const API = 'https://script.google.com/macros/s/AKfycbw2LKfTMdHmo34JuK0JkTUz5T8595h-2sIDehZ6qHVcodLRsInwATOYq5E01l0VMioE/exec';
@@ -333,7 +374,7 @@ const MENU = {
   Owner: [['today', 'Today'], ['new', 'New session'], ['requests', 'Booking requests'], ['cash', 'Cash'], ['customers', 'Customers'], ['overview', 'Overview'], ['expenses', 'Expenses'], ['pl', 'P&L'], ['coaches', 'Coaches'], ['people', 'People and codes'], ['seasons', 'Seasons']],
   Coach: [['mine', 'My sessions']]
 };
-const BUILT = ['today', 'new', 'requests'];
+const BUILT = ['today', 'new', 'requests', 'cash'];
 function showApp(user, season) {
   ME = user; SEASON = season;
   $('boot').classList.add('hidden'); $('login').classList.add('hidden'); $('app').classList.remove('hidden');
@@ -346,6 +387,7 @@ function renderPage() {
   if (PAGE === 'today' && ME.role !== 'Coach') return Today.mount();
   if (PAGE === 'new' && ME.role !== 'Coach') return NewS.mount(Today.date);
   if (PAGE === 'requests' && ME.role !== 'Coach') return Reqs.mount();
+  if (PAGE === 'cash' && ME.role !== 'Coach') return Cash.mount();
   $('view').innerHTML = '<div class="empty"><h3 style="color:var(--navy);margin-bottom:6px">Coming soon</h3>This part of the portal is not built yet.</div>';
 }
 function openDrawer() {
@@ -365,6 +407,40 @@ $('drawer').addEventListener('click', e => {
   if (e.target.id === 'signout') { store.del('bp_token'); store.del('bp_me'); $('drawer').classList.add('hidden'); showLogin(); }
 });
 
+/* ---------- shared: money, phones, WhatsApp ---------- */
+const $$ = n => (n == null || n === '' ? '—' : '$' + (Math.round(Number(n) * 100) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 }));
+/* Lebanese numbers typed without the country code get 961. */
+function waNum(phone) {
+  let d = String(phone || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.startsWith('00')) d = d.slice(2);
+  else if (d.startsWith('0')) d = '961' + d.slice(1);
+  else if (d.length <= 8) d = '961' + d;
+  return d;
+}
+const waLink = (phone, text) => 'https://wa.me/' + waNum(phone) + (text ? '?text=' + encodeURIComponent(text) : '');
+const telLink = phone => 'tel:' + String(phone || '').replace(/[^\d+]/g, '');
+const niceDay = d => { const x = new Date(String(d).slice(0, 10) + 'T12:00:00'); return isNaN(x) ? String(d) : x.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); };
+/* The confirmation message sent to the parent on WhatsApp. */
+function confirmText(o) {
+  const first = String(o.to || '').split(' ')[0];
+  return 'Hello' + (first ? ' ' + first : '') + ', your booking with Beyond Ski School is confirmed ✅\n\n' +
+    (o.who ? '⛷ ' + o.who + '\n' : '') +
+    '📅 ' + niceDay(o.date) + '\n' +
+    '🕗 ' + o.start + (o.end ? ' – ' + o.end : '') + (o.type ? ' (' + o.type + ')' : '') + '\n' +
+    (o.point ? '📍 Starting point: ' + o.point + '\n' : '') +
+    (o.price ? '💵 Price: ' + $$(o.price) + '\n' : '') +
+    '\nPlease arrive 10 minutes early. See you on the slopes!';
+}
+function confirmModal(o) {
+  const ph = o.phone ? waNum(o.phone) : '';
+  $('sheetwrap').innerHTML = '<div class="modal" id="cmodal"><div class="box"><div class="tick">✓</div><h3>' + esc(o.title || 'Session booked') + '</h3>' +
+    '<p>' + (ph ? 'Send the confirmation to ' + esc(o.to || 'the client') + ' on WhatsApp.' : 'No phone number on file for this client.') + '</p>' +
+    (ph ? '<a class="wabtn" id="cwa" href="' + esc(waLink(o.phone, confirmText(o))) + '" target="_blank" rel="noopener">Send confirmation on WhatsApp</a>' : '') +
+    '<button class="skip" id="cskip">' + (ph ? 'Not now' : 'OK') + '</button></div></div>';
+  $('cmodal').onclick = e => { if (e.target.id === 'cskip' || e.target.id === 'cmodal' || e.target.id === 'cwa') setTimeout(() => { if ($('cmodal')) $('sheetwrap').innerHTML = ''; }, 50); };
+}
+
 /* ---------- Today ---------- */
 /* Hours between start and end ("09:00" to "11:00" = 2). Used for per-hour sessions. */
 function hoursOf(s) {
@@ -377,6 +453,7 @@ const FLOW = ['Booked', 'Arrived', 'Started', 'Finished'];
 const PRIORITY = { Started: 0, Arrived: 1, Booked: 2, Finished: 3 };
 const label = s => (s === 'Started' ? WORDS.started : s);
 const nextOf = s => (FLOW.indexOf(s) >= 0 && s !== 'Finished') ? FLOW[FLOW.indexOf(s) + 1] : null;
+const prevOf = s => FLOW.indexOf(s) > 0 ? FLOW[FLOW.indexOf(s) - 1] : null;
 
 const Today = {
   date: null, serverDate: null, list: [], loading: false, openId: null,
@@ -484,7 +561,7 @@ const Today = {
         '<div class="mid"><div class="names">' + med + names + '</div><div class="sub">' + coaches + (s.point ? ' · ' + esc(s.point) : '') + unpaid + '</div></div>' +
         this.statusBtn(s) + '</div>';
     }).join('');
-    if (this.openId) this.openSheet(this.openId);
+    if (this.openId && !$('cmodal')) this.openSheet(this.openId, true);
   },
   click(e) {
     const t = e.target.closest('[data-t]');
@@ -528,40 +605,214 @@ const Today = {
     toast(who + ': ' + label(n), 'UNDO', () => this.setStatus(id, prev), 6000);
   },
 
-  /* session sheet */
-  openSheet(id) {
+  /* session sheet: status, contacts, payment */
+  detail: {}, pay: null,
+  async loadDetail(id) {
+    try {
+      const j = await api('sessionDetail', { id });
+      this.detail[id] = j;
+      if (this.openId === id) this.openSheet(id, true);
+    } catch (e) { if (e.signin) return expired(); if (this.openId === id) toast(e.message || 'Could not load the details'); }
+  },
+  openSheet(id, keep) {
     const s = this.find(id); if (!s) return closeSheet();
+    const old = document.querySelector('.sheet'), scroll = old && keep !== false && this.openId === id ? old.scrollTop : 0;
+    if (this.openId !== id) { this.pay = null; this.loadDetail(id); }
     this.openId = id;
+    const D = this.detail[id];
     const people = s.clients.map(c =>
       '<div class="person">' + esc(c.name) + (c.level ? '<small>' + esc(c.level) + '</small>' : '') + '</div>' +
       (c.medical ? '<div class="med"><b>Medical:</b> ' + esc(c.medical) + '</div>' : '')).join('') || '<div class="person">No client yet</div>';
     const coaches = s.coaches.map(c => '<div class="person">' + esc(c.name) + '</div>').join('') || '<div class="person">No coach yet</div>';
-    const n = nextOf(s.status);
+    const n = nextOf(s.status), p = prevOf(s.status);
     let actions = '';
-    if (n) actions += '<button class="big" data-sa="next">' + esc(label(n)) + '</button>' +
-      '<div class="two"><button class="big sec2" data-sa="noshow">No-show</button><button class="big sec2" data-sa="cancel">Cancel session</button></div>';
-    else if (s.status === 'Finished') actions += '<div class="meta" style="margin:0">Finished' + (s.payStatus !== 'Paid' ? ' · <span class="unpaid">' + esc(s.payStatus || 'Unpaid') + '</span>' : ' · Paid') + '</div>';
-    else actions += '<button class="big" data-sa="reopen">Reopen</button>';
-    $('sheetwrap').innerHTML = '<div class="scrim" data-sa="close"></div><div class="sheet"><div class="grab"></div>' +
-      '<h2>' + esc(s.typeName || 'Session') + '</h2>' +
+    if (n) actions += '<button class="big" data-sa="next">' + esc(label(n)) + '</button>';
+    if (p) actions += '<button class="big sec2" data-sa="back" style="color:var(--navy);border-color:var(--line)">&#8249; Step back to ' + esc(label(p)) + '</button>';
+    if (n) actions += '<div class="two"><button class="big sec2" data-sa="noshow">No-show</button><button class="big sec2" data-sa="cancel">Cancel session</button></div>';
+    else if (s.status !== 'Finished') actions += '<button class="big" data-sa="reopen">Reopen</button>';
+
+    // contacts (parents; coaches) and money, from the detail call
+    let contacts = '<div class="hint">Loading contacts…</div>', money = '<div class="hint">Loading…</div>', confirmBtn = '';
+    if (D) {
+      const rows = [];
+      D.clients.forEach(c => {
+        const g = c.guardians.find(x => x.responsible) || c.guardians.find(x => x.primary) || c.guardians[0];
+        const name = g ? g.name + (g.rel ? ' (' + g.rel.toLowerCase() + ')' : '') : c.name, phone = g ? g.phone : c.ownPhone;
+        rows.push('<div class="contact"><div class="who">' + esc(name) + '<small>for ' + esc(c.name) + (phone ? ' · ' + esc(phone) : ' · no phone') + '</small></div>' +
+          (phone ? '<a class="mini" href="' + esc(telLink(phone)) + '">Call</a><a class="mini wa" href="' + esc(waLink(phone)) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</div>');
+      });
+      D.coaches.forEach(c => rows.push('<div class="contact"><div class="who">' + esc(c.name) + '<small>coach' + (c.phone ? ' · ' + esc(c.phone) : '') + '</small></div>' +
+        (c.phone ? '<a class="mini" href="' + esc(telLink(c.phone)) + '">Call</a><a class="mini wa" href="' + esc(waLink(c.phone)) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</div>'));
+      contacts = rows.join('') || '<div class="hint">No contacts.</div>';
+      const ci = this.confirmInfo(s, D);
+      if (ci.phone) confirmBtn = '<a class="mini wa" href="' + esc(waLink(ci.phone, confirmText(ci))) + '" target="_blank" rel="noopener">Send booking confirmation</a>';
+      const M = D.money, due = M.balance != null && M.balance > 0, over = M.balance != null && M.balance < 0;
+      const pays = M.payments.slice().reverse().map(x => '<div class="payrow' + (x.status === 'Voided' ? ' void' : '') + '"><span class="amt">' + $$(x.amount) + '</span><span class="info">' +
+        esc([x.method, x.method === 'Cash' ? (x.cash === 'Other' ? x.cashNote : x.cash) : '', x.paidBy ? 'from ' + x.paidBy : '', String(x.at).slice(5)].filter(Boolean).join(' · ')) + '</span>' +
+        (x.status === 'Recorded' && (!x.handover || ME.role === 'Owner') ? '<button class="mini red" data-sa="void" data-pid="' + esc(x.id) + '">Void</button>' : '') + '</div>').join('');
+      money = '<div class="money3"><div><b>' + $$(M.price) + '</b><span>Price</span></div><div><b>' + $$(M.paid) + '</b><span>Paid</span></div><div class="' + (due ? 'due' : 'ok') + '"><b>' + (over ? $$(-M.balance) : $$(M.balance)) + '</b><span>' + (over ? 'Overpaid' : due ? 'To pay' : 'Balance') + '</span></div></div>' +
+        (pays ? '<div style="margin-top:8px">' + pays + '</div>' : '') + this.payForm(D);
+    }
+    const hdr = '<div class="toprow"><h2>' + esc(s.typeName || 'Session') + '</h2>' + (D ? '<button class="mini" data-sa="edit">Edit</button>' : '') + '</div>';
+    $('sheetwrap').innerHTML = '<div class="scrim" data-sa="close"></div><div class="sheet"><div class="grab"></div>' + hdr +
       '<div class="meta">' + esc(s.start) + (s.end ? ' – ' + esc(s.end) : '') + (s.point ? ' · ' + esc(WORDS.point) + ': ' + esc(s.point) : '') + ' · <b>' + esc(label(s.status)) + '</b></div>' +
+      '<div class="actions" style="margin-top:4px">' + actions + '</div>' +
       '<div class="sec"><h4>Clients</h4>' + people + '</div><div class="sec"><h4>Coaches</h4>' + coaches + '</div>' +
       (s.notes ? '<div class="sec"><h4>Notes</h4><div class="person" style="font-weight:500">' + esc(s.notes) + '</div></div>' : '') +
-      '<div class="actions">' + actions + '</div></div>';
-    $('sheetwrap').onclick = e => {
-      const a = e.target.closest('[data-sa]'); if (!a) return;
-      const k = a.dataset.sa;
-      if (k === 'close') return closeSheet();
-      if (k === 'next') return this.advance(id);
-      if (k === 'reopen') return this.setStatus(id, 'Booked');
-      if (k === 'noshow' || k === 'cancel') {
-        if (!a.classList.contains('confirm')) { a.classList.add('confirm'); a.textContent = 'Tap again to confirm'; setTimeout(() => { a.classList.remove('confirm'); a.textContent = k === 'noshow' ? 'No-show' : 'Cancel session'; }, 3000); return; }
-        this.setStatus(id, k === 'noshow' ? 'No-show' : 'Cancelled');
-      }
-    };
+      '<div class="sec"><h4>Payment</h4>' + money + '</div>' +
+      '<div class="sec"><h4>Contacts</h4>' + contacts + (confirmBtn ? '<div class="linkrow">' + confirmBtn + '</div>' : '') + '</div>' +
+      '</div>';
+    const sh = document.querySelector('.sheet'); if (sh && scroll) sh.scrollTop = scroll;
+    $('sheetwrap').onclick = e => this.sheetClick(e, id);
+    $('sheetwrap').oninput = e => { const k = e.target.dataset.pf; if (k && this.pay) this.pay[k] = e.target.value; };
+  },
+  confirmInfo(s, D) {
+    const c = D.clients[0] || { guardians: [] };
+    const g = c.guardians.find(x => x.responsible) || c.guardians.find(x => x.primary) || c.guardians[0];
+    return { phone: g ? g.phone : c.ownPhone, to: g ? g.name : c.name, who: D.clients.map(x => x.name).join(', '), date: s.date || this.date, start: s.start, end: s.end,
+      type: s.typeName, point: s.point, price: D.money.price };
+  },
+  payForm(D) {
+    const f = this.pay, chip = (on, k, v, l) => '<button class="chipb' + (on ? ' on' : '') + '" data-sa="pf" data-k="' + k + '" data-v="' + esc(v) + '">' + esc(l || v) + '</button>';
+    if (!f) return '<button class="big" data-sa="paynew" style="width:100%;margin-top:10px;height:48px;font-size:15px">' + (D.money.balance > 0 ? 'Take payment' : 'Add a payment') + '</button>';
+    const isCash = f.method === 'Cash';
+    return '<div class="payform"><div class="lbl" style="margin-top:0">Amount</div><div class="money"><span>$</span><input class="inp" type="number" inputmode="decimal" min="0" data-pf="amount" value="' + esc(f.amount) + '"></div>' +
+      '<div class="lbl">Method</div><div class="chips">' + ['Cash', 'Whish', 'Bank', 'Card', 'Other'].map(m => chip(f.method === m, 'method', m)).join('') + '</div>' +
+      '<div class="lbl">Received by</div><div class="chips">' + ['Coordinator', 'Coach', 'Owner'].map(m => chip(f.receivedBy === m, 'receivedBy', m)).join('') + '</div>' +
+      (isCash ? '<div class="lbl">Where is the cash now</div><div class="chips">' + [['With coordinator', 'With me'], ['With coach', 'With the coach'], ['With owner', 'With the owner'], ['Other', 'Other']].map(m => chip(f.cashLocation === m[0], 'cashLocation', m[0], m[1])).join('') + '</div>' +
+        (f.cashLocation === 'Other' ? '<input class="inp" style="margin-top:6px" data-pf="cashNote" placeholder="Where? (e.g. with Joe, in the car)" value="' + esc(f.cashNote) + '">' : '') : '') +
+      '<div class="lbl">Paid by</div><input class="inp" data-pf="paidBy" value="' + esc(f.paidBy) + '">' +
+      '<div class="two" style="margin-top:10px"><button class="big sec2" data-sa="paycancel" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" data-sa="paysave" style="height:46px;font-size:14px"' + (f.saving ? ' disabled' : '') + '>' + (f.saving ? 'Saving…' : 'Save payment') + '</button></div></div>';
+  },
+  async sheetClick(e, id) {
+    const a = e.target.closest('[data-sa]'); if (!a) return;
+    const k = a.dataset.sa, s = this.find(id), D = this.detail[id];
+    if (k === 'close') return closeSheet();
+    if (k === 'next') return this.advance(id);
+    if (k === 'back') { const p = prevOf(s.status); if (p) { const was = s.status; await this.setStatus(id, p); toast('Back to ' + label(p), 'UNDO', () => this.setStatus(id, was), 6000); } return; }
+    if (k === 'reopen') return this.setStatus(id, 'Booked');
+    if (k === 'edit') { const b = D.booking; closeSheet(); PAGE = 'new'; return NewS.mount(String(b.date).slice(0, 10), { editId: id, typeId: b.typeId, start: hhmm(b.start), end: hhmm(b.end), pointId: b.pointId, price: b.price === '' ? '' : String(b.price), priceTouched: true, source: b.source || 'Phone', transport: b.transport, notes: b.notes, clients: D.clients.map(c => ({ id: c.id })), coaches: D.coaches.map(c => c.id) }); }
+    if (k === 'noshow' || k === 'cancel') {
+      if (!a.classList.contains('confirm')) { a.classList.add('confirm'); a.textContent = 'Tap again to confirm'; setTimeout(() => { if (a.isConnected) { a.classList.remove('confirm'); a.textContent = k === 'noshow' ? 'No-show' : 'Cancel session'; } }, 3000); return; }
+      return this.setStatus(id, k === 'noshow' ? 'No-show' : 'Cancelled');
+    }
+    if (k === 'paynew') {
+      const c = D.clients[0] || { guardians: [] }, g = c.guardians.find(x => x.responsible) || c.guardians[0];
+      this.pay = { amount: D.money.balance > 0 ? String(D.money.balance) : '', method: 'Cash', receivedBy: 'Coordinator', cashLocation: 'With coordinator', cashNote: '', paidBy: g ? g.name : (c.name || '') };
+      return this.openSheet(id, true);
+    }
+    if (k === 'paycancel') { this.pay = null; return this.openSheet(id, true); }
+    if (k === 'pf') {
+      const f = this.pay; f[a.dataset.k] = a.dataset.v;
+      if (a.dataset.k === 'receivedBy') f.cashLocation = { Coordinator: 'With coordinator', Coach: 'With coach', Owner: 'With owner' }[a.dataset.v];
+      return this.openSheet(id, true);
+    }
+    if (k === 'paysave') {
+      const f = this.pay;
+      if (!(Number(f.amount) > 0)) return toast('Type the amount');
+      if (f.method === 'Cash' && f.cashLocation === 'Other' && !f.cashNote.trim()) return toast('Type where the cash is');
+      f.saving = true; this.openSheet(id, true);
+      try {
+        const j = await api('addPayment', { payment: { sessionId: id, amount: f.amount, method: f.method, receivedBy: f.receivedBy, cashLocation: f.method === 'Cash' ? f.cashLocation : '', cashNote: f.cashNote, paidBy: f.paidBy } });
+        D.money = j.money; this.pay = null;
+        s.payStatus = j.money.payStatus; this.saveCache(); this.render();
+        toast('Payment saved');
+      } catch (err) { if (err.signin) return expired(); f.saving = false; this.openSheet(id, true); toast(err.message || 'Could not save'); }
+      return;
+    }
+    if (k === 'void') {
+      if (!a.classList.contains('confirm')) { a.classList.add('confirm'); a.textContent = 'Confirm'; setTimeout(() => { if (a.isConnected) { a.classList.remove('confirm'); a.textContent = 'Void'; } }, 3000); return; }
+      try { const j = await api('voidPayment', { id: a.dataset.pid }); D.money = j.money; s.payStatus = j.money.payStatus; this.saveCache(); this.render(); toast('Payment voided'); }
+      catch (err) { if (err.signin) return expired(); toast(err.message || 'Could not void'); }
+    }
   }
 };
 function closeSheet() { Today.openId = null; $('sheetwrap').innerHTML = ''; }
+
+/* ---------- Cash: what is where, and the end-of-day handover ---------- */
+const Cash = {
+  d: null, counted: '', notes: '', busy: false,
+  mount() { this.d = jget('bp_cash'); this.counted = ''; this.notes = ''; this.draw(); this.load(); },
+  async load() {
+    try { const j = await api('cashData'); this.d = { cash: j.cash, handovers: j.handovers }; store.set('bp_cash', JSON.stringify(this.d)); if (PAGE === 'cash') this.draw(); }
+    catch (e) { if (e.signin) return expired(); toast(e.message || 'Could not load'); }
+  },
+  row(x, btn) {
+    return '<div class="cashrow"><div class="info"><b>' + esc(x.clients.join(', ') || x.sessionId) + '</b><small>' +
+      esc([String(x.date).slice(5), x.paidBy ? 'from ' + x.paidBy : '', x.coaches.length ? 'coach ' + x.coaches.join(', ') : '', x.place === 'Other' ? x.note : ''].filter(Boolean).join(' · ')) +
+      '</small></div><span class="amt">' + $$(x.amount) + '</span>' + (btn || '') + '</div>';
+  },
+  draw() {
+    const v = $('view');
+    const head = '<div class="form"><div class="fhead"><button class="ibtn" data-c="back" aria-label="Back">&#8249;</button><h1>Cash</h1><button class="ibtn" data-c="reload" aria-label="Refresh">&#8635;</button></div>';
+    if (!this.d) { v.innerHTML = head + '<div class="empty">Loading…</div></div>'; return this.bind(); }
+    const mine = this.d.cash.filter(x => x.place === 'With coordinator'), coach = this.d.cash.filter(x => x.place === 'With coach'), other = this.d.cash.filter(x => x.place === 'Other');
+    const sum = a => Math.round(a.reduce((t, x) => t + x.amount, 0) * 100) / 100;
+    const exp = sum(mine), got = this.counted === '' ? null : Number(this.counted), diff = got == null ? null : Math.round((got - exp) * 100) / 100;
+    const gotBtn = x => '<button class="mini" data-c="got" data-id="' + esc(x.id) + '">Got it</button>';
+    let h = head;
+    h += '<div class="fsec"><h4>With you<span>' + mine.length + ' payment' + (mine.length === 1 ? '' : 's') + '</span></h4>' +
+      (mine.length ? mine.map(x => this.row(x)).join('') : '<div class="hint">No cash with you.</div>') +
+      '<div class="total"><span>Expected</span><b>' + $$(exp) + '</b></div>' +
+      (mine.length ? '<div class="lbl">Cash you counted</div><div class="money"><span>$</span><input class="inp" type="number" inputmode="decimal" min="0" data-cin="counted" value="' + esc(this.counted) + '" placeholder="Count the cash"></div>' +
+        '<div class="diff ' + (diff == null ? '' : diff === 0 ? 'good' : 'bad') + '" id="cDiff">' + (diff == null ? '' : diff === 0 ? 'Matches ✓' : (diff < 0 ? 'Short by ' + $$(-diff) : 'Over by ' + $$(diff))) + '</div>' +
+        '<div class="lbl">Notes (optional)</div><input class="inp" data-cin="notes" value="' + esc(this.notes) + '">' +
+        '<button class="big" data-c="hand" style="width:100%;margin-top:12px"' + (this.busy ? ' disabled' : '') + '>' + (this.busy ? 'Saving…' : 'Hand over to the owner') + '</button>' : '') + '</div>';
+    h += '<div class="fsec"><h4>With coaches<span>' + $$(sum(coach)) + '</span></h4>' + (coach.length ? coach.map(x => this.row(x, gotBtn(x))).join('') + '<div class="hint">Tap “Got it” when the coach gives you the cash.</div>' : '<div class="hint">None.</div>') + '</div>';
+    if (other.length) h += '<div class="fsec"><h4>Elsewhere<span>' + $$(sum(other)) + '</span></h4>' + other.map(x => this.row(x, gotBtn(x))).join('') + '</div>';
+    const hs = this.d.handovers;
+    if (hs.length) h += '<div class="fsec"><h4>Handovers</h4>' + hs.map(x => '<div class="cashrow"><div class="info"><b>' + esc(x.id) + ' · ' + esc(String(x.date).slice(0, 10)) + '</b><small>' +
+      esc(['counted ' + $$(x.counted) + ' of ' + $$(x.expected), 'by ' + x.by, x.status === 'Closed' ? 'owner got ' + $$(x.confirmed) : 'waiting for the owner', x.notes].filter(Boolean).join(' · ')) + '</small></div>' +
+      (x.status !== 'Closed' && ME.role === 'Owner' ? '<button class="mini" data-c="confirm" data-id="' + esc(x.id) + '" data-amt="' + x.counted + '">Confirm ' + $$(x.counted) + '</button>' : '') + '</div>').join('') + '</div>';
+    v.innerHTML = h + '</div>';
+    this.bind();
+  },
+  bind() {
+    const v = $('view');
+    v.onclick = e => this.click(e); v.onchange = null;
+    v.oninput = e => {
+      const k = e.target.dataset.cin; if (!k) return; this[k] = e.target.value;
+      if (k === 'counted') { // update the difference without redrawing (keeps the keyboard open)
+        const mine = this.d.cash.filter(x => x.place === 'With coordinator'), exp = Math.round(mine.reduce((t, x) => t + x.amount, 0) * 100) / 100;
+        const el = $('cDiff'); if (!el) return;
+        if (this.counted === '') { el.textContent = ''; el.className = 'diff'; return; }
+        const d = Math.round((Number(this.counted) - exp) * 100) / 100;
+        el.textContent = d === 0 ? 'Matches ✓' : (d < 0 ? 'Short by ' + $$(-d) : 'Over by ' + $$(d)); el.className = 'diff ' + (d === 0 ? 'good' : 'bad');
+      }
+    };
+  },
+  async click(e) {
+    const b = e.target.closest('[data-c]'); if (!b) return;
+    const a = b.dataset.c;
+    if (a === 'back') { PAGE = 'today'; return renderPage(); }
+    if (a === 'reload') return this.load();
+    if (a === 'got') {
+      const x = this.d.cash.find(c => c.id === b.dataset.id); const was = x.place; x.place = 'With coordinator'; this.draw();
+      try { await api('moveCash', { id: x.id, place: 'With coordinator' }); store.set('bp_cash', JSON.stringify(this.d)); }
+      catch (err) { x.place = was; this.draw(); toast(err.message || 'Could not save'); }
+      return;
+    }
+    if (a === 'hand') {
+      if (this.counted === '') return toast('Type the cash you counted');
+      if (!b.classList.contains('confirm')) { b.classList.add('confirm'); b.style.background = 'var(--red)'; b.textContent = 'Tap again to hand over'; setTimeout(() => { if (b.isConnected) this.draw(); }, 3000); return; }
+      const ids = this.d.cash.filter(x => x.place === 'With coordinator').map(x => x.id);
+      this.busy = true; this.draw();
+      try {
+        const j = await api('handover', { paymentIds: ids, counted: this.counted, notes: this.notes });
+        this.busy = false; this.counted = ''; this.notes = '';
+        toast('Handed over: ' + $$(j.counted) + (j.counted !== j.expected ? ' (expected ' + $$(j.expected) + ')' : ''));
+        this.load();
+      } catch (err) { if (err.signin) return expired(); this.busy = false; this.draw(); toast(err.message || 'Could not save'); }
+      return;
+    }
+    if (a === 'confirm') {
+      const amt = prompt('Cash you received from ' + b.dataset.id, b.dataset.amt);
+      if (amt === null) return;
+      try { await api('confirmHandover', { id: b.dataset.id, amount: amt }); toast('Confirmed'); this.load(); }
+      catch (err) { toast(err.message || 'Could not save'); }
+    }
+  }
+};
 
 /* ---------- Booking requests (from the website) ---------- */
 const WEB_LEVEL = { 'Never skied': 'First time' };
@@ -661,12 +912,13 @@ const NewS = {
   data: null, f: null,
   blank(date) {
     return { date: date || localDay(), typeId: '', start: '', end: '', pointId: '', clients: [], coaches: [], price: '', priceTouched: false,
-      source: 'Phone', transport: false, notes: '', q: '', adding: null, saving: false, requestId: '' };
+      source: 'Phone', transport: false, notes: '', q: '', adding: null, saving: false, requestId: '', editId: '' };
   },
   mount(date, prefill) {
     this.f = Object.assign(this.blank(date), prefill || {});
     this.endTouched = false; this.lastLen = 60;
-    if (prefill && prefill.typeId) { this.f.typeId = ''; this.data = jget('bp_booking'); if (this.data) this.pickType(prefill.typeId); }
+    if (prefill && prefill.editId) this.data = jget('bp_booking');
+    else if (prefill && prefill.typeId) { this.f.typeId = ''; this.data = jget('bp_booking'); if (this.data) this.pickType(prefill.typeId); }
     else this.data = jget('bp_booking');
     this.pendingType = prefill && prefill.typeId && !this.f.typeId ? prefill.typeId : '';
     this.draw();
@@ -762,7 +1014,7 @@ const NewS = {
       if (parts.length > 1) priceHint = parts.join(' × ');
     }
     v.innerHTML = '<div class="form">' +
-      '<div class="fhead"><button class="ibtn" data-a="back" aria-label="Back">&#8249;</button><h1>New session</h1></div>' +
+      '<div class="fhead"><button class="ibtn" data-a="back" aria-label="Back">&#8249;</button><h1>' + (f.editId ? 'Edit session' : 'New session') + '</h1></div>' +
       (f.requestId ? '<div class="hint" style="margin:0 0 4px">From website request ' + esc(f.requestId) + '. Check the details, then save.</div>' : '') +
       '<div class="fsec"><h4>Date</h4><input class="inp" type="date" data-in="date" value="' + esc(f.date) + '"></div>' +
       '<div class="fsec"><h4>Session type</h4><div class="chips cols2">' + types + '</div></div>' +
@@ -776,7 +1028,7 @@ const NewS = {
       '<div class="fsec"><h4>Price' + (f.priceTouched && t ? '<span><button class="linkb" style="padding:0" data-a="autoprice">Use default</button></span>' : '') + '</h4><div class="money"><span>$</span><input class="inp" type="number" inputmode="decimal" min="0" step="1" data-in="price" value="' + esc(f.price) + '" placeholder="Enter price"></div>' + (priceHint ? '<div class="hint">' + esc(priceHint) + '</div>' : '') + '</div>' +
       '<div class="fsec"><h4>Booked via</h4><div class="chips">' + SOURCES.map(x => chip(f.source === x, 'src', x, x)).join('') + chip(f.transport, 'transport', '1', 'Transport needed') + '</div>' +
         '<div class="lbl">Notes</div><textarea class="inp" data-in="notes">' + esc(f.notes) + '</textarea></div>' +
-      '<div class="savebar"><button class="big" data-a="save"' + (f.saving ? ' disabled' : '') + '>' + (f.saving ? 'Saving…' : 'Save session') + '</button></div>' +
+      '<div class="savebar"><button class="big" data-a="save"' + (f.saving ? ' disabled' : '') + '>' + (f.saving ? 'Saving…' : f.editId ? 'Save changes' : 'Save session') + '</button></div>' +
       '</div>';
     this.results();
     v.onclick = e => this.click(e);
@@ -814,7 +1066,7 @@ const NewS = {
   click(e) {
     const b = e.target.closest('[data-a]'); if (!b) return;
     const a = b.dataset.a, val = b.dataset.v, f = this.f;
-    if (a === 'back') { PAGE = f.requestId ? 'requests' : 'today'; return renderPage(); }
+    if (a === 'back') { PAGE = f.requestId ? 'requests' : 'today'; renderPage(); if (f.editId) Today.openSheet(f.editId); return; }
     if (a === 'type') this.pickType(val);
     else if (a === 'point') f.pointId = f.pointId === val ? '' : val;
     else if (a === 'coach') { const i = f.coaches.indexOf(val); if (i >= 0) f.coaches.splice(i, 1); else f.coaches.push(val); }
@@ -850,18 +1102,41 @@ const NewS = {
     if (!f.clients.length) return toast('Add at least one client');
     if (f.adding) return toast('Finish adding the new client first');
     f.saving = true; this.draw();
+    if (f.editId) {
+      try {
+        const j = await api('updateSession', { id: f.editId, booking: { date: f.date, typeId: f.typeId, start: f.start, end: f.end, pointId: f.pointId, price: f.price,
+          source: f.source, transport: f.transport, notes: f.notes, coaches: f.coaches, clients: f.clients } });
+        store.del('bp_day_' + j.date); delete Today.detail[f.editId];
+        toast('Session updated');
+        Today.date = j.date; PAGE = 'today'; renderPage();
+        if (f.clients.some(c => c.new)) this.refreshQuiet();
+      } catch (e) { if (e.signin) return expired(); f.saving = false; this.draw(); toast(e.message || 'Could not save. Try again.'); }
+      return;
+    }
     try {
       const j = await api('createSession', { booking: { date: f.date, typeId: f.typeId, start: f.start, end: f.end, pointId: f.pointId, price: f.price,
         source: f.source, transport: f.transport, notes: f.notes, coaches: f.coaches, clients: f.clients, requestId: f.requestId } });
       store.del('bp_day_' + j.date);
       if (f.requestId) { Today.reqCount = Math.max(0, (Today.reqCount || 1) - 1); store.set('bp_reqcount', String(Today.reqCount)); }
-      toast('Session booked');
+      const info = this.confirmInfo();
       Today.date = j.date; PAGE = 'today'; renderPage();
+      confirmModal(info);
       if (f.clients.some(c => c.new)) this.refreshQuiet();
     } catch (e) {
       if (e.signin) return expired();
       f.saving = false; this.draw(); toast(e.message || 'Could not save. Try again.');
     }
+  },
+  /* Who gets the WhatsApp confirmation: the first client's parent (or the client). */
+  confirmInfo() {
+    const f = this.f, t = this.type() || {}, D = this.data;
+    const pt = D.points.find(x => x.id === f.pointId);
+    const names = f.clients.map(c => c.id ? (this.custById(c.id) || {}).name : c.new.name).filter(Boolean);
+    let phone = '', to = '';
+    const c0 = f.clients[0];
+    if (c0 && c0.id) { const k = this.custById(c0.id) || { guardians: [] }; const g = k.guardians.find(x => x.primary) || k.guardians[0]; phone = g ? g.phones[0] : k.phone; to = g ? g.name : k.name; }
+    else if (c0) { phone = c0.new.phone; to = c0.new.parentName || c0.new.name; }
+    return { title: 'Session booked', phone, to, who: names.join(', '), date: f.date, start: f.start, end: f.end, type: t.name, point: pt ? (pt.parent ? pt.parent + ' · ' + pt.name : pt.name) : '', price: f.price };
   },
   async refreshQuiet() { try { const j = await api('bookingData'); store.set('bp_booking', JSON.stringify({ types: j.types, points: j.points, coaches: j.coaches, customers: j.customers })); } catch (e) {} }
 };

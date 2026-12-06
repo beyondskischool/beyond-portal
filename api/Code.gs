@@ -1,8 +1,8 @@
 /**
  * ============================================================
- *  BEYOND PORTAL API  -  VERSION v6  (Dec 6, 2026)
+ *  BEYOND PORTAL API  -  VERSION v7  (Dec 6, 2026)
  *  To check which version is live, open the web app URL in a
- *  browser: it shows {"version":"v6"}. The portal menu shows it too.
+ *  browser: it shows {"version":"v7"}. The portal menu shows it too.
  * ============================================================
  * Beyond Ski School Portal - API (Google Apps Script web app)
  * Rules: columns are found by header title only; every write is under a lock;
@@ -10,7 +10,7 @@
  * The front end calls this with fetch(POST, Content-Type text/plain, JSON body).
  */
 
-const API_VERSION = 'v6';
+const API_VERSION = 'v7';
 
 const CFG = {
   MASTER_ID: '1FyzcgFK5E8Dw-hZk4rCPyN75SiELlUJ6jJBi-5bnAdY',
@@ -102,6 +102,14 @@ function route_(req) {
     case 'today': return today_(user, req);
     case 'bookingData': return bookingData_(user);
     case 'createSession': return withLock_(function () { return createSession_(user, req); });
+    case 'updateSession': return withLock_(function () { return updateSession_(user, req); });
+    case 'sessionDetail': return sessionDetail_(user, req);
+    case 'addPayment': return withLock_(function () { return addPayment_(user, req); });
+    case 'voidPayment': return withLock_(function () { return voidPayment_(user, req); });
+    case 'cashData': return cashData_(user);
+    case 'moveCash': return withLock_(function () { return moveCash_(user, req); });
+    case 'handover': return withLock_(function () { return handover_(user, req); });
+    case 'confirmHandover': return withLock_(function () { return confirmHandover_(user, req); });
     case 'setStatus': return withLock_(function () { return setStatus_(user, req); });
     case 'create': return withLock_(function () { return create_(user, req); });
     case 'update': return withLock_(function () { return update_(user, req); });
@@ -685,27 +693,23 @@ function hoursBetween_(a, b) {
   return (s === null || e === null || e <= s) ? 0 : (e - s) / 60;
 }
 
-/** Creates a session with its clients (new ones too) and coaches, all in one call. */
-function createSession_(user, req) {
-  if (OC.indexOf(user['Role']) < 0) throw new Error('Not allowed');
-  const b = req.booking || {};
+function checkBooking_(b) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.date || ''))) throw new Error('Pick a date');
   const type = records_('Session Types').filter(function (t) { return t['Type ID'] === b.typeId; })[0];
   if (!type) throw new Error('Pick a session type');
   if (!/^\d{1,2}:\d{2}$/.test(String(b.start || '')) || !/^\d{1,2}:\d{2}$/.test(String(b.end || ''))) throw new Error('Set the start and end time');
   if (hoursBetween_(b.start, b.end) <= 0) throw new Error('The end time must be after the start time');
-  const clients = b.clients || [];
-  if (!clients.length) throw new Error('Add at least one client');
-  const now = nowStr_();
+  if (!(b.clients || []).length) throw new Error('Add at least one client');
+  return type;
+}
 
-  // 1. New clients (with a parent when a parent name is given)
+/** Existing clients are checked; new ones are created (with a parent when a parent name is given). Returns [{id, guardian}]. */
+function ensureClients_(user, clients, now) {
   const custs = byId_(records_('Customers'), 'Customer ID');
-  const ids = [];
-  clients.forEach(function (c) {
+  return clients.map(function (c) {
     if (c.id) {
       if (!custs[c.id]) throw new Error('Client ' + c.id + ' not found');
-      ids.push({ id: c.id, guardian: c.guardianId || '' });
-      return;
+      return { id: c.id, guardian: c.guardianId || '' };
     }
     const n = c.new || {};
     const name = String(n.name || '').trim(), phone = String(n.phone || '').trim(), parent = String(n.parentName || '').trim();
@@ -735,72 +739,279 @@ function createSession_(user, req) {
       link[lL.key] = nextId_(lL, TABLES['Customer Guardians']);
       insert_(lL, 'Customer Guardians', link, user);
     }
-    ids.push({ id: cust[cL.key], guardian: gid });
+    return { id: cust[cL.key], guardian: gid };
   });
+}
 
-  // 2. The session
+function addClientLink_(user, sid, c) {
+  let g = c.guardian;
+  if (!g) {
+    const mine = records_('Customer Guardians').filter(active_).filter(function (l) { return l['Customer ID'] === c.id; });
+    const prim = mine.filter(function (l) { return l['Is Primary'] === 'Yes'; })[0] || mine[0];
+    g = prim ? prim['Guardian ID'] : '';
+  }
+  const L = layout_('Session Clients', false);
+  const rec = { 'Session ID': sid, 'Customer ID': c.id, 'Status': 'Active' };
+  if (g) rec['Responsible Guardian ID'] = g;
+  rec[L.key] = nextId_(L, TABLES['Session Clients']);
+  insert_(L, 'Session Clients', rec, user);
+}
+
+/** Coach pay for a session, from the coach's own rate or the grade default. */
+function coachPay_(coach, basis, hours) {
+  const gr = byId_(records_('Grades'), 'Grade')[coach['Grade']] || {};
+  const pick = function (h) { const v = coach[h] !== '' && coach[h] !== undefined ? coach[h] : gr[h]; return v === '' || v === undefined ? '' : Number(v); };
+  if (basis === 'Full') return pick('Full Day Pay');
+  if (basis === 'Half') return pick('Half Day Pay');
+  if (basis === 'Hour') { const h1 = pick('One Hour Pay'); return h1 === '' ? '' : Math.round(h1 * hours * 100) / 100; }
+  return '';
+}
+
+function addCoachLink_(user, sid, cid, type, hours) {
+  const c = byId_(records_('Coaches'), 'Coach ID')[cid];
+  if (!c) throw new Error('Coach ' + cid + ' not found');
+  const basis = type['Coach Pay Basis'] || '';
+  const pay = coachPay_(c, basis, hours);
+  const L = layout_('Session Coaches', false);
+  const rec = { 'Session ID': sid, 'Coach ID': cid, 'Pay Locked': 'No', 'Status': 'Active' };
+  if (basis) rec['Pay Basis'] = basis;
+  if (pay !== '') rec['Coach Pay'] = pay;
+  rec[L.key] = nextId_(L, TABLES['Session Coaches']);
+  insert_(L, 'Session Coaches', rec, user);
+}
+
+function sessionFields_(b, user) {
+  const f = { 'Date': b.date, 'Session Type ID': b.typeId, 'Start Time': b.start, 'End Time': b.end,
+    'Starting Point ID': b.pointId || '', 'Booking Source': b.source || '', 'Transport Needed': b.transport ? 'Yes' : 'No', 'Notes': String(b.notes || '').trim() };
+  f['Price'] = (b.price === '' || b.price === null || b.price === undefined) ? '' : (Number(b.price) || 0);
+  return f;
+}
+
+/** Creates a session with its clients (new ones too) and coaches, all in one call. */
+function createSession_(user, req) {
+  if (OC.indexOf(user['Role']) < 0) throw new Error('Not allowed');
+  const b = req.booking || {};
+  const type = checkBooking_(b);
+  const now = nowStr_();
+  const ids = ensureClients_(user, b.clients, now);
   const sL = layout_('Sessions', false);
-  const ses = {
-    'Date': b.date, 'Session Type ID': b.typeId, 'Start Time': b.start, 'End Time': b.end,
-    'Status': 'Booked', 'Booked By': user['Name'], 'Created At': now
-  };
-  if (b.pointId) ses['Starting Point ID'] = b.pointId;
-  if (b.price !== '' && b.price !== null && b.price !== undefined) ses['Price'] = Number(b.price) || 0;
-  if (b.source) ses['Booking Source'] = b.source;
-  ses['Transport Needed'] = b.transport ? 'Yes' : 'No';
-  if (b.notes) ses['Notes'] = String(b.notes).trim();
+  const ses = sessionFields_(b, user);
+  Object.keys(ses).forEach(function (k) { if (ses[k] === '') delete ses[k]; });
+  ses['Status'] = 'Booked'; ses['Booked By'] = user['Name']; ses['Created At'] = now;
   ses[sL.key] = nextId_(sL, TABLES['Sessions']);
   insert_(sL, 'Sessions', ses, user);
   const sid = ses[sL.key];
-
-  // 3. Client links (responsible parent = the primary one)
-  const gl = records_('Customer Guardians').filter(active_);
-  const clL = layout_('Session Clients', false);
-  ids.forEach(function (c) {
-    let g = c.guardian;
-    if (!g) {
-      const mine = gl.filter(function (l) { return l['Customer ID'] === c.id; });
-      const prim = mine.filter(function (l) { return l['Is Primary'] === 'Yes'; })[0] || mine[0];
-      g = prim ? prim['Guardian ID'] : '';
-    }
-    const rec = { 'Session ID': sid, 'Customer ID': c.id, 'Status': 'Active' };
-    if (g) rec['Responsible Guardian ID'] = g;
-    rec[clL.key] = nextId_(clL, TABLES['Session Clients']);
-    insert_(clL, 'Session Clients', rec, user);
-  });
-
-  // 4. Coach links, with the coach's pay for this session (owner can change it later)
-  const coaches = byId_(records_('Coaches'), 'Coach ID');
-  const grades = byId_(records_('Grades'), 'Grade');
-  const basis = type['Coach Pay Basis'] || '';
+  ids.forEach(function (c) { addClientLink_(user, sid, c); });
   const hours = hoursBetween_(b.start, b.end);
-  const coL = layout_('Session Coaches', false);
-  (b.coaches || []).forEach(function (cid) {
-    const c = coaches[cid];
-    if (!c) throw new Error('Coach ' + cid + ' not found');
-    const gr = grades[c['Grade']] || {};
-    const pick = function (h) { const v = c[h] !== '' && c[h] !== undefined ? c[h] : gr[h]; return v === '' || v === undefined ? '' : Number(v); };
-    let pay = '';
-    if (basis === 'Full') pay = pick('Full Day Pay');
-    else if (basis === 'Half') pay = pick('Half Day Pay');
-    else if (basis === 'Hour') { const h1 = pick('One Hour Pay'); pay = h1 === '' ? '' : Math.round(h1 * hours * 100) / 100; }
-    const rec = { 'Session ID': sid, 'Coach ID': cid, 'Pay Locked': 'No', 'Status': 'Active' };
-    if (basis) rec['Pay Basis'] = basis;
-    if (pay !== '') rec['Coach Pay'] = pay;
-    rec[coL.key] = nextId_(coL, TABLES['Session Coaches']);
-    insert_(coL, 'Session Coaches', rec, user);
-  });
+  (b.coaches || []).forEach(function (cid) { addCoachLink_(user, sid, cid, type, hours); });
 
-  // 5. A website request that became this session
-  if (b.requestId) {
+  if (b.requestId) { // a website request that became this session
     try {
       const rL = layout_('Booking Requests', false);
       writeRow_(rL, findRow_(rL, b.requestId), { 'Status': 'Booked', 'Session ID': sid, 'Handled By': user['Name'], 'Handled At': now });
       log_(user, 'update', 'Booking Requests', b.requestId, 'Booked as ' + sid);
     } catch (err) { console.error('request link failed: ' + err); }
   }
-
   return { ok: true, id: sid, date: b.date, newClients: ids.map(function (x) { return x.id; }) };
+}
+
+/** Changes a session: details, clients and coaches. Removed links are marked "Removed", never deleted. */
+function updateSession_(user, req) {
+  if (OC.indexOf(user['Role']) < 0) throw new Error('Not allowed');
+  const b = req.booking || {}, sid = req.id;
+  const type = checkBooking_(b);
+  const sL = layout_('Sessions', false);
+  const row = findRow_(sL, sid);
+  const now = nowStr_();
+  const ids = ensureClients_(user, b.clients, now);
+  const changes = sessionFields_(b, user);
+  const rules = sL.sh.getRange(row, sL.c0, 1, sL.w).getDataValidations()[0];
+  Object.keys(changes).forEach(function (h) { if (sL.headers.indexOf(h) < 0) delete changes[h]; else checkValue_(rules[sL.headers.indexOf(h)], changes[h], h); });
+  writeRow_(sL, row, changes);
+  log_(user, 'update', 'Sessions', sid, Object.keys(changes).join(', '));
+
+  const clL = layout_('Session Clients', false);
+  const have = rowsOf_(clL).filter(function (l) { return l['Session ID'] === sid && l['Status'] !== 'Removed'; });
+  const want = ids.map(function (c) { return c.id; });
+  have.forEach(function (l) {
+    if (want.indexOf(l['Customer ID']) < 0) { writeRow_(clL, l._row, { 'Status': 'Removed' }); log_(user, 'update', 'Session Clients', l['Link ID'], 'Removed'); }
+  });
+  const haveIds = have.map(function (l) { return l['Customer ID']; });
+  ids.forEach(function (c) { if (haveIds.indexOf(c.id) < 0) addClientLink_(user, sid, c); });
+
+  const coL = layout_('Session Coaches', false);
+  const haveC = rowsOf_(coL).filter(function (l) { return l['Session ID'] === sid && l['Status'] !== 'Removed'; });
+  const wantC = b.coaches || [];
+  haveC.forEach(function (l) {
+    if (wantC.indexOf(l['Coach ID']) < 0) { writeRow_(coL, l._row, { 'Status': 'Removed' }); log_(user, 'update', 'Session Coaches', l['Link ID'], 'Removed'); }
+  });
+  const haveCIds = haveC.map(function (l) { return l['Coach ID']; });
+  const hours = hoursBetween_(b.start, b.end);
+  wantC.forEach(function (cid) { if (haveCIds.indexOf(cid) < 0) addCoachLink_(user, sid, cid, type, hours); });
+  return { ok: true, id: sid, date: b.date };
+}
+
+/* ------------------------------------------------------------ Session details and payments */
+
+function money_(v) { const n = Number(v); return isNaN(n) ? 0 : Math.round(n * 100) / 100; }
+
+function sessionMoney_(sid, price) {
+  const pays = records_('Payments').filter(function (p) { return p['Session ID'] === sid; });
+  const paid = pays.filter(function (p) { return p['Status'] === 'Recorded'; }).reduce(function (a, p) { return a + money_(p['Amount']); }, 0);
+  const pr = price === '' || price === undefined ? null : money_(price);
+  const bal = pr === null ? null : Math.round((pr - paid) * 100) / 100;
+  return {
+    price: pr, paid: Math.round(paid * 100) / 100, balance: bal,
+    payStatus: paid <= 0 ? 'Unpaid' : (pr !== null && paid >= pr ? 'Paid' : 'Partial'),
+    payments: pays.map(function (p) {
+      return { id: p['Payment ID'], at: p['Date and Time'], amount: money_(p['Amount']), method: p['Method'], paidBy: p['Paid By'], receivedBy: p['Received By'],
+        cash: p['Cash Location'], cashNote: p['Cash Location Note'] || '', handover: p['Handover ID'] || '', notes: p['Notes'] || '', status: p['Status'] };
+    })
+  };
+}
+
+/** Price, payments, and who to call for a session (coordinator and owner only). */
+function sessionDetail_(user, req) {
+  if (OC.indexOf(user['Role']) < 0) throw new Error('Not allowed');
+  const sid = req.id;
+  const s = records_('Sessions').filter(function (r) { return r['Session ID'] === sid; })[0];
+  if (!s) throw new Error('Session not found');
+  const guardians = byId_(records_('Guardians'), 'Guardian ID');
+  const gl = records_('Customer Guardians').filter(active_);
+  const custs = byId_(records_('Customers'), 'Customer ID');
+  const coaches = byId_(records_('Coaches'), 'Coach ID');
+  const clients = records_('Session Clients').filter(function (l) { return l['Session ID'] === sid && l['Status'] !== 'Removed'; }).map(function (l) {
+    const c = custs[l['Customer ID']] || {};
+    const gs = gl.filter(function (x) { return x['Customer ID'] === l['Customer ID']; }).map(function (x) {
+      const g = guardians[x['Guardian ID']] || {};
+      return { id: x['Guardian ID'], name: g['Full Name'] || '', rel: x['Relationship'] || '', phone: String(g['Phone 1'] || ''), primary: x['Is Primary'] === 'Yes', responsible: x['Guardian ID'] === l['Responsible Guardian ID'] };
+    });
+    return { id: l['Customer ID'], name: c['Full Name'] || '', ownPhone: String(c['Own Phone'] || ''), guardians: gs };
+  });
+  const coachList = records_('Session Coaches').filter(function (l) { return l['Session ID'] === sid && l['Status'] !== 'Removed'; }).map(function (l) {
+    const c = coaches[l['Coach ID']] || {};
+    return { id: l['Coach ID'], name: c['Full Name'] || '', phone: String(c['Phone'] || '') };
+  });
+  return { ok: true, id: sid, booking: { date: s['Date'], typeId: s['Session Type ID'], start: s['Start Time'], end: s['End Time'], pointId: s['Starting Point ID'] || '',
+      price: s['Price'] === '' ? '' : money_(s['Price']), source: s['Booking Source'] || '', transport: s['Transport Needed'] === 'Yes', notes: s['Notes'] || '' },
+    clients: clients, coaches: coachList, money: sessionMoney_(sid, s['Price']) };
+}
+
+const CASH_PLACES = { 'Coach': 'With coach', 'Coordinator': 'With coordinator', 'Owner': 'With owner' };
+
+function addPayment_(user, req) {
+  if (OC.indexOf(user['Role']) < 0) throw new Error('Not allowed');
+  const p = req.payment || {};
+  const s = records_('Sessions').filter(function (r) { return r['Session ID'] === p.sessionId; })[0];
+  if (!s) throw new Error('Session not found');
+  const amount = money_(p.amount);
+  if (!(amount > 0)) throw new Error('Type the amount');
+  const method = String(p.method || '');
+  const receivedBy = String(p.receivedBy || 'Coordinator');
+  let place = method === 'Cash' ? (p.cashLocation || CASH_PLACES[receivedBy] || 'With coordinator') : 'Not cash';
+  if (place === 'Other' && !String(p.cashNote || '').trim()) throw new Error('Type where the cash is');
+  const L = layout_('Payments', false);
+  const rec = { 'Session ID': p.sessionId, 'Date and Time': nowStr_(), 'Amount': amount, 'Method': method, 'Paid By': String(p.paidBy || '').trim(),
+    'Received By': receivedBy, 'Cash Location': place, 'Status': 'Recorded' };
+  if (place === 'Other') rec['Cash Location Note'] = String(p.cashNote).trim();
+  if (place === 'With coordinator' && receivedBy === 'Coordinator') rec['Handed To Coordinator At'] = nowStr_();
+  if (p.notes) rec['Notes'] = String(p.notes).trim();
+  if (L.headers.indexOf('Cash Location Note') < 0) delete rec['Cash Location Note'];
+  rec[L.key] = nextId_(L, TABLES['Payments']);
+  insert_(L, 'Payments', rec, user);
+  return { ok: true, id: rec[L.key], money: sessionMoney_(p.sessionId, s['Price']) };
+}
+
+function voidPayment_(user, req) {
+  if (OC.indexOf(user['Role']) < 0) throw new Error('Not allowed');
+  const L = layout_('Payments', false);
+  const pay = rowsOf_(L).filter(function (r) { return r['Payment ID'] === req.id; })[0];
+  if (!pay) throw new Error('Payment not found');
+  if (pay['Handover ID'] && user['Role'] !== OWNER) throw new Error('This cash was already handed to the owner. Ask the owner.');
+  writeRow_(L, pay._row, { 'Status': 'Voided' });
+  log_(user, 'update', 'Payments', req.id, 'Voided');
+  const s = records_('Sessions').filter(function (r) { return r['Session ID'] === pay['Session ID']; })[0] || {};
+  return { ok: true, money: sessionMoney_(pay['Session ID'], s['Price']) };
+}
+
+/* ------------------------------------------------------------ Cash */
+
+/** Cash not yet with the owner (with the coordinator, with coaches, elsewhere), and handovers waiting for the owner. */
+function cashData_(user) {
+  if (OC.indexOf(user['Role']) < 0) throw new Error('Not allowed');
+  const sessions = byId_(records_('Sessions'), 'Session ID');
+  const custs = byId_(records_('Customers'), 'Customer ID');
+  const coaches = byId_(records_('Coaches'), 'Coach ID');
+  const cl = records_('Session Clients').filter(function (l) { return l['Status'] !== 'Removed'; });
+  const co = records_('Session Coaches').filter(function (l) { return l['Status'] !== 'Removed'; });
+  const cash = records_('Payments').filter(function (p) {
+    return p['Status'] === 'Recorded' && p['Method'] === 'Cash' && p['Cash Location'] !== 'With owner' && !p['Handover ID'];
+  }).map(function (p) {
+    const s = sessions[p['Session ID']] || {};
+    return { id: p['Payment ID'], sessionId: p['Session ID'], date: s['Date'] || '', at: p['Date and Time'], amount: money_(p['Amount']), paidBy: p['Paid By'] || '',
+      receivedBy: p['Received By'], place: p['Cash Location'], note: p['Cash Location Note'] || '',
+      clients: cl.filter(function (l) { return l['Session ID'] === p['Session ID']; }).map(function (l) { return (custs[l['Customer ID']] || {})['Full Name'] || ''; }),
+      coaches: co.filter(function (l) { return l['Session ID'] === p['Session ID']; }).map(function (l) { return (coaches[l['Coach ID']] || {})['Full Name'] || ''; }) };
+  });
+  const hand = records_('Cash Handovers').map(function (h) {
+    return { id: h['Handover ID'], date: h['Date'], expected: money_(h['Expected Cash']), counted: money_(h['Counted Cash']), by: h['Counted By'] || '',
+      confirmed: h['Owner Confirmed Amount'] === '' ? null : money_(h['Owner Confirmed Amount']), confirmedAt: h['Confirmed At'] || '', status: h['Status'], notes: h['Notes'] || '' };
+  }).reverse().slice(0, 20);
+  return { ok: true, cash: cash, handovers: hand };
+}
+
+/** Cash moved, e.g. a coach gave it to the coordinator. */
+function moveCash_(user, req) {
+  if (OC.indexOf(user['Role']) < 0) throw new Error('Not allowed');
+  const L = layout_('Payments', false);
+  const pay = rowsOf_(L).filter(function (r) { return r['Payment ID'] === req.id; })[0];
+  if (!pay) throw new Error('Payment not found');
+  if (pay['Handover ID']) throw new Error('Already handed to the owner');
+  const place = String(req.place || '');
+  if (['With coach', 'With coordinator', 'Other'].indexOf(place) < 0) throw new Error('Pick where the cash is');
+  const ch = { 'Cash Location': place };
+  if (L.headers.indexOf('Cash Location Note') >= 0) ch['Cash Location Note'] = place === 'Other' ? String(req.note || '').trim() : '';
+  if (place === 'Other' && !ch['Cash Location Note']) throw new Error('Type where the cash is');
+  if (place === 'With coordinator') ch['Handed To Coordinator At'] = nowStr_();
+  writeRow_(L, pay._row, ch);
+  log_(user, 'update', 'Payments', req.id, 'Cash: ' + place);
+  return { ok: true };
+}
+
+/** End of day: the coordinator counts the cash and hands it to the owner. */
+function handover_(user, req) {
+  if (OC.indexOf(user['Role']) < 0) throw new Error('Not allowed');
+  const ids = req.paymentIds || [];
+  if (!ids.length) throw new Error('No cash to hand over');
+  const counted = money_(req.counted);
+  if (req.counted === '' || req.counted === null || req.counted === undefined || counted < 0) throw new Error('Type the cash you counted');
+  const pL = layout_('Payments', false);
+  const pays = rowsOf_(pL).filter(function (r) { return ids.indexOf(r['Payment ID']) >= 0; });
+  if (pays.length !== ids.length) throw new Error('Some payments were not found. Refresh and try again.');
+  pays.forEach(function (p) {
+    if (p['Status'] !== 'Recorded' || p['Method'] !== 'Cash' || p['Handover ID'] || p['Cash Location'] !== 'With coordinator') throw new Error('Payment ' + p['Payment ID'] + ' changed. Refresh and try again.');
+  });
+  const expected = Math.round(pays.reduce(function (a, p) { return a + money_(p['Amount']); }, 0) * 100) / 100;
+  const hL = layout_('Cash Handovers', false);
+  const rec = { 'Date': todayStr_(), 'Expected Cash': expected, 'Counted Cash': counted, 'Counted By': user['Name'], 'Status': 'Counted' };
+  if (req.notes) rec['Notes'] = String(req.notes).trim();
+  rec[hL.key] = nextId_(hL, TABLES['Cash Handovers']);
+  insert_(hL, 'Cash Handovers', rec, user);
+  pays.forEach(function (p) { writeRow_(pL, p._row, { 'Handover ID': rec[hL.key], 'Cash Location': 'With owner' }); });
+  log_(user, 'update', 'Payments', ids.join(' '), 'Handed over in ' + rec[hL.key]);
+  return { ok: true, id: rec[hL.key], expected: expected, counted: counted };
+}
+
+/** The owner confirms the cash received from a handover. */
+function confirmHandover_(user, req) {
+  if (user['Role'] !== OWNER) throw new Error('Only the owner can confirm');
+  const L = layout_('Cash Handovers', false);
+  const h = rowsOf_(L).filter(function (r) { return r['Handover ID'] === req.id; })[0];
+  if (!h) throw new Error('Handover not found');
+  const amt = money_(req.amount);
+  writeRow_(L, h._row, { 'Owner Confirmed Amount': amt, 'Confirmed At': nowStr_(), 'Received By': user['Name'], 'Status': 'Closed' });
+  log_(user, 'update', 'Cash Handovers', req.id, 'Confirmed ' + amt);
+  return { ok: true };
 }
 
 /* ------------------------------------------------------------ Website booking requests (no sign-in) */
