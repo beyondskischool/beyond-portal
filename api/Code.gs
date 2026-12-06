@@ -1,8 +1,8 @@
 /**
  * ============================================================
- *  BEYOND PORTAL API  -  VERSION v9  (Dec 6, 2026)
+ *  BEYOND PORTAL API  -  VERSION v10  (Dec 6, 2026)
  *  To check which version is live, open the web app URL in a
- *  browser: it shows {"version":"v9"}. The portal menu shows it too.
+ *  browser: it shows {"version":"v10"}. The portal menu shows it too.
  * ============================================================
  * Beyond Ski School Portal - API (Google Apps Script web app)
  * Rules: columns are found by header title only; every write is under a lock;
@@ -10,7 +10,7 @@
  * The front end calls this with fetch(POST, Content-Type text/plain, JSON body).
  */
 
-const API_VERSION = 'v9';
+const API_VERSION = 'v10';
 
 const CFG = {
   MASTER_ID: '1FyzcgFK5E8Dw-hZk4rCPyN75SiELlUJ6jJBi-5bnAdY',
@@ -125,6 +125,7 @@ function route_(req) {
     case 'addLedger': return withLock_(function () { return addLedger_(user, req); });
     case 'usersList': return usersList_(user);
     case 'saveUser': return withLock_(function () { return saveUser_(user, req); });
+    case 'createCoachLogins': return withLock_(function () { return createCoachLogins_(user); });
     case 'setStatus': return withLock_(function () { return setStatus_(user, req); });
     case 'create': return withLock_(function () { return create_(user, req); });
     case 'update': return withLock_(function () { return update_(user, req); });
@@ -698,7 +699,7 @@ function bookingData_(user, req) {
       return { id: l['Guardian ID'], name: g['Full Name'] || '', phones: [g['Phone 1'], g['Phone 2'], g['Phone 3']].filter(String).map(String), primary: l['Is Primary'] === 'Yes', rel: l['Relationship'] || '' };
     });
     return { id: c['Customer ID'], name: c['Full Name'], level: c['Level'] || '', medical: String(c['Medical Notes'] || c['Allergies'] || c['Medical Conditions'] || '').trim(), phone: String(c['Own Phone'] || ''), guardians: gs,
-      status: c['Status'] || 'Active', type: c['Client Type'] || (gs.length ? 'Child' : 'Adult'), ageGroup: c['Age Group'] || '' };
+      status: c['Status'] || 'Active', type: c['Client Type'] || (gs.length ? 'Child' : 'Adult'), ageGroup: c['Age Group'] || '', dob: String(c['Date of Birth'] || '').slice(0, 10) };
   });
   return { ok: true, version: API_VERSION, types: types, points: points, coaches: coaches, customers: customers };
 }
@@ -1273,7 +1274,36 @@ function saveCoach_(user, req) {
   if (req.id) { update_(user, { table: 'Coaches', id: req.id, changes: f }); return { ok: true, id: req.id }; }
   if (!String(f['Full Name'] || '').trim()) throw new Error('Type the coach name');
   f['Status'] = f['Status'] || 'Active';
-  return { ok: true, id: create_(user, { table: 'Coaches', record: f }).record.id };
+  const id = create_(user, { table: 'Coaches', record: f }).record.id;
+  const login = addCoachLogin_(user, id, f['Full Name']); // every new coach gets a login with a code
+  return { ok: true, id: id, userId: login.id, code: login.code, phone: String(f['Phone'] || '') };
+}
+
+/** Creates a Coach login (with a new 4-digit code) linked to a coach record, unless one exists. */
+function addCoachLogin_(user, coachId, name) {
+  const users = records_('Users');
+  const has = users.filter(function (u) { return u['Coach ID'] === coachId; })[0];
+  if (has) return { id: has['User ID'], code: String(has['Access Code'] || ''), existed: true };
+  const L = layout_('Users', false);
+  const f = { 'Name': String(name).trim(), 'Role': COACH, 'Coach ID': coachId, 'Status': 'Active', 'Access Code': newCode_(users, '') };
+  f[L.key] = nextId_(L, TABLES['Users']);
+  insert_(L, 'Users', f, user);
+  forget_('Users');
+  return { id: f[L.key], code: f['Access Code'] };
+}
+
+/** Owner: gives a login to every active coach who has none yet. */
+function createCoachLogins_(user) {
+  if (user['Role'] !== OWNER) throw new Error('Not allowed');
+  const linked = {};
+  records_('Users').forEach(function (u) { if (u['Coach ID']) linked[u['Coach ID']] = true; });
+  const made = [];
+  records_('Coaches').filter(active_).forEach(function (c) {
+    if (linked[c['Coach ID']]) return;
+    const l = addCoachLogin_(user, c['Coach ID'], c['Full Name']);
+    made.push({ userId: l.id, name: c['Full Name'], code: l.code, phone: String(c['Phone'] || '') });
+  });
+  return { ok: true, made: made };
 }
 
 /** Owner: a payout, deduction, adjustment, cash held or holdback release for a coach. */
@@ -1294,7 +1324,7 @@ function addLedger_(user, req) {
 
 function usersList_(user) {
   if (user['Role'] !== OWNER) throw new Error('Not allowed');
-  const coaches = records_('Coaches').map(function (c) { return { id: c['Coach ID'], name: c['Full Name'] }; });
+  const coaches = records_('Coaches').map(function (c) { return { id: c['Coach ID'], name: c['Full Name'], phone: String(c['Phone'] || ''), status: c['Status'] || 'Active' }; });
   return { ok: true, users: records_('Users').map(function (u) {
     return { id: u['User ID'], name: u['Name'], email: u['Email'] || '', role: u['Role'], coachId: u['Coach ID'] || '', status: u['Status'], code: String(u['Access Code'] || '') };
   }), coaches: coaches };
