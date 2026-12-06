@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BEYOND PORTAL  -  VERSION v8  (Dec 6, 2026). Shown at the bottom of the menu. -->
+<!-- BEYOND PORTAL  -  VERSION v9  (Dec 6, 2026). Shown at the bottom of the menu. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -22,6 +22,7 @@
 :root{--navy:#010f69;--navy2:#0a1a8a;--red:#d40000;--bg:#f3f5fb;--line:#dfe3f1;--ink:#0b1033;--mute:#5a6080;--r:16px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;touch-action:manipulation;overscroll-behavior-y:contain}
+#sbar{position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--navy);z-index:60;pointer-events:none}
 button,.row{touch-action:manipulation}
 body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
 h1,h2,h3,.brand{font-family:Montserrat,Inter,sans-serif;font-weight:800;letter-spacing:.02em}
@@ -95,7 +96,7 @@ main{width:100%;max-width:980px;margin:0 auto;padding:16px 14px 90px}
 
 /* Today */
 .daybar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.daybar .title{flex:1;min-width:0}
+.daybar .title{flex:1;min-width:0;text-align:center}
 .daybar h1{font-size:19px;color:var(--navy);line-height:1.15}
 .daybar small{color:var(--mute);font-size:12px;white-space:nowrap}
 .ibtn{height:40px;min-width:40px;padding:0 12px;border-radius:12px;background:#fff;border:1px solid var(--line);color:var(--navy);font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
@@ -106,8 +107,10 @@ main{width:100%;max-width:980px;margin:0 auto;padding:16px 14px 90px}
 .counts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px}
 .counts div{border-radius:12px;padding:7px 2px;text-align:center;min-width:0;border:1px solid transparent}
 .counts .c-total{background:var(--navy)}.counts .c-total b{color:#fff!important}.counts .c-total span{color:#cdd3f5!important}
-.counts .c-Started{background:#dbe3ff}.counts .c-Arrived{background:#ffefc2}.counts .c-Arrived b,.counts .c-Arrived span{color:#7a5200!important}
-.counts .c-Booked{background:#eceef7}.counts .c-Booked b,.counts .c-Booked span{color:#3b4570!important}.counts .c-Finished{background:#d8f1df}.counts .c-Finished b,.counts .c-Finished span{color:#14663a!important}
+.counts .c-Booked{background:#fff;border:1.5px solid #c5cbe0}.counts .c-Booked b,.counts .c-Booked span{color:#3b4570!important}
+.counts .c-Arrived{background:#ffe7a3}.counts .c-Arrived b,.counts .c-Arrived span{color:#6b4700!important}
+.counts .c-Started{background:#2f55e4}.counts .c-Started b,.counts .c-Started span{color:#fff!important}
+.counts .c-Finished{background:#d4f0dc}.counts .c-Finished b,.counts .c-Finished span{color:#14663a!important}
 .counts b{display:block;font:800 18px Montserrat,sans-serif;color:var(--navy)}
 .counts span{white-space:nowrap;font-size:10.5px!important;color:var(--navy)}
 .counts span{font-size:11px;color:var(--mute);font-weight:600}
@@ -124,13 +127,14 @@ main{width:100%;max-width:980px;margin:0 auto;padding:16px 14px 90px}
 .mid .sub{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .alert{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--red);color:#fff;font:800 12px Montserrat,sans-serif;margin-right:6px;vertical-align:1px}
 .unpaid{color:var(--red);font-weight:700}
-.st{flex:none;min-width:98px;border-radius:12px;padding:7px 10px;text-align:center;font-weight:700;font-size:13px;line-height:1.15}
+.st{flex:none;width:116px;min-height:48px;border-radius:12px;padding:6px 8px;text-align:center;font-weight:700;font-size:13px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid transparent}
 .st small{display:block;font-size:10.5px;font-weight:500;opacity:.8;margin-top:2px}
 button.st:active{transform:scale(.97)}
-.st-Booked{background:#eceef7;color:#3b4570}
-.st-Arrived{background:#ffefc2;color:#7a5200}
-.st-Started{background:#dbe3ff;color:var(--navy)}
-.st-Finished{background:#d8f1df;color:#14663a}
+/* One colour per stage, used everywhere (row buttons, badges, summary boxes) */
+.st-Booked{background:#fff;color:#3b4570;border-color:#c5cbe0!important}
+.st-Arrived{background:#ffe7a3;color:#6b4700}
+.st-Started{background:#2f55e4;color:#fff}
+.st-Finished{background:#d4f0dc;color:#14663a}
 .st-No-show,.st-Cancelled,.st-Rescheduled{background:#fde0e0;color:#a40000}
 .empty{background:#fff;border:1px dashed var(--line);border-radius:var(--r);padding:34px 16px;text-align:center;color:var(--mute)}
 
@@ -266,6 +270,11 @@ select.inp{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 .lbl{font-size:12px;color:var(--mute);font-weight:600;margin:8px 0 4px}
 .hint{font-size:12.5px;color:var(--mute);margin-top:6px}
 .form.searching{padding-bottom:75vh}
+.busy{color:var(--red);font-weight:800;margin-left:4px}
+.results button .busy{font-size:13px}
+.ask{text-align:left}
+.ask p{color:var(--ink)!important;font-size:15px!important;line-height:1.45}
+.ask .two{margin-top:16px}
 .results{margin-top:6px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .results button{display:block;width:100%;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:600}
 .results button:last-child{border-bottom:0}
@@ -325,11 +334,12 @@ select.inp{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 
 <div id="drawer" class="drawer hidden"><div class="panel" id="panel"></div></div>
 <div id="sheetwrap"></div>
+<div id="sbar"></div>
 <div id="toast" class="toast hidden"></div>
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
 
 <script>
-const PORTAL_VERSION = 'v8'; // change on every release
+const PORTAL_VERSION = 'v9'; // change on every release
 const CODE_LEN = 4;
 let API_VERSION = '';
 const API = 'https://script.google.com/macros/s/AKfycbw2LKfTMdHmo34JuK0JkTUz5T8595h-2sIDehZ6qHVcodLRsInwATOYq5E01l0VMioE/exec';
@@ -608,8 +618,8 @@ const Today = {
     if (this.reqCount == null) this.reqCount = Number(store.get('bp_reqcount') || 0);
     $('tReq').innerHTML = this.reqCount ? '<button class="reqbar" data-t="reqs"><b>' + this.reqCount + '</b><span>New website request' + (this.reqCount > 1 ? 's' : '') + '</span>&#8250;</button>' : '';
     $('tCounts').innerHTML = '<div class="c-total"><b>' + this.list.length + '</b><span>Total</span></div>' +
-      '<div class="c-Started"><b>' + c('Started') + '</b><span>In progress</span></div><div class="c-Arrived"><b>' + c('Arrived') + '</b><span>Arrived</span></div>' +
-      '<div class="c-Booked"><b>' + c('Booked') + '</b><span>Booked</span></div><div class="c-Finished"><b>' + c('Finished') + '</b><span>Finished</span></div>';
+      '<div class="c-Booked"><b>' + c('Booked') + '</b><span>Booked</span></div><div class="c-Arrived"><b>' + c('Arrived') + '</b><span>Arrived</span></div>' +
+      '<div class="c-Started"><b>' + c('Started') + '</b><span>In progress</span></div><div class="c-Finished"><b>' + c('Finished') + '</b><span>Finished</span></div>';
     if (!this.list.length) { $('tList').innerHTML = '<div class="empty">' + (loading ? 'Loading…' : 'No sessions on this day.') + '</div>'; return; }
     $('tList').innerHTML = this.list.map(s => {
       const names = s.clients.map(x => esc(x.name)).join(', ') || '—';
@@ -780,7 +790,7 @@ const Today = {
     if (k === 'next') return this.advance(id);
     if (k === 'back') { const p = prevOf(s.status); if (p) { const was = s.status; await this.setStatus(id, p); toast('Back to ' + label(p), 'UNDO', () => this.setStatus(id, was), 6000); } return; }
     if (k === 'reopen') return this.setStatus(id, 'Booked');
-    if (k === 'edit') { const b = D.booking; closeSheet(); PAGE = 'new'; return NewS.mount(String(b.date).slice(0, 10), { editId: id, typeId: b.typeId, start: hhmm(b.start), end: hhmm(b.end), pointId: b.pointId, price: b.price === '' ? '' : String(b.price), priceTouched: true, source: b.source || 'Phone', transport: b.transport, notes: b.notes, clients: D.clients.map(c => ({ id: c.id })), coaches: D.coaches.map(c => c.id) }); }
+    if (k === 'edit') { const b = D.booking; closeSheet(); PAGE = 'new'; return NewS.mount(String(b.date).slice(0, 10), { editId: id, typeId: b.typeId, start: hhmm(b.start), end: hhmm(b.end), pointId: b.pointId, price: b.price === '' ? '' : String(b.price), priceTouched: true, source: b.source || '', transport: b.transport, notes: b.notes, clients: D.clients.map(c => ({ id: c.id })), coaches: D.coaches.map(c => c.id) }); }
     if (k === 'noshow' || k === 'cancel') {
       if (!a.classList.contains('confirm')) { a.classList.add('confirm'); a.textContent = 'Tap again to confirm'; setTimeout(() => { if (a.isConnected) { a.classList.remove('confirm'); a.textContent = k === 'noshow' ? 'Mark as No-show' : 'Cancel session'; } }, 3000); return; }
       return this.setStatus(id, k === 'noshow' ? 'No-show' : 'Cancelled');
@@ -1005,10 +1015,11 @@ const NewS = {
   data: null, f: null,
   blank(date) {
     return { date: date || localDay(), typeId: '', start: '', end: '', pointId: '', clients: [], coaches: [], price: '', priceTouched: false,
-      source: 'Phone', transport: false, notes: '', q: '', adding: null, saving: false, requestId: '', editId: '' };
+      source: '', transport: false, notes: '', q: '', cq: '', adding: null, saving: false, requestId: '', editId: '' };
   },
   mount(date, prefill) {
     this.f = Object.assign(this.blank(date), prefill || {});
+    this.day = jget('bp_day_' + this.f.date); this.loadDay();
     this.endTouched = false; this.lastLen = 60;
     if (prefill && prefill.editId) this.data = jget('bp_booking');
     else if (prefill && prefill.typeId) { this.f.typeId = ''; this.data = jget('bp_booking'); if (this.data) this.pickType(prefill.typeId); }
@@ -1016,6 +1027,67 @@ const NewS = {
     this.pendingType = prefill && prefill.typeId && !this.f.typeId ? prefill.typeId : '';
     this.draw();
     this.refresh();
+  },
+  /* The day's other sessions, to spot clients and coaches already busy at that time. */
+  async loadDay() {
+    const d = this.f.date;
+    try {
+      const j = await api('today', { date: d });
+      store.set('bp_day_' + d, JSON.stringify(j.sessions));
+      if (this.f.date === d) { this.day = j.sessions; if (PAGE === 'new' && !this.f.saving) this.redrawCoaches(); }
+    } catch (e) {}
+  },
+  overlaps() {
+    const f = this.f, a = toMin(f.start), b = toMin(f.end);
+    if (a == null || b == null || b <= a || !Array.isArray(this.day)) return [];
+    return this.day.filter(s => s.id !== f.editId && ['Cancelled', 'No-show', 'Rescheduled'].indexOf(s.status) < 0 &&
+      toMin(s.start) != null && toMin(s.end) != null && a < toMin(s.end) && b > toMin(s.start));
+  },
+  coachBusy(cid) { return this.overlaps().filter(s => s.coaches.some(c => c.id === cid)); },
+  clientBusy(cid) { return this.overlaps().find(s => s.clients.some(c => c.id === cid)); },
+  busyText(list) { return list.map(s => (s.clients.map(c => c.name.split(' ')[0]).join(', ') || 'a session') + ' (' + hhmm(s.start) + '–' + hhmm(s.end) + ')').join(', '); },
+  coachHtml() {
+    const f = this.f, D = this.data;
+    if (!D.coaches.length) return '<div class="hint">No coaches in this season yet.</div>';
+    const picked = f.coaches.map((id, i) => {
+      const c = D.coaches.find(x => x.id === id) || { name: id }, busy = this.coachBusy(id);
+      return '<div class="picked"><div class="nm">' + esc(c.name) + (busy.length ? '<span class="busy">(' + busy.length + ')</span><small>Also with ' + esc(this.busyText(busy)) + '</small>' : '') +
+        '</div><button class="x" data-a="uncoach" data-v="' + i + '" aria-label="Remove">×</button></div>';
+    }).join('');
+    return '<input class="inp" id="nsC" data-in="cq" value="' + esc(f.cq) + '" placeholder="Search coach" autocomplete="off" inputmode="search"><div id="nsCRes"></div>' + picked;
+  },
+  coachResults(show) {
+    const box = $('nsCRes'); if (!box) return;
+    const f = this.f, n = NORM(f.cq).trim();
+    if (!show && !n) { box.innerHTML = ''; return; }
+    const list = this.data.coaches.filter(c => f.coaches.indexOf(c.id) < 0 && (!n || NORM(c.name).indexOf(n) >= 0));
+    box.innerHTML = list.length ? '<div class="results">' + list.map(c => { const busy = this.coachBusy(c.id);
+      return '<button data-a="coachpick" data-v="' + esc(c.id) + '">' + esc(c.name) + (busy.length ? '<span class="busy">(' + busy.length + ')</span><small>With ' + esc(this.busyText(busy)) + '</small>' : '<small>Free at this time</small>') + '</button>'; }).join('') + '</div>'
+      : '<div class="hint">No coach found.</div>';
+  },
+  redrawCoaches() { const box = $('nsCoaches'); if (box) { box.innerHTML = this.coachHtml(); this.bindSearch(); } },
+  /* A yes / no question in a small pop-up. */
+  ask(msg, yes, onYes) {
+    $('sheetwrap').innerHTML = '<div class="modal" id="cmodal"><div class="box ask"><p>' + esc(msg) + '</p><div class="two"><button class="big sec2" id="askNo" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" id="askYes" style="height:48px;font-size:14px">' + esc(yes) + '</button></div></div></div>';
+    $('cmodal').onclick = e => {
+      if (e.target.id === 'askYes') { $('sheetwrap').innerHTML = ''; onYes(); }
+      else if (e.target.id === 'askNo' || e.target.id === 'cmodal') $('sheetwrap').innerHTML = '';
+    };
+  },
+  bindSearch() {
+    const v = $('view');
+    ['nsQ', 'nsC'].forEach(id => {
+      const q = $(id); if (!q) return;
+      q.onfocus = () => {
+        const form = v.querySelector('.form'); form.classList.add('searching');
+        if (id === 'nsC') this.coachResults(true);
+        setTimeout(() => { const top = document.querySelector('.top').offsetHeight + 12; window.scrollTo({ top: q.getBoundingClientRect().top + window.scrollY - top, behavior: 'smooth' }); }, 280);
+      };
+      q.onblur = () => setTimeout(() => {
+        const form = v.querySelector('.form'); if (form && document.activeElement !== q) form.classList.remove('searching');
+        if (id === 'nsC' && document.activeElement !== q && !this.f.cq) this.coachResults(false);
+      }, 350);
+    });
   },
   pickType(id) {
     const f = this.f; f.typeId = id; const t = this.type(); if (!t) { f.typeId = ''; return; }
@@ -1078,13 +1150,14 @@ const NewS = {
     const f = this.f, D = this.data, t = this.type();
     const chip = (on, act, val, label, small) => '<button class="chipb' + (on ? ' on' : '') + '" data-a="' + act + '" data-v="' + esc(val) + '">' + esc(label) + (small ? '<small>' + esc(small) + '</small>' : '') + '</button>';
     /* Per hour first, then the private lessons (one person icon), then the groups (group icon). */
+    const short = x => { if (x.duration === 'Hour') return x.name; const n = x.name.replace(/^private\s+/i, ''); return n.charAt(0).toUpperCase() + n.slice(1); };
     const tchip = x => '<button class="chipb ty' + (f.typeId === x.id ? ' on' : '') + '" data-a="type" data-v="' + esc(x.id) + '">' + (x.format === 'Group' ? ICON_GROUP : ICON_ONE) +
-      '<span>' + esc(x.name) + (x.duration !== 'Hour' && hhmm(x.start) && hhmm(x.end) ? '<small>' + hhmm(x.start) + '–' + hhmm(x.end) + '</small>' : '') + '</span></button>';
+      '<span>' + esc(short(x)) + (x.duration !== 'Hour' && hhmm(x.start) && hhmm(x.end) ? '<small>' + hhmm(x.start) + '–' + hhmm(x.end) + '</small>' : '') + '</span></button>';
     const tg = [D.types.filter(x => x.duration === 'Hour'), D.types.filter(x => x.duration !== 'Hour' && x.format !== 'Group'), D.types.filter(x => x.duration !== 'Hour' && x.format === 'Group')];
-    const types = tg.filter(g => g.length).map(g => '<div class="chips cols2">' + g.map(tchip).join('') + '</div>').join('');
+    const types = '<div class="chips cols2">' + [].concat(...tg).map(tchip).join('') + '</div>';
     const E = f.err || {}, bad = k => E[k] ? ' bad' : '';
     const points = D.points.map(x => chip(f.pointId === x.id, 'point', x.id, x.parent ? x.parent + ' · ' + x.name : x.name)).join('');
-    const coaches = D.coaches.map(x => chip(f.coaches.indexOf(x.id) >= 0, 'coach', x.id, x.name)).join('') || '<div class="hint">No coaches in this season yet.</div>';
+    const coaches = this.coachHtml();
     const picked = f.clients.map((c, i) => {
       if (c.id) { const k = this.custById(c.id) || { name: c.id, guardians: [] }; return '<div class="picked"><div class="nm">' + (k.medical ? '<span class="alert">!</span>' : '') + esc(k.name) + '<small>' + esc([k.level, this.parentLine(k)].filter(Boolean).join(' · ')) + '</small></div><button class="x" data-a="unpick" data-v="' + i + '" aria-label="Remove">×</button></div>'; }
       const n = c.new; return '<div class="picked"><div class="nm">' + esc(n.name) + '<span class="tag">NEW</span><small>' + esc([n.level, n.language, n.parentName, n.phone, n.notes].filter(Boolean).join(' · ')) + '</small></div><button class="x" data-a="unpick" data-v="' + i + '" aria-label="Remove">×</button></div>';
@@ -1125,7 +1198,7 @@ const NewS = {
         (a ? '' : '<input class="inp" id="nsQ" data-in="q" value="' + esc(f.q) + '" placeholder="Search name or parent phone" autocomplete="off" inputmode="search"><div id="nsRes"></div>') +
         picked + sibHtml + addForm +
         (a ? '' : '<button class="linkb" data-a="newclient">+ New client</button>') + '</div>' +
-      '<div class="fsec"><h4>Coaches</h4><div class="chips">' + coaches + '</div></div>' +
+      '<div class="fsec"><h4>Coaches' + (f.coaches.length ? '<span>' + f.coaches.length + '</span>' : '') + '</h4><div id="nsCoaches">' + coaches + '</div></div>' +
       '<div class="fsec"><h4>Price' + (f.priceTouched && t ? '<span><button class="linkb" style="padding:0" data-a="autoprice">Use default</button></span>' : '') + '</h4><div class="money"><span>$</span><input class="inp" type="number" inputmode="decimal" min="0" step="1" data-in="price" value="' + esc(f.price) + '" placeholder="Enter price"></div>' + (priceHint ? '<div class="hint">' + esc(priceHint) + '</div>' : '') + '</div>' +
       '<div class="fsec"><h4>Booked via</h4><div class="chips">' + SOURCES.map(x => chip(f.source === x, 'src', x, x)).join('') + '</div>' +
         '<div class="lbl">Transport</div><div class="chips">' + chip(f.transport, 'transport', '1', 'Transport needed') + '</div>' +
@@ -1136,14 +1209,8 @@ const NewS = {
     v.onclick = e => this.click(e);
     v.oninput = e => this.input(e);
     v.onchange = e => this.change(e);
-    const q = $('nsQ');
-    if (q) {
-      q.onfocus = () => {
-        const form = v.querySelector('.form'); form.classList.add('searching');
-        setTimeout(() => { const top = document.querySelector('.top').offsetHeight + 12; window.scrollTo({ top: q.getBoundingClientRect().top + window.scrollY - top, behavior: 'smooth' }); }, 280);
-      };
-      q.onblur = () => setTimeout(() => { const form = v.querySelector('.form'); if (form && document.activeElement !== q) form.classList.remove('searching'); }, 350);
-    }
+    this.bindSearch();
+    if (f.cq) this.coachResults(true);
   },
   results() {
     const box = $('nsRes'); if (!box) return;
@@ -1158,6 +1225,7 @@ const NewS = {
     if (k === 'start' || k === 'end' || k === 'date') return; // handled on change, so the time picker is not closed while scrolling
     f[k] = val;
     if (k === 'q') return this.results();
+    if (k === 'cq') return this.coachResults(true);
     if (k === 'price') { f.priceTouched = true; return; }
   },
   change(e) {
@@ -1165,7 +1233,7 @@ const NewS = {
     const val = e.target.value, f = this.f;
     f[k] = val;
     if (f.err) { delete f.err[k]; delete f.err.time; if (k === 'date') { e.target.classList.remove('bad'); e.target.closest('.fsec').classList.remove('bad'); } }
-    if (k === 'date') return;
+    if (k === 'date') { this.day = jget('bp_day_' + val); this.loadDay(); this.redrawCoaches(); return; }
     {
       if (k === 'start' && this.type() && this.type().duration === 'Hour') { // keep the same length when the start moves
         const len = this.lastLen || 60, a = toMin(val); if (a != null && !this.endTouched) f.end = fromMin(a + len);
@@ -1186,6 +1254,19 @@ const NewS = {
     if (a === 'type') { this.pickType(val); if (f.err) { delete f.err.type; delete f.err.time; delete f.err.start; delete f.err.end; } }
     else if (a === 'point') f.pointId = f.pointId === val ? '' : val;
     else if (a === 'coach') { const i = f.coaches.indexOf(val); if (i >= 0) f.coaches.splice(i, 1); else f.coaches.push(val); }
+    else if (a === 'pick' && this.clientBusy(val)) {
+      const s = this.clientBusy(val), c = this.custById(val) || { name: '' };
+      $('nsQ') && $('nsQ').blur();
+      return toast(c.name + ' already has a session at ' + hhmm(s.start) + '–' + hhmm(s.end) + ' that day.', null, null, 5000);
+    }
+    else if (a === 'coachpick') {
+      const busy = this.coachBusy(val), c = this.data.coaches.find(x => x.id === val) || { name: '' };
+      const add = () => { f.coaches.push(val); f.cq = ''; this.draw(); };
+      const q = $('nsC'); if (q) q.blur();
+      if (busy.length) return this.ask(c.name + ' already has ' + this.busyText(busy) + ' at this time. Add this session to ' + c.name + ' too?', 'Yes, add ' + c.name, add);
+      return add();
+    }
+    else if (a === 'uncoach') f.coaches.splice(+val, 1);
     else if (a === 'pick') { f.clients.push({ id: val }); f.q = ''; if (f.err) delete f.err.clients; this.autoPrice(); const q = $('nsQ'); if (q) q.blur(); }
     else if (a === 'unpick') { f.clients.splice(+val, 1); this.autoPrice(); }
     else if (a === 'newclient') f.adding = { name: f.q && !/\d{3}/.test(f.q) ? f.q : '', phone: /\d{3}/.test(f.q) ? f.q : '', parentName: '', relationship: '', level: '', medical: '', langs: [], dobD: '', dobM: '', dobY: '' };
@@ -1209,7 +1290,7 @@ const NewS = {
       if (same.length) toast('This phone already belongs to ' + same.map(c => c.name).join(', ') + '. Check it is not the same client.', null, null, 6000);
     }
     else if (a === 'autoprice') { f.priceTouched = false; this.autoPrice(); }
-    else if (a === 'src') f.source = val;
+    else if (a === 'src') f.source = f.source === val ? '' : val;
     else if (a === 'transport') f.transport = !f.transport;
     else if (a === 'save') return this.save();
     else return;
@@ -1226,7 +1307,10 @@ const NewS = {
     if (!f.end) E.end = 1;
     if (f.start && f.end && this.hours() <= 0) { E.end = 1; E.time = 1; }
     if (!f.clients.length) E.clients = 1;
+    const clash = f.clients.filter(c => c.id).map(c => ({ c: this.custById(c.id) || { name: c.id }, s: this.clientBusy(c.id) })).find(x => x.s);
+    if (clash) E.clients = 1;
     f.err = E;
+    if (clash && Object.keys(E).length === 1) { this.draw(); document.querySelector('.fsec.bad').scrollIntoView({ behavior: 'smooth', block: 'center' }); return toast(clash.c.name + ' already has a session at ' + hhmm(clash.s.start) + '–' + hhmm(clash.s.end) + ' that day.', null, null, 5000); }
     if (Object.keys(E).length) {
       this.draw();
       const first = document.querySelector('.fsec.bad, .inp.bad'); if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });

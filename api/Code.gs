@@ -1,8 +1,8 @@
 /**
  * ============================================================
- *  BEYOND PORTAL API  -  VERSION v7  (Dec 6, 2026)
+ *  BEYOND PORTAL API  -  VERSION v8  (Dec 6, 2026)
  *  To check which version is live, open the web app URL in a
- *  browser: it shows {"version":"v7"}. The portal menu shows it too.
+ *  browser: it shows {"version":"v8"}. The portal menu shows it too.
  * ============================================================
  * Beyond Ski School Portal - API (Google Apps Script web app)
  * Rules: columns are found by header title only; every write is under a lock;
@@ -10,7 +10,7 @@
  * The front end calls this with fetch(POST, Content-Type text/plain, JSON body).
  */
 
-const API_VERSION = 'v7';
+const API_VERSION = 'v8';
 
 const CFG = {
   MASTER_ID: '1FyzcgFK5E8Dw-hZk4rCPyN75SiELlUJ6jJBi-5bnAdY',
@@ -703,6 +703,28 @@ function checkBooking_(b) {
   return type;
 }
 
+/** A client cannot be in two sessions that overlap in time (AM and PM on the same day is fine). */
+const NOT_HAPPENING = ['Cancelled', 'No-show', 'Rescheduled'];
+function checkClientClash_(b, exceptSid) {
+  const ids = (b.clients || []).map(function (c) { return c.id; }).filter(String);
+  if (!ids.length) return;
+  const m = function (t) { const x = String(t || '').match(/(\d{1,2}):(\d{2})/); return x ? Number(x[1]) * 60 + Number(x[2]) : null; };
+  const s0 = m(b.start), e0 = m(b.end);
+  const same = {};
+  records_('Sessions').forEach(function (r) {
+    if (String(r['Date']).slice(0, 10) !== b.date || r['Session ID'] === exceptSid || NOT_HAPPENING.indexOf(r['Status']) >= 0) return;
+    const s1 = m(r['Start Time']), e1 = m(r['End Time']);
+    if (s1 === null || e1 === null || !(s0 < e1 && e0 > s1)) return;
+    same[r['Session ID']] = r['Start Time'] + '–' + r['End Time'];
+  });
+  if (!Object.keys(same).length) return;
+  const custs = byId_(records_('Customers'), 'Customer ID');
+  records_('Session Clients').forEach(function (l) {
+    if (l['Status'] === 'Removed' || !same[l['Session ID']] || ids.indexOf(l['Customer ID']) < 0) return;
+    throw new Error(((custs[l['Customer ID']] || {})['Full Name'] || l['Customer ID']) + ' already has a session at ' + same[l['Session ID']] + ' that day.');
+  });
+}
+
 /** Existing clients are checked; new ones are created (with a parent when a parent name is given). Returns [{id, guardian}]. */
 function ensureClients_(user, clients, now) {
   const custs = byId_(records_('Customers'), 'Customer ID');
@@ -792,6 +814,7 @@ function createSession_(user, req) {
   if (OC.indexOf(user['Role']) < 0) throw new Error('Not allowed');
   const b = req.booking || {};
   const type = checkBooking_(b);
+  checkClientClash_(b, '');
   const now = nowStr_();
   const ids = ensureClients_(user, b.clients, now);
   const sL = layout_('Sessions', false);
@@ -820,6 +843,7 @@ function updateSession_(user, req) {
   if (OC.indexOf(user['Role']) < 0) throw new Error('Not allowed');
   const b = req.booking || {}, sid = req.id;
   const type = checkBooking_(b);
+  checkClientClash_(b, sid);
   const sL = layout_('Sessions', false);
   const row = findRow_(sL, sid);
   const now = nowStr_();
