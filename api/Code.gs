@@ -1,8 +1,8 @@
 /**
  * ============================================================
- *  BEYOND PORTAL API  -  VERSION v12  (Dec 7, 2026)
+ *  BEYOND PORTAL API  -  VERSION v13  (Dec 7, 2026)
  *  To check which version is live, open the web app URL in a
- *  browser: it shows {"version":"v12"}. The portal menu shows it too.
+ *  browser: it shows {"version":"v13"}. The portal menu shows it too.
  * ============================================================
  * Beyond Ski School Portal - API (Google Apps Script web app)
  * Rules: columns are found by header title only; every write is under a lock;
@@ -10,7 +10,7 @@
  * The front end calls this with fetch(POST, Content-Type text/plain, JSON body).
  */
 
-const API_VERSION = 'v12';
+const API_VERSION = 'v13';
 
 const CFG = {
   MASTER_ID: '1FyzcgFK5E8Dw-hZk4rCPyN75SiELlUJ6jJBi-5bnAdY',
@@ -34,7 +34,7 @@ const TABLES = {
   'Session Types': { book: 'config', prefix: 'ST', pad: 2, r: ALL, w: ONLY_OWNER },
   'Starting Points': { book: 'config', prefix: 'MP', pad: 2, r: ALL, w: ONLY_OWNER },
   'Levels & Stages': { book: 'config', prefix: 'SG', pad: 2, r: ALL, w: ONLY_OWNER },
-  'Expense Categories': { book: 'config', prefix: 'EX', pad: 2, r: ONLY_OWNER, w: ONLY_OWNER },
+  'Expense Categories': { book: 'config', prefix: 'EX', pad: 2, r: OC, w: ONLY_OWNER },
   'Lists': { book: 'config', readOnly: true, r: ALL, w: NOBODY },
 
   'Customers': { book: 'season', tab: 'Customers', prefix: 'CUS', r: OC, w: OC },
@@ -47,7 +47,7 @@ const TABLES = {
   'Payments': { book: 'season', tab: 'Payments', prefix: 'PAY', r: OC, w: OC },
   'Booking Requests': { book: 'season', tab: 'Requests', prefix: 'REQ', r: OC, w: OC },
   'Cash Handovers': { book: 'season', tab: 'Cash & Expenses', prefix: 'HND', r: OC, w: OC },
-  'Expenses': { book: 'season', tab: 'Cash & Expenses', prefix: 'EXP', r: ONLY_OWNER, w: ONLY_OWNER },
+  'Expenses': { book: 'season', tab: 'Cash & Expenses', prefix: 'EXP', r: ONLY_OWNER, w: ONLY_OWNER }, // the coordinator adds and voids his own through addExpense / voidExpense
   'Coach Ledger': { book: 'season', tab: 'Coach Ledger', prefix: 'LED', r: ONLY_OWNER, w: ONLY_OWNER },
   'Stage History': { book: 'season', tab: 'Client Notes', prefix: 'STG', r: OC, w: OC },
   'Coach Comments': { book: 'season', tab: 'Client Notes', prefix: 'CMT', r: OC, w: OC },
@@ -1022,7 +1022,7 @@ function moveCash_(user, req) {
   if (!pay) throw new Error('Payment not found');
   if (pay['Handover ID']) throw new Error('Already handed to the owner');
   const place = String(req.place || '');
-  if (['With coach', 'With coordinator', 'Other'].indexOf(place) < 0) throw new Error('Pick where the cash is');
+  if (['With coach', 'With coordinator', 'With owner', 'Other'].indexOf(place) < 0) throw new Error('Pick where the cash is');
   const ch = { 'Cash Location': place };
   if (L.headers.indexOf('Cash Location Note') >= 0) ch['Cash Location Note'] = place === 'Other' ? String(req.note || '').trim() : '';
   if (place === 'Other' && !ch['Cash Location Note']) throw new Error('Type where the cash is');
@@ -1518,31 +1518,68 @@ function overview_(user) {
     unpaid: { count: unpaid.length, amount: r2(unpaid.reduce(function (t, s) { return t + s.price - s.paid; }, 0)) }, topCoaches: top };
 }
 
+/* Expenses and coach payouts. The owner sees everything; the coordinator sees only what he entered. */
+const PAID_BY = 'Paid by ';
 function expensesList_(user, req) {
-  onlyOwner_(user);
+  onlyOC_(user);
+  const own = user['Role'] === OWNER;
   const cats = records_('Expense Categories').map(function (c) { return { id: c['Category ID'], name: c['Category Name'], group: c['Group'] || '', active: active_(c) }; });
-  const list = records_('Expenses').map(function (e) {
-    return { id: e['Expense ID'], date: String(e['Date']).slice(0, 10), category: e['Category ID'], description: e['Description'] || '', amount: money_(e['Amount']),
+  const list = records_('Expenses').filter(function (e) { return own || e['Entered By'] === user['Name']; }).map(function (e) {
+    return { id: e['Expense ID'], kind: 'expense', date: String(e['Date']).slice(0, 10), category: e['Category ID'], description: e['Description'] || '', amount: money_(e['Amount']),
       paidTo: e['Paid To'] || '', method: e['Payment Method'] || '', receipt: e['Receipt Link'] || '', by: e['Entered By'] || '', status: e['Status'] || 'Recorded' };
-  }).reverse();
-  return { ok: true, categories: cats, expenses: list };
+  });
+  const coaches = records_('Coaches');
+  const cname = byId_(coaches, 'Coach ID');
+  const payouts = records_('Coach Ledger').filter(function (r) {
+    return r['Entry Type'] === 'Payout' && (own || String(r['Description'] || '').indexOf(PAID_BY + user['Name']) === 0);
+  }).map(function (r) {
+    const d = String(r['Description'] || ''), m = d.match(/^Paid by ([^·]+?)(?: · (\w+))?(?: · (.*))?$/) || [];
+    return { id: r['Entry ID'], kind: 'payout', date: String(r['Date']).slice(0, 10), coachId: r['Coach ID'], paidTo: (cname[r['Coach ID']] || {})['Full Name'] || r['Coach ID'],
+      amount: money_(r['Debit']), by: m[1] || '', method: m[2] || '', description: m[3] || (m.length ? '' : d), status: r['Status'] === 'Voided' ? 'Voided' : 'Recorded' };
+  });
+  const all = list.concat(payouts).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+  // What each active coach is owed now, so whoever pays knows the amount
+  const owed = coaches.filter(active_).map(function (c) {
+    let due = 0; try { due = coachDetail_({ 'Role': OWNER, 'Name': user['Name'] }, { id: c['Coach ID'] }).statement.due; } catch (e) {}
+    return { id: c['Coach ID'], name: c['Full Name'], due: due };
+  });
+  return { ok: true, categories: cats, expenses: all, coaches: owed };
 }
 
 function addExpense_(user, req) {
-  onlyOwner_(user);
+  onlyOC_(user);
   const e = req.expense || {};
   const amt = money_(e.amount);
   if (!(amt > 0)) throw new Error('Type the amount');
-  if (!e.category) throw new Error('Pick a category');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(e.date || ''))) throw new Error('Pick the date');
+  if (e.category === 'PAYOUT') { // a coach payout goes to the coach's ledger (coach pay is already counted in the P&L from the sessions)
+    const c = records_('Coaches').filter(function (x) { return x['Coach ID'] === e.coachId; })[0];
+    if (!c) throw new Error('Pick the coach');
+    const desc = [PAID_BY + user['Name'], e.method || '', String(e.description || '').trim()].filter(Boolean).join(' · ');
+    const r = { 'Coach ID': c['Coach ID'], 'Date': e.date, 'Entry Type': 'Payout', 'Description': desc, 'Debit': amt, 'Status': 'Recorded', 'Visible To Coach': 'Yes' };
+    return { ok: true, id: create_(Object.assign({}, user, { 'Role': OWNER }), { table: 'Coach Ledger', record: r }).record.id };
+  }
+  if (!e.category) throw new Error('Pick a category');
   const r = { 'Date': e.date, 'Category ID': e.category, 'Description': String(e.description || '').trim(), 'Amount': amt, 'Paid To': String(e.paidTo || '').trim(),
     'Payment Method': e.method || '', 'Receipt Link': String(e.receipt || '').trim(), 'Entered By': user['Name'], 'Status': 'Recorded' };
-  return { ok: true, id: create_(user, { table: 'Expenses', record: r }).record.id };
+  return { ok: true, id: create_(Object.assign({}, user, { 'Role': OWNER }), { table: 'Expenses', record: r }).record.id };
 }
 
+/* The owner can void anything; the coordinator only what he entered. */
 function voidExpense_(user, req) {
-  onlyOwner_(user);
-  update_(user, { table: 'Expenses', id: req.id, changes: { 'Status': 'Voided' } });
+  onlyOC_(user);
+  const own = user['Role'] === OWNER;
+  if (String(req.id).indexOf('EXP') === 0) {
+    const e = records_('Expenses').filter(function (x) { return x['Expense ID'] === req.id; })[0];
+    if (!e) throw new Error('Expense not found');
+    if (!own && e['Entered By'] !== user['Name']) throw new Error('You can only void what you entered');
+    update_(Object.assign({}, user, { 'Role': OWNER }), { table: 'Expenses', id: req.id, changes: { 'Status': 'Voided' } });
+  } else {
+    const l = records_('Coach Ledger').filter(function (x) { return x['Entry ID'] === req.id; })[0];
+    if (!l || l['Entry Type'] !== 'Payout') throw new Error('Payout not found');
+    if (!own && String(l['Description'] || '').indexOf(PAID_BY + user['Name']) !== 0) throw new Error('You can only void what you entered');
+    update_(Object.assign({}, user, { 'Role': OWNER }), { table: 'Coach Ledger', id: req.id, changes: { 'Status': 'Voided' } });
+  }
   return { ok: true };
 }
 

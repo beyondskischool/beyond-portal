@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BEYOND PORTAL  -  VERSION v13  (Dec 7, 2026). Shown at the bottom of the menu. -->
+<!-- BEYOND PORTAL  -  VERSION v14  (Dec 7, 2026). Shown at the bottom of the menu. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -272,6 +272,8 @@ button.st:active{transform:scale(.97)}
 .cashrow .info b{display:block;font-size:14px}
 .cashrow .info small{color:var(--mute)}
 .cashrow .amt{font-weight:800;font-size:15px}
+.cashmv{padding:0 0 10px;border-bottom:1px solid var(--line)}.cashmv .mini{width:100%;height:36px}
+.cashrow:has(+ .cashmv){border-bottom:0}
 .total{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:800;color:var(--navy)}
 .total b{font:800 22px Montserrat,sans-serif}
 .diff{font-weight:800;margin-top:8px}
@@ -394,7 +396,7 @@ select.inp{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
 
 <script>
-const PORTAL_VERSION = 'v13'; // change on every release
+const PORTAL_VERSION = 'v14'; // change on every release
 const CODE_LEN = 4;
 let API_VERSION = '';
 const API = 'https://script.google.com/macros/s/AKfycbw2LKfTMdHmo34JuK0JkTUz5T8595h-2sIDehZ6qHVcodLRsInwATOYq5E01l0VMioE/exec';
@@ -489,7 +491,7 @@ document.addEventListener('keydown', e => {
 /* ---------- app frame ---------- */
 let ME = null, SEASON = null, PAGE = 'today';
 const MENU = {
-  Coordinator: [['today', 'Today'], ['new', 'New session'], ['requests', 'Booking requests'], ['cash', 'Cash'], ['customers', 'Customers'], ['coaches', 'Coaches'], ['people', 'Coach codes']],
+  Coordinator: [['today', 'Today'], ['new', 'New session'], ['requests', 'Booking requests'], ['cash', 'Cash'], ['expenses', 'Expenses and coach pay'], ['customers', 'Customers'], ['coaches', 'Coaches'], ['people', 'Coach codes']],
   Owner: [['today', 'Today'], ['new', 'New session'], ['requests', 'Booking requests'], ['cash', 'Cash'], ['customers', 'Customers'], ['overview', 'Overview'], ['expenses', 'Expenses'], ['pl', 'P&L'], ['coaches', 'Coaches'], ['people', 'People and codes'], ['seasons', 'Seasons']],
   Coach: [['mine', 'My sessions'], ['mypay', 'My pay']]
 };
@@ -514,7 +516,7 @@ function renderPage() {
   if (PAGE === 'coaches' && ME.role !== 'Coach') return Coach.mount();
   if (PAGE === 'people' && ME.role !== 'Coach') return Ppl.mount();
   if (PAGE === 'overview' && ME.role === 'Owner') return Ov.mount();
-  if (PAGE === 'expenses' && ME.role === 'Owner') return Exp.mount();
+  if (PAGE === 'expenses' && ME.role !== 'Coach') return Exp.mount();
   if (PAGE === 'pl' && ME.role === 'Owner') return Pl.mount();
   if (PAGE === 'seasons' && ME.role === 'Owner') return Sea.mount();
   if (PAGE === 'golive' && ME.role === 'Owner') return GoLive.mount();
@@ -928,7 +930,8 @@ const Cash = {
     const mine = this.d.cash.filter(x => x.place === 'With coordinator'), coach = this.d.cash.filter(x => x.place === 'With coach'), other = this.d.cash.filter(x => x.place === 'Other');
     const sum = a => Math.round(a.reduce((t, x) => t + x.amount, 0) * 100) / 100;
     const exp = sum(mine), got = this.counted === '' ? null : Number(this.counted), diff = got == null ? null : Math.round((got - exp) * 100) / 100;
-    const gotBtn = x => '<button class="mini" data-c="got" data-id="' + esc(x.id) + '">Got it</button>';
+    const own = ME.role === 'Owner';
+    const gotBtn = x => '<div class="two cashmv"><button class="mini" data-c="got" data-id="' + esc(x.id) + '">' + (own ? 'Hand to coordinator' : 'Hand to me') + '</button><button class="mini" data-c="toowner" data-id="' + esc(x.id) + '">' + (own ? 'Hand to me (owner)' : 'Hand to owner') + '</button></div>';
     let h = head;
     h += '<div class="fsec"><h4>With you<span>' + mine.length + ' payment' + (mine.length === 1 ? '' : 's') + '</span></h4>' +
       (mine.length ? mine.map(x => this.row(x)).join('') : '<div class="hint">No cash with you.</div>') +
@@ -937,8 +940,8 @@ const Cash = {
         '<div class="diff ' + (diff == null ? '' : diff === 0 ? 'good' : 'bad') + '" id="cDiff">' + (diff == null ? '' : diff === 0 ? 'Matches ✓' : (diff < 0 ? 'Short by ' + $$(-diff) : 'Over by ' + $$(diff))) + '</div>' +
         '<div class="lbl">Notes (optional)</div><input class="inp" data-cin="notes" value="' + esc(this.notes) + '">' +
         '<button class="big" data-c="hand" style="width:100%;margin-top:12px"' + (this.busy ? ' disabled' : '') + '>' + (this.busy ? 'Saving…' : 'Hand over to the owner') + '</button>' : '') + '</div>';
-    h += '<div class="fsec"><h4>With coaches<span>' + $$(sum(coach)) + '</span></h4>' + (coach.length ? coach.map(x => this.row(x, gotBtn(x))).join('') + '<div class="hint">Tap “Got it” when the coach gives you the cash.</div>' : '<div class="hint">None.</div>') + '</div>';
-    if (other.length) h += '<div class="fsec"><h4>Elsewhere<span>' + $$(sum(other)) + '</span></h4>' + other.map(x => this.row(x, gotBtn(x))).join('') + '</div>';
+    h += '<div class="fsec"><h4>With coaches<span>' + $$(sum(coach)) + '</span></h4>' + (coach.length ? coach.map(x => this.row(x) + gotBtn(x)).join('') + '<div class="hint">When the coach gives the cash, tap who received it.</div>' : '<div class="hint">None.</div>') + '</div>';
+    if (other.length) h += '<div class="fsec"><h4>Elsewhere<span>' + $$(sum(other)) + '</span></h4>' + other.map(x => this.row(x) + gotBtn(x)).join('') + '</div>';
     const hs = this.d.handovers;
     if (hs.length) h += '<div class="fsec"><h4>Handovers</h4>' + hs.map(x => '<div class="cashrow"><div class="info"><b>' + esc(x.id) + ' · ' + esc(String(x.date).slice(0, 10)) + '</b><small>' +
       esc(['counted ' + $$(x.counted) + ' of ' + $$(x.expected), 'by ' + x.by, x.status === 'Closed' ? 'owner got ' + $$(x.confirmed) : 'waiting for the owner', x.notes].filter(Boolean).join(' · ')) + '</small></div>' +
@@ -969,6 +972,13 @@ const Cash = {
       const x = this.d.cash.find(c => c.id === b.dataset.id); const was = x.place; x.place = 'With coordinator'; this.draw();
       try { await api('moveCash', { id: x.id, place: 'With coordinator' }); store.set('bp_cash', JSON.stringify(this.d)); }
       catch (err) { x.place = was; this.draw(); toast(err.message || 'Could not save'); }
+      return;
+    }
+    if (a === 'toowner') {
+      if (!confirmTap(b, 'Tap again: owner got it')) return;
+      const x = this.d.cash.find(c => c.id === b.dataset.id); const i = this.d.cash.indexOf(x); this.d.cash.splice(i, 1); this.draw();
+      try { await api('moveCash', { id: x.id, place: 'With owner' }); store.set('bp_cash', JSON.stringify(this.d)); toast($$(x.amount) + ' is now with the owner'); }
+      catch (err) { this.d.cash.splice(i, 0, x); this.draw(); toast(err.message || 'Could not save'); }
       return;
     }
     if (a === 'hand') {
@@ -2110,35 +2120,44 @@ const Exp = {
   d: null, form: null, busy: false, month: '', cat: '', pendingForm: false,
   mount() { this.d = jget('bp_exp'); if (this.pendingForm) { this.pendingForm = false; this.form = this.blank(); } else this.form = null; this.draw(); this.load(); },
   openForm() { this.form = this.blank(); this.draw(); },
-  blank() { return { date: localDay(), category: '', amount: '', description: '', paidTo: '', method: 'Cash', receipt: '' }; },
+  blank() { return { date: localDay(), category: '', coachId: '', amount: '', description: '', paidTo: '', method: 'Cash', receipt: '' }; },
   async load() { try { const j = await api('expensesList'); this.d = j; store.set('bp_exp', JSON.stringify(j)); if (PAGE === 'expenses') this.draw(); } catch (e) { if (e.signin) return expired(); toast(e.message); } },
   catName(id) { const c = this.d && this.d.categories.find(x => x.id === id); return c ? c.name : id || '—'; },
+  title(e) { return e.kind === 'payout' ? 'Coach pay · ' + e.paidTo : this.catName(e.category); },
   draw() {
-    let h = '<div class="form"><div class="fhead"><button class="ibtn" data-a="home" aria-label="Back">&#8249;</button><h1>Expenses</h1>' + (this.form ? '' : '<button class="mini" data-a="new">+ Add expense</button>') + '</div>';
+    let h = '<div class="form"><div class="fhead"><button class="ibtn" data-a="home" aria-label="Back">&#8249;</button><h1>Expenses</h1>' + (this.form ? '' : '<button class="mini" data-a="new">+ Add</button>') + '</div>';
     if (!this.d) { $('view').innerHTML = h + SKEL_PAGE + '</div>'; return bindPage(this); }
     if (this.form) {
       const f = this.form;
-      h += '<div class="fsec"><h4>New expense</h4><div class="lbl" style="margin-top:0">Date</div><input class="inp" type="date" data-in="date" value="' + esc(f.date) + '">' +
-        '<div class="lbl">Category</div>' + chipsHtml(this.d.categories.filter(c => c.active).map(c => [c.id, c.name]), f.category, 'cat') +
+      const pay = f.category === 'PAYOUT', co = this.d.coaches || [], sel = co.find(c => c.id === f.coachId);
+      h += '<div class="fsec"><h4>' + (pay ? 'Pay a coach' : 'New expense') + '</h4><div class="lbl" style="margin-top:0">Date</div><input class="inp" type="date" data-in="date" value="' + esc(f.date) + '">' +
+        '<div class="lbl">What for</div>' + chipsHtml([['PAYOUT', '👤 Coach pay']].concat(this.d.categories.filter(c => c.active).map(c => [c.id, c.name])), f.category, 'cat') +
+        (pay ? '<div class="lbl">Coach</div><select class="inp" data-in="coachId"><option value="">Pick the coach</option>' + co.map(c => '<option value="' + esc(c.id) + '"' + (f.coachId === c.id ? ' selected' : '') + '>' + esc(c.name) + (c.due > 0 ? ' · owed ' + $$(c.due) : '') + '</option>').join('') + '</select>' +
+          (sel ? '<div class="hint">' + esc(sel.name) + ' is owed ' + $$(sel.due) + ' right now.</div>' : '') : '') +
         '<div class="lbl">Amount</div><div class="money"><span>$</span><input class="inp" type="number" inputmode="decimal" min="0" data-in="amount" value="' + esc(f.amount) + '"></div>' +
-        fld('Description', 'description', f.description, '', 'e.g. 5 jackets') + fld('Paid to', 'paidTo', f.paidTo) + '<div class="lbl">Paid by</div>' + chipsHtml(METHODS, f.method, 'method') +
-        fld('Receipt link (optional)', 'receipt', f.receipt, 'url', 'Paste a Drive or photo link') + '</div>' +
-        '<div class="savebar"><div class="two"><button class="big sec2" data-a="cancel" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" data-a="save"' + (this.busy ? ' disabled' : '') + '>' + (this.busy ? 'Saving…' : 'Save expense') + '</button></div></div>';
+        fld(pay ? 'Note (optional)' : 'Description', 'description', f.description, '', pay ? 'e.g. week 1' : 'e.g. 5 jackets') + (pay ? '' : fld('Paid to', 'paidTo', f.paidTo)) + '<div class="lbl">Paid by</div>' + chipsHtml(METHODS, f.method, 'method') +
+        (pay ? '' : fld('Receipt link (optional)', 'receipt', f.receipt, 'url', 'Paste a Drive or photo link')) + '</div>' +
+        '<div class="savebar"><div class="two"><button class="big sec2" data-a="cancel" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" data-a="save"' + (this.busy ? ' disabled' : '') + '>' + (this.busy ? 'Saving…' : f.category === 'PAYOUT' ? 'Save coach pay' : 'Save expense') + '</button></div></div>';
     }
     const all = this.d.expenses, months = [...new Set(all.map(e => e.date.slice(0, 7)))].sort().reverse();
-    const shown = all.filter(e => (!this.month || e.date.slice(0, 7) === this.month) && (!this.cat || e.category === this.cat));
+    const shown = all.filter(e => (!this.month || e.date.slice(0, 7) === this.month) && (!this.cat || (this.cat === 'PAYOUT' ? e.kind === 'payout' : e.category === this.cat)));
     const total = shown.filter(e => e.status !== 'Voided').reduce((t, e) => t + e.amount, 0);
     const mName = m => new Date(m + '-01T12:00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
     h += '<div class="chips" style="margin-top:10px">' + [['', 'All']].concat(months.map(m => [m, mName(m)])).map(x => '<button class="chipb' + (this.month === x[0] ? ' on' : '') + '" data-a="month" data-v="' + x[0] + '">' + esc(x[1]) + '</button>').join('') + '</div>' +
-      '<select class="inp" data-in="catf" style="margin-top:8px"><option value="">All categories</option>' + this.d.categories.map(c => '<option value="' + esc(c.id) + '"' + (this.cat === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select>';
-    h += '<div class="fsec"><h4>' + shown.length + ' expense' + (shown.length === 1 ? '' : 's') + '<span>' + $$(total) + '</span></h4>' + (shown.length ? shown.map(e => '<div class="hrow' + (e.status === 'Voided' ? '" style="opacity:.5;text-decoration:line-through' : '') + '"><b>' + esc(this.catName(e.category)) + '</b><span class="r"><b>' + $$(e.amount) + '</b></span><br>' +
-      esc([fullDate(e.date), e.description, e.paidTo ? 'to ' + e.paidTo : '', e.method].filter(Boolean).join(' · ')) + (e.receipt ? ' · <a href="' + esc(e.receipt) + '" target="_blank" rel="noopener">receipt</a>' : '') +
+      '<select class="inp" data-in="catf" style="margin-top:8px"><option value="">All categories</option><option value="PAYOUT"' + (this.cat === 'PAYOUT' ? ' selected' : '') + '>Coach pay</option>' + this.d.categories.map(c => '<option value="' + esc(c.id) + '"' + (this.cat === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select>';
+    h += '<div class="fsec"><h4>' + shown.length + (shown.length === 1 ? ' entry' : ' entries') + '<span>' + $$(total) + '</span></h4>' + (shown.length ? shown.map(e => '<div class="hrow' + (e.status === 'Voided' ? '" style="opacity:.5;text-decoration:line-through' : '') + '"><b>' + esc(this.title(e)) + '</b><span class="r"><b>' + $$(e.amount) + '</b></span><br>' +
+      esc([fullDate(e.date), e.description, e.kind !== 'payout' && e.paidTo ? 'to ' + e.paidTo : '', e.method, ME.role === 'Owner' && e.by ? 'by ' + e.by : ''].filter(Boolean).join(' · ')) + (e.receipt ? ' · <a href="' + esc(e.receipt) + '" target="_blank" rel="noopener">receipt</a>' : '') +
       (e.status !== 'Voided' ? '<div class="linkrow"><button class="mini red" data-a="void" data-v="' + esc(e.id) + '">Void</button></div>' : '') + '</div>').join('') : '<div class="hint">No expenses here yet.</div>') + '</div>';
-    h += '<div class="hint">Coach pay is counted in the P&amp;L from the sessions; you don\'t need to add it here.</div>';
+    h += '<div class="hint">' + (ME.role === 'Owner' ? 'Coach pay here is what was handed to coaches. The P&amp;L already counts coach pay from the sessions, so it isn\'t added twice.' : 'Only what you entered is shown here.') + '</div>';
     $('view').innerHTML = h + '</div>';
     bindPage(this);
   },
-  input(k, v) { if (k === 'catf') { this.cat = v; return this.draw(); } if (this.form) this.form[k] = v; },
+  input(k, v) {
+    if (k === 'catf') { this.cat = v; return this.draw(); }
+    if (!this.form) return;
+    this.form[k] = v;
+    if (k === 'coachId') { const c = (this.d.coaches || []).find(x => x.id === v); if (c && c.due > 0 && !this.form.amount) this.form.amount = c.due; this.draw(); }
+  },
   async click(a, v, b) {
     if (a === 'home') { PAGE = 'today'; return renderPage(); }
     if (a === 'new') return this.openForm();
@@ -2148,10 +2167,11 @@ const Exp = {
     if (a === 'month') { this.month = v; return this.draw(); }
     if (a === 'save') {
       const f = this.form;
-      if (!f.category) return toast('Pick a category');
+      if (!f.category) return toast('Pick what it was for');
+      if (f.category === 'PAYOUT' && !f.coachId) return toast('Pick the coach');
       if (!(Number(f.amount) > 0)) return toast('Type the amount');
       this.busy = true; this.draw();
-      try { await api('addExpense', { expense: f }); this.busy = false; this.form = null; toast('Expense saved'); this.load(); }
+      try { await api('addExpense', { expense: f }); this.busy = false; this.form = null; toast(f.category === 'PAYOUT' ? 'Coach pay saved' : 'Expense saved'); this.load(); }
       catch (e) { if (e.signin) return expired(); this.busy = false; this.draw(); toast(e.message || 'Could not save'); }
       return;
     }
