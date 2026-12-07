@@ -1,8 +1,8 @@
 /**
  * ============================================================
- *  BEYOND PORTAL API  -  VERSION v11  (Dec 7, 2026)
+ *  BEYOND PORTAL API  -  VERSION v12  (Dec 7, 2026)
  *  To check which version is live, open the web app URL in a
- *  browser: it shows {"version":"v11"}. The portal menu shows it too.
+ *  browser: it shows {"version":"v12"}. The portal menu shows it too.
  * ============================================================
  * Beyond Ski School Portal - API (Google Apps Script web app)
  * Rules: columns are found by header title only; every write is under a lock;
@@ -10,10 +10,11 @@
  * The front end calls this with fetch(POST, Content-Type text/plain, JSON body).
  */
 
-const API_VERSION = 'v11';
+const API_VERSION = 'v12';
 
 const CFG = {
   MASTER_ID: '1FyzcgFK5E8Dw-hZk4rCPyN75SiELlUJ6jJBi-5bnAdY',
+  TEMPLATE_ID: '1Vosr3gJ9ts0TOulLBH99BD4NbkLR_lp_XpgbJQ0b2hQ', // season template; new seasons are copies of it
   TOKEN_DAYS: 60,
   TZ: 'Asia/Beirut',
   MAX_BAD_CODES: 10, // wrong codes allowed per 10 minutes, all users together
@@ -126,6 +127,13 @@ function route_(req) {
     case 'usersList': return usersList_(user);
     case 'saveUser': return withLock_(function () { return saveUser_(user, req); });
     case 'createCoachLogins': return withLock_(function () { return createCoachLogins_(user); });
+    case 'overview': return overview_(user);
+    case 'expensesList': return expensesList_(user, req);
+    case 'addExpense': return withLock_(function () { return addExpense_(user, req); });
+    case 'voidExpense': return withLock_(function () { return voidExpense_(user, req); });
+    case 'pl': return pl_(user);
+    case 'seasonsList': return seasonsList_(user);
+    case 'newSeason': return withLock_(function () { return newSeason_(user, req); });
     case 'coachDay': return coachDay_(user, req);
     case 'coachPay': return coachMyPay_(user);
     case 'goLive': return goLive_(user);
@@ -215,10 +223,11 @@ function newCode_(existingUsers, userId) {
 
 /** Owner only. Makes a new 4-digit code for a user, writes it to the master Users table and returns it. */
 function resetCode_(user, req) {
-  if (user['Role'] !== OWNER) throw new Error('Not allowed');
+  if (OC.indexOf(user['Role']) < 0) throw new Error('Not allowed');
   const users = records_('Users');
   const target = users.filter(function (u) { return u['User ID'] === req.userId; })[0];
   if (!target) throw new Error('User not found');
+  if (user['Role'] !== OWNER && target['Role'] !== COACH) throw new Error('The coordinator can only give codes to coaches');
   const code = newCode_(users, target['User ID']);
   writeInternal_('Users', target['User ID'], { 'Access Code': code });
   return { ok: true, userId: target['User ID'], code: code };
@@ -1314,7 +1323,7 @@ function addCoachLogin_(user, coachId, name) {
 
 /** Owner: gives a login to every active coach who has none yet. */
 function createCoachLogins_(user) {
-  if (user['Role'] !== OWNER) throw new Error('Not allowed');
+  if (OC.indexOf(user['Role']) < 0) throw new Error('Not allowed');
   const linked = {};
   records_('Users').forEach(function (u) { if (u['Coach ID']) linked[u['Coach ID']] = true; });
   const made = [];
@@ -1342,18 +1351,24 @@ function addLedger_(user, req) {
 
 /* ------------------------------------------------------------ People and codes (owner) */
 
+/* The owner sees everyone. The coordinator sees and manages coach logins only (to hand coaches their codes). */
 function usersList_(user) {
-  if (user['Role'] !== OWNER) throw new Error('Not allowed');
+  if (OC.indexOf(user['Role']) < 0) throw new Error('Not allowed');
+  const own = user['Role'] === OWNER;
   const coaches = records_('Coaches').map(function (c) { return { id: c['Coach ID'], name: c['Full Name'], phone: String(c['Phone'] || ''), status: c['Status'] || 'Active' }; });
-  return { ok: true, users: records_('Users').map(function (u) {
+  return { ok: true, scope: own ? 'all' : 'coaches', users: records_('Users').filter(function (u) { return own || u['Role'] === COACH; }).map(function (u) {
     return { id: u['User ID'], name: u['Name'], email: u['Email'] || '', role: u['Role'], coachId: u['Coach ID'] || '', status: u['Status'], code: String(u['Access Code'] || '') };
   }), coaches: coaches };
 }
 
 /** Adds a person (with a new 4-digit code) or changes one. */
 function saveUser_(user, req) {
-  if (user['Role'] !== OWNER) throw new Error('Not allowed');
+  if (OC.indexOf(user['Role']) < 0) throw new Error('Not allowed');
   const u = req.user || {};
+  if (user['Role'] !== OWNER) { // coordinator: coach logins only
+    if (u.role !== undefined && u.role !== COACH) throw new Error('The coordinator can only add coach logins');
+    if (req.id) { const t = records_('Users').filter(function (x) { return x['User ID'] === req.id; })[0]; if (!t || t['Role'] !== COACH) throw new Error('The coordinator can only change coach logins'); }
+  }
   const f = {};
   if (u.name !== undefined) f['Name'] = String(u.name).trim();
   if (u.email !== undefined) f['Email'] = String(u.email).trim();
@@ -1451,6 +1466,194 @@ function setActiveSeason_(user, req) {
   forget_('Seasons');
   ['Settings', 'Grades', 'Session Types', 'Starting Points', 'Levels & Stages', 'Expense Categories', 'Lists'].forEach(function (k) { try { if (TABLES[k]) CacheService.getScriptCache().remove('c|' + target['Season Sheet ID'] + '|' + k); } catch (e) {} });
   return { ok: true, active: target['Season Name'] };
+}
+
+/* ------------------------------------------------------------ Owner: overview, expenses, P&L */
+
+function onlyOwner_(user) { if (user['Role'] !== OWNER) throw new Error('Only the owner can see this'); }
+function monthOf_(d) { return String(d || '').slice(0, 7); }
+function weekStart_(dateStr) {
+  const d = new Date(dateStr + 'T12:00:00'); const day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day);
+  return Utilities.formatDate(d, CFG.TZ, 'yyyy-MM-dd');
+}
+
+/** Shared numbers: every session with its price, coach pay and payments. */
+function money_book_() {
+  const sessions = records_('Sessions'), types = byId_(records_('Session Types'), 'Type ID');
+  const pay = {}; records_('Session Coaches').forEach(function (l) { if (l['Status'] !== 'Removed') pay[l['Session ID']] = (pay[l['Session ID']] || 0) + money_(l['Coach Pay']); });
+  const paid = {}; const payments = records_('Payments').filter(function (p) { return p['Status'] === 'Recorded'; });
+  payments.forEach(function (p) { paid[p['Session ID']] = (paid[p['Session ID']] || 0) + money_(p['Amount']); });
+  const list = sessions.map(function (s) {
+    const t = types[s['Session Type ID']] || {};
+    return { id: s['Session ID'], date: String(s['Date']).slice(0, 10), status: s['Status'], type: t['Type Name'] || s['Session Type ID'], format: t['Format'] || '',
+      price: money_(s['Price']), coachPay: pay[s['Session ID']] || 0, paid: paid[s['Session ID']] || 0 };
+  });
+  const expenses = records_('Expenses').filter(function (e) { return e['Status'] !== 'Voided'; }).map(function (e) {
+    return { id: e['Expense ID'], date: String(e['Date']).slice(0, 10), category: e['Category ID'], amount: money_(e['Amount']) };
+  });
+  return { sessions: list, payments: payments, expenses: expenses };
+}
+
+/** Owner dashboard: today, this week, the season so far. */
+function overview_(user) {
+  onlyOwner_(user);
+  const B = money_book_(), today = todayStr_(), wk = weekStart_(today);
+  const done = B.sessions.filter(function (s) { return s.status === 'Finished'; });
+  const live = B.sessions.filter(function (s) { return NOT_HAPPENING.indexOf(s.status) < 0; });
+  const r2 = function (n) { return Math.round(n * 100) / 100; };
+  const sum = function (a, k) { return r2(a.reduce(function (t, x) { return t + x[k]; }, 0)); };
+  const todayS = live.filter(function (s) { return s.date === today; });
+  const weekS = live.filter(function (s) { return s.date >= wk && s.date <= today; });
+  const cashToday = B.payments.filter(function (p) { return String(p['Date and Time']).slice(0, 10) === today; }).reduce(function (t, p) { return t + money_(p['Amount']); }, 0);
+  const cashWeek = B.payments.filter(function (p) { const d = String(p['Date and Time']).slice(0, 10); return d >= wk && d <= today; }).reduce(function (t, p) { return t + money_(p['Amount']); }, 0);
+  const unpaid = done.filter(function (s) { return s.price > s.paid; });
+  const coaches = byId_(records_('Coaches'), 'Coach ID'), cnt = {};
+  records_('Session Coaches').forEach(function (l) { if (l['Status'] === 'Removed') return; const s = done.filter(function (x) { return x.id === l['Session ID']; })[0]; if (s) cnt[l['Coach ID']] = (cnt[l['Coach ID']] || 0) + 1; });
+  const top = Object.keys(cnt).map(function (k) { return { name: (coaches[k] || {})['Full Name'] || k, sessions: cnt[k] }; }).sort(function (a, b) { return b.sessions - a.sessions; }).slice(0, 5);
+  const revenue = sum(done, 'price'), coachPay = sum(done, 'coachPay'), expenses = sum(B.expenses, 'amount');
+  const by = {}; todayS.forEach(function (s) { by[s.status] = (by[s.status] || 0) + 1; });
+  return { ok: true, today: { date: today, sessions: todayS.length, byStatus: by, cash: r2(cashToday) },
+    week: { from: wk, sessions: weekS.length, finished: weekS.filter(function (s) { return s.status === 'Finished'; }).length, revenue: sum(weekS.filter(function (s) { return s.status === 'Finished'; }), 'price'), cash: r2(cashWeek) },
+    season: { sessions: done.length, revenue: revenue, coachPay: coachPay, expenses: expenses, profit: r2(revenue - coachPay - expenses), collected: r2(B.payments.reduce(function (t, p) { return t + money_(p['Amount']); }, 0)) },
+    unpaid: { count: unpaid.length, amount: r2(unpaid.reduce(function (t, s) { return t + s.price - s.paid; }, 0)) }, topCoaches: top };
+}
+
+function expensesList_(user, req) {
+  onlyOwner_(user);
+  const cats = records_('Expense Categories').map(function (c) { return { id: c['Category ID'], name: c['Category Name'], group: c['Group'] || '', active: active_(c) }; });
+  const list = records_('Expenses').map(function (e) {
+    return { id: e['Expense ID'], date: String(e['Date']).slice(0, 10), category: e['Category ID'], description: e['Description'] || '', amount: money_(e['Amount']),
+      paidTo: e['Paid To'] || '', method: e['Payment Method'] || '', receipt: e['Receipt Link'] || '', by: e['Entered By'] || '', status: e['Status'] || 'Recorded' };
+  }).reverse();
+  return { ok: true, categories: cats, expenses: list };
+}
+
+function addExpense_(user, req) {
+  onlyOwner_(user);
+  const e = req.expense || {};
+  const amt = money_(e.amount);
+  if (!(amt > 0)) throw new Error('Type the amount');
+  if (!e.category) throw new Error('Pick a category');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(e.date || ''))) throw new Error('Pick the date');
+  const r = { 'Date': e.date, 'Category ID': e.category, 'Description': String(e.description || '').trim(), 'Amount': amt, 'Paid To': String(e.paidTo || '').trim(),
+    'Payment Method': e.method || '', 'Receipt Link': String(e.receipt || '').trim(), 'Entered By': user['Name'], 'Status': 'Recorded' };
+  return { ok: true, id: create_(user, { table: 'Expenses', record: r }).record.id };
+}
+
+function voidExpense_(user, req) {
+  onlyOwner_(user);
+  update_(user, { table: 'Expenses', id: req.id, changes: { 'Status': 'Voided' } });
+  return { ok: true };
+}
+
+/** P&L by month and for the season. Income = price of finished sessions; coach pay = their pay on those sessions; expenses by category. */
+function pl_(user) {
+  onlyOwner_(user);
+  const B = money_book_();
+  const cats = byId_(records_('Expense Categories'), 'Category ID');
+  const months = {};
+  const M = function (m) { return months[m] || (months[m] = { month: m, income: {}, incomeTotal: 0, coachPay: 0, expenses: {}, expensesTotal: 0, sessions: 0 }); };
+  B.sessions.filter(function (s) { return s.status === 'Finished'; }).forEach(function (s) {
+    const m = M(monthOf_(s.date)); m.income[s.type] = (m.income[s.type] || 0) + s.price; m.incomeTotal += s.price; m.coachPay += s.coachPay; m.sessions++;
+  });
+  B.expenses.forEach(function (e) {
+    const name = (cats[e.category] || {})['Category Name'] || e.category || 'Other';
+    const m = M(monthOf_(e.date)); m.expenses[name] = (m.expenses[name] || 0) + e.amount; m.expensesTotal += e.amount;
+  });
+  const r2 = function (n) { return Math.round(n * 100) / 100; };
+  const list = Object.keys(months).sort().map(function (k) {
+    const m = months[k]; Object.keys(m.income).forEach(function (x) { m.income[x] = r2(m.income[x]); }); Object.keys(m.expenses).forEach(function (x) { m.expenses[x] = r2(m.expenses[x]); });
+    m.incomeTotal = r2(m.incomeTotal); m.coachPay = r2(m.coachPay); m.expensesTotal = r2(m.expensesTotal); m.profit = r2(m.incomeTotal - m.coachPay - m.expensesTotal); return m;
+  });
+  const season = { month: 'Season', income: {}, incomeTotal: 0, coachPay: 0, expenses: {}, expensesTotal: 0, sessions: 0 };
+  list.forEach(function (m) {
+    Object.keys(m.income).forEach(function (x) { season.income[x] = r2((season.income[x] || 0) + m.income[x]); });
+    Object.keys(m.expenses).forEach(function (x) { season.expenses[x] = r2((season.expenses[x] || 0) + m.expenses[x]); });
+    season.incomeTotal += m.incomeTotal; season.coachPay += m.coachPay; season.expensesTotal += m.expensesTotal; season.sessions += m.sessions;
+  });
+  season.incomeTotal = r2(season.incomeTotal); season.coachPay = r2(season.coachPay); season.expensesTotal = r2(season.expensesTotal); season.profit = r2(season.incomeTotal - season.coachPay - season.expensesTotal);
+  const unpaid = r2(B.sessions.filter(function (s) { return s.status === 'Finished' && s.price > s.paid; }).reduce(function (t, s) { return t + s.price - s.paid; }, 0));
+  return { ok: true, months: list, season: season, unpaid: unpaid, season_name: (seasonInfo_() || {}).name || '' };
+}
+
+/* ------------------------------------------------------------ Owner: seasons */
+
+function seasonsList_(user) {
+  onlyOwner_(user);
+  return { ok: true, seasons: records_('Seasons').map(function (s) {
+    return { id: s['Season ID'], name: s['Season Name'], start: String(s['Start Date'] || '').slice(0, 10), end: String(s['End Date'] || '').slice(0, 10), status: s['Status'],
+      sheetId: s['Season Sheet ID'] || '', url: s['Season Sheet URL'] || '', copiedFrom: s['Copied From Season ID'] || '', created: s['Created At'] || '' };
+  }) };
+}
+
+/** Run once from the Apps Script editor after pasting v12: lets the API copy the season template in Google Drive. */
+function authorizeDrive() { Logger.log('Drive access OK: ' + DriveApp.getFileById(CFG.TEMPLATE_ID).getName()); }
+
+/** New season: a copy of the season template, filled from a previous season with what the owner picked
+    (settings and prices, coaches, customers with their parents). */
+function newSeason_(user, req) {
+  onlyOwner_(user);
+  const name = String(req.name || '').trim();
+  if (!name) throw new Error('Type the season name (e.g. 2027-28)');
+  const seasons = records_('Seasons');
+  const sid = 'SEA-' + name.replace(/[^A-Za-z0-9-]/g, '');
+  if (seasons.some(function (s) { return s['Season ID'] === sid || s['Season Name'] === name; })) throw new Error('A season with this name already exists');
+  const from = req.copyFrom ? seasons.filter(function (s) { return s['Season ID'] === req.copyFrom; })[0] : null;
+  if (req.copyFrom && (!from || !from['Season Sheet ID'])) throw new Error('The season to copy from has no sheet');
+  const copy = req.copy || {};
+
+  const tpl = DriveApp.getFileById(CFG.TEMPLATE_ID);
+  const parents = tpl.getParents();
+  const file = parents.hasNext() ? tpl.makeCopy('Beyond Season ' + name, parents.next()) : tpl.makeCopy('Beyond Season ' + name);
+  const dst = SpreadsheetApp.openById(file.getId());
+  const src = from ? SpreadsheetApp.openById(from['Season Sheet ID']) : SpreadsheetApp.openById(CFG.MASTER_ID);
+
+  // Settings tables: from the previous season, or from the master defaults
+  const settingTables = ['Settings', 'Grades', 'Session Types', 'Starting Points', 'Levels & Stages', 'Expense Categories', 'Lists'];
+  const groups = [];
+  if (copy.settings !== false) settingTables.forEach(function (t) { groups.push({ table: t, srcTab: from ? 'Settings' : 'Defaults', dstTab: 'Settings' }); });
+  if (from && copy.coaches) groups.push({ table: 'Coaches', srcTab: 'Coaches', dstTab: 'Coaches' });
+  if (from && copy.customers) ['Customers', 'Guardians', 'Customer Guardians'].forEach(function (t) { groups.push({ table: t, srcTab: TABLES[t].tab, dstTab: TABLES[t].tab }); });
+  const copied = {};
+  groups.forEach(function (g) {
+    const n = copyTable_(src.getSheetByName(g.srcTab), dst.getSheetByName(g.dstTab), g.table);
+    copied[g.table] = n;
+  });
+
+  // Register the season in the master (Planned until the owner makes it active)
+  const L = layout_('Seasons', false);
+  const rec = { 'Season ID': sid, 'Season Name': name, 'Season Sheet ID': file.getId(), 'Season Sheet URL': dst.getUrl(), 'Status': 'Planned', 'Created At': nowStr_() };
+  if (from) rec['Copied From Season ID'] = from['Season ID'];
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(req.start || ''))) rec['Start Date'] = req.start;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(req.end || ''))) rec['End Date'] = req.end;
+  Object.keys(rec).forEach(function (k) { if (L.headers.indexOf(k) < 0) delete rec[k]; });
+  insert_(L, 'Seasons', rec, user);
+  forget_('Seasons');
+  return { ok: true, id: sid, url: dst.getUrl(), copied: copied };
+}
+
+/** Copies the data rows of one table between two sheets, matching columns by header. Formula columns in the new sheet are left alone. */
+function copyTable_(srcSh, dstSh, title) {
+  if (!srcSh || !dstSh) return 0;
+  const find = function (sh) {
+    const v = sh.getDataRange().getValues(); const t = v[0] || [], h = v[1] || [];
+    const c0 = t.indexOf(title); if (c0 < 0) return null;
+    let c1 = c0; while (c1 + 1 < h.length && String(h[c1 + 1]).trim() !== '') c1++;
+    return { c0: c0, headers: h.slice(c0, c1 + 1).map(String), values: v };
+  };
+  const S = find(srcSh), D = find(dstSh);
+  if (!S || !D) return 0;
+  const rows = S.values.slice(2).filter(function (r) { return r[S.c0] !== '' && r[S.c0] !== null; });
+  if (!rows.length) return 0;
+  const need = rows.length + 2;
+  if (dstSh.getMaxRows() < need) dstSh.insertRowsAfter(dstSh.getMaxRows(), need - dstSh.getMaxRows() + 50);
+  const f = dstSh.getRange(3, D.c0 + 1, 1, D.headers.length).getFormulas()[0];
+  D.headers.forEach(function (h, j) {
+    const si = S.headers.indexOf(h);
+    if (si < 0 || f[j] || (FORMULA_COLS[title] || []).indexOf(h) >= 0) return;
+    dstSh.getRange(3, D.c0 + 1 + j, rows.length, 1).setValues(rows.map(function (r) { return [r[S.c0 + si] === null ? '' : r[S.c0 + si]]; }));
+  });
+  return rows.length;
 }
 
 /* ------------------------------------------------------------ Website booking requests (no sign-in) */

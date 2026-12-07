@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BEYOND PORTAL  -  VERSION v12  (Dec 7, 2026). Shown at the bottom of the menu. -->
+<!-- BEYOND PORTAL  -  VERSION v13  (Dec 7, 2026). Shown at the bottom of the menu. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -394,7 +394,7 @@ select.inp{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
 
 <script>
-const PORTAL_VERSION = 'v12'; // change on every release
+const PORTAL_VERSION = 'v13'; // change on every release
 const CODE_LEN = 4;
 let API_VERSION = '';
 const API = 'https://script.google.com/macros/s/AKfycbw2LKfTMdHmo34JuK0JkTUz5T8595h-2sIDehZ6qHVcodLRsInwATOYq5E01l0VMioE/exec';
@@ -489,11 +489,11 @@ document.addEventListener('keydown', e => {
 /* ---------- app frame ---------- */
 let ME = null, SEASON = null, PAGE = 'today';
 const MENU = {
-  Coordinator: [['today', 'Today'], ['new', 'New session'], ['requests', 'Booking requests'], ['cash', 'Cash'], ['customers', 'Customers'], ['coaches', 'Coaches']],
-  Owner: [['today', 'Today'], ['new', 'New session'], ['requests', 'Booking requests'], ['cash', 'Cash'], ['customers', 'Customers'], ['overview', 'Overview'], ['expenses', 'Expenses'], ['pl', 'P&L'], ['coaches', 'Coaches'], ['people', 'People and codes'], ['seasons', 'Seasons'], ['golive', 'Go-live checklist']],
+  Coordinator: [['today', 'Today'], ['new', 'New session'], ['requests', 'Booking requests'], ['cash', 'Cash'], ['customers', 'Customers'], ['coaches', 'Coaches'], ['people', 'Coach codes']],
+  Owner: [['today', 'Today'], ['new', 'New session'], ['requests', 'Booking requests'], ['cash', 'Cash'], ['customers', 'Customers'], ['overview', 'Overview'], ['expenses', 'Expenses'], ['pl', 'P&L'], ['coaches', 'Coaches'], ['people', 'People and codes'], ['seasons', 'Seasons']],
   Coach: [['mine', 'My sessions'], ['mypay', 'My pay']]
 };
-const BUILT = ['today', 'new', 'requests', 'cash', 'customers', 'coaches', 'people', 'mine', 'mypay', 'golive'];
+const BUILT = ['today', 'new', 'requests', 'cash', 'customers', 'coaches', 'people', 'mine', 'mypay', 'golive', 'overview', 'expenses', 'pl', 'seasons'];
 function setTopHeight() { const t = document.querySelector('.top'); if (t && t.offsetHeight) document.documentElement.style.setProperty('--toph', t.offsetHeight + 'px'); }
 window.addEventListener('resize', setTopHeight);
 function showApp(user, season) {
@@ -512,7 +512,11 @@ function renderPage() {
   if (PAGE === 'cash' && ME.role !== 'Coach') return Cash.mount();
   if (PAGE === 'customers' && ME.role !== 'Coach') return Cust.mount();
   if (PAGE === 'coaches' && ME.role !== 'Coach') return Coach.mount();
-  if (PAGE === 'people' && ME.role === 'Owner') return Ppl.mount();
+  if (PAGE === 'people' && ME.role !== 'Coach') return Ppl.mount();
+  if (PAGE === 'overview' && ME.role === 'Owner') return Ov.mount();
+  if (PAGE === 'expenses' && ME.role === 'Owner') return Exp.mount();
+  if (PAGE === 'pl' && ME.role === 'Owner') return Pl.mount();
+  if (PAGE === 'seasons' && ME.role === 'Owner') return Sea.mount();
   if (PAGE === 'golive' && ME.role === 'Owner') return GoLive.mount();
   if (PAGE === 'mine' && ME.role === 'Coach') return Mine.mount();
   if (PAGE === 'mypay' && ME.role === 'Coach') return MyPay.mount();
@@ -1832,7 +1836,8 @@ const Ppl = {
     catch (e) { if (e.signin) return expired(); toast(e.message); }
   },
   draw() {
-    let h = '<div class="form"><div class="fhead"><button class="ibtn" data-a="home" aria-label="Back">&#8249;</button><h1>People and codes</h1><button class="mini" data-a="new">+ Add person</button></div>';
+    const own = ME.role === 'Owner';
+    let h = '<div class="form"><div class="fhead"><button class="ibtn" data-a="home" aria-label="Back">&#8249;</button><h1>' + (own ? 'People and codes' : 'Coach codes') + '</h1><button class="mini" data-a="new">+ ' + (own ? 'Add person' : 'Add coach login') + '</button></div>';
     if (this.form && this.form.isNew) h += this.formHtml();
     if (!this.users) h += '<div class="empty">Loading…</div>';
     else h += '<div class="plist">' + this.users.map(u => (this.form && this.form.id === u.id ? '<div style="padding:10px">' + this.formHtml() + '</div>' :
@@ -1847,7 +1852,7 @@ const Ppl = {
   },
   formHtml() {
     const f = this.form;
-    return '<div class="payform" style="margin-top:6px">' + fld('Name', 'name', f.name) + '<div class="lbl">Role</div>' + chipsHtml(['Coordinator', 'Coach', 'Owner'], f.role, 'role') +
+    return '<div class="payform" style="margin-top:6px">' + fld('Name', 'name', f.name) + (ME.role === 'Owner' ? '<div class="lbl">Role</div>' + chipsHtml(['Coach', 'Coordinator', 'Owner'], f.role, 'role') : '') +
       (f.role === 'Coach' ? '<div class="lbl">Coach record</div><select class="inp" data-in="coachId"><option value="">Pick the coach</option>' + this.coaches.map(c => '<option value="' + esc(c.id) + '"' + (f.coachId === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select>' : '') +
       fld('Email (optional)', 'email', f.email, 'email') + (f.isNew ? '' : '<div class="lbl">Status</div>' + chipsHtml([['Active', 'Active'], ['Inactive', 'Switched off']], f.status, 'status') +
       '<div class="linkrow"><button class="mini red" data-a="reset">New code</button></div>') +
@@ -2064,11 +2069,174 @@ const GoLive = {
       return NewS.ask('Make ' + s.name + ' the active season? The portal will start using its sheet right away. ' + cur + ' will be closed (its data stays in its own sheet).', 'Yes, make ' + s.name + ' active', async () => {
         try {
           await api('setActiveSeason', { id: v });
-          Object.keys(localStorage).filter(k => /^bp_(day_|mine_|booking|cust|coaches|cash|reqs|mypay)/.test(k)).forEach(k => localStorage.removeItem(k)); // old season's copies
+          clearSeasonCopies();
           toast(s.name + ' is now the active season');
           const j = await api('me'); SEASON = j.season; store.set('bp_me', JSON.stringify({ user: j.user, season: j.season, v: j.version })); this.load();
         } catch (e) { toast(e.message || 'Could not switch'); }
       });
+    }
+  }
+};
+
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+/* The old season's saved copies on this phone. */
+function clearSeasonCopies() { Object.keys(localStorage).filter(k => /^bp_(day_|mine_|booking|cust|coaches|cash|reqs|mypay|ov|exp|pl)/.test(k)).forEach(k => localStorage.removeItem(k)); }
+
+/* ---------- Owner: overview ---------- */
+const Ov = {
+  d: null,
+  mount() { this.d = jget('bp_ov'); this.draw(); this.load(); },
+  async load() { try { const j = await api('overview'); this.d = j; store.set('bp_ov', JSON.stringify(j)); if (PAGE === 'overview') this.draw(); } catch (e) { if (e.signin) return expired(); toast(e.message); } },
+  draw() {
+    let h = '<div class="form"><div class="fhead"><button class="ibtn" data-a="home" aria-label="Back">&#8249;</button><h1>Overview</h1><button class="mini" data-a="go" data-v="expenses">+ Expense</button></div>';
+    if (!this.d) { $('view').innerHTML = h + SKEL_PAGE + '</div>'; return bindPage(this); }
+    const D = this.d, B = D.today.byStatus || {};
+    h += '<div class="fsec"><h4>Today</h4><div class="tiles"><div><b>' + D.today.sessions + '</b><span>Sessions</span></div><div><b>' + ((B.Started || 0) + (B.Arrived || 0)) + '</b><span>On the slope</span></div><div class="grn"><b>' + $$(D.today.cash) + '</b><span>Collected</span></div></div></div>';
+    h += '<div class="fsec"><h4>This week<span>since ' + esc(fullDate(D.week.from)) + '</span></h4><div class="tiles"><div><b>' + D.week.sessions + '</b><span>Sessions</span></div><div><b>' + $$(D.week.revenue) + '</b><span>Earned</span></div><div class="grn"><b>' + $$(D.week.cash) + '</b><span>Collected</span></div></div></div>';
+    h += '<div class="fsec"><h4>Season so far<span>' + plural(D.season.sessions, 'session') + '</span></h4><div class="tiles"><div><b>' + $$(D.season.revenue) + '</b><span>Income</span></div><div><b>' + $$(D.season.coachPay + D.season.expenses) + '</b><span>Costs</span></div><div class="' + (D.season.profit >= 0 ? 'grn' : 'red') + '"><b>' + $$(D.season.profit) + '</b><span>Profit</span></div></div>' +
+      '<dl class="kv" style="margin-top:10px"><dt>Coach pay</dt><dd>' + $$(D.season.coachPay) + '</dd><dt>Expenses</dt><dd>' + $$(D.season.expenses) + '</dd><dt>Cash collected</dt><dd>' + $$(D.season.collected) + '</dd></dl>' +
+      '<button class="linkb" data-a="go" data-v="pl">See the full P&amp;L &#8250;</button></div>';
+    h += '<div class="fsec"><h4>Unpaid</h4>' + (D.unpaid.count ? '<div class="tiles" style="grid-template-columns:1fr 1fr"><div class="red"><b>' + D.unpaid.count + '</b><span>Finished, not fully paid</span></div><div class="red"><b>' + $$(D.unpaid.amount) + '</b><span>To collect</span></div></div>' : '<div class="hint" style="margin-top:0">Everything finished is paid ✓</div>') + '</div>';
+    if (D.topCoaches.length) h += '<div class="fsec"><h4>Busiest coaches</h4>' + D.topCoaches.map((c, i) => '<div class="hrow"><b>' + (i + 1) + '. ' + esc(c.name) + '</b><span class="r">' + plural(c.sessions, 'session') + '</span></div>').join('') + '</div>';
+    $('view').innerHTML = h + '</div>';
+    bindPage(this);
+  },
+  click(a, v) { if (a === 'home') { PAGE = 'today'; return renderPage(); } if (a === 'go') { if (v === 'expenses') Exp.pendingForm = true; PAGE = v; renderPage(); } }
+};
+
+/* ---------- Owner: expenses ---------- */
+const METHODS = ['Cash', 'Whish', 'Bank', 'Card', 'Other'];
+const Exp = {
+  d: null, form: null, busy: false, month: '', cat: '', pendingForm: false,
+  mount() { this.d = jget('bp_exp'); if (this.pendingForm) { this.pendingForm = false; this.form = this.blank(); } else this.form = null; this.draw(); this.load(); },
+  openForm() { this.form = this.blank(); this.draw(); },
+  blank() { return { date: localDay(), category: '', amount: '', description: '', paidTo: '', method: 'Cash', receipt: '' }; },
+  async load() { try { const j = await api('expensesList'); this.d = j; store.set('bp_exp', JSON.stringify(j)); if (PAGE === 'expenses') this.draw(); } catch (e) { if (e.signin) return expired(); toast(e.message); } },
+  catName(id) { const c = this.d && this.d.categories.find(x => x.id === id); return c ? c.name : id || '—'; },
+  draw() {
+    let h = '<div class="form"><div class="fhead"><button class="ibtn" data-a="home" aria-label="Back">&#8249;</button><h1>Expenses</h1>' + (this.form ? '' : '<button class="mini" data-a="new">+ Add expense</button>') + '</div>';
+    if (!this.d) { $('view').innerHTML = h + SKEL_PAGE + '</div>'; return bindPage(this); }
+    if (this.form) {
+      const f = this.form;
+      h += '<div class="fsec"><h4>New expense</h4><div class="lbl" style="margin-top:0">Date</div><input class="inp" type="date" data-in="date" value="' + esc(f.date) + '">' +
+        '<div class="lbl">Category</div>' + chipsHtml(this.d.categories.filter(c => c.active).map(c => [c.id, c.name]), f.category, 'cat') +
+        '<div class="lbl">Amount</div><div class="money"><span>$</span><input class="inp" type="number" inputmode="decimal" min="0" data-in="amount" value="' + esc(f.amount) + '"></div>' +
+        fld('Description', 'description', f.description, '', 'e.g. 5 jackets') + fld('Paid to', 'paidTo', f.paidTo) + '<div class="lbl">Paid by</div>' + chipsHtml(METHODS, f.method, 'method') +
+        fld('Receipt link (optional)', 'receipt', f.receipt, 'url', 'Paste a Drive or photo link') + '</div>' +
+        '<div class="savebar"><div class="two"><button class="big sec2" data-a="cancel" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" data-a="save"' + (this.busy ? ' disabled' : '') + '>' + (this.busy ? 'Saving…' : 'Save expense') + '</button></div></div>';
+    }
+    const all = this.d.expenses, months = [...new Set(all.map(e => e.date.slice(0, 7)))].sort().reverse();
+    const shown = all.filter(e => (!this.month || e.date.slice(0, 7) === this.month) && (!this.cat || e.category === this.cat));
+    const total = shown.filter(e => e.status !== 'Voided').reduce((t, e) => t + e.amount, 0);
+    const mName = m => new Date(m + '-01T12:00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+    h += '<div class="chips" style="margin-top:10px">' + [['', 'All']].concat(months.map(m => [m, mName(m)])).map(x => '<button class="chipb' + (this.month === x[0] ? ' on' : '') + '" data-a="month" data-v="' + x[0] + '">' + esc(x[1]) + '</button>').join('') + '</div>' +
+      '<select class="inp" data-in="catf" style="margin-top:8px"><option value="">All categories</option>' + this.d.categories.map(c => '<option value="' + esc(c.id) + '"' + (this.cat === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select>';
+    h += '<div class="fsec"><h4>' + shown.length + ' expense' + (shown.length === 1 ? '' : 's') + '<span>' + $$(total) + '</span></h4>' + (shown.length ? shown.map(e => '<div class="hrow' + (e.status === 'Voided' ? '" style="opacity:.5;text-decoration:line-through' : '') + '"><b>' + esc(this.catName(e.category)) + '</b><span class="r"><b>' + $$(e.amount) + '</b></span><br>' +
+      esc([fullDate(e.date), e.description, e.paidTo ? 'to ' + e.paidTo : '', e.method].filter(Boolean).join(' · ')) + (e.receipt ? ' · <a href="' + esc(e.receipt) + '" target="_blank" rel="noopener">receipt</a>' : '') +
+      (e.status !== 'Voided' ? '<div class="linkrow"><button class="mini red" data-a="void" data-v="' + esc(e.id) + '">Void</button></div>' : '') + '</div>').join('') : '<div class="hint">No expenses here yet.</div>') + '</div>';
+    h += '<div class="hint">Coach pay is counted in the P&amp;L from the sessions; you don\'t need to add it here.</div>';
+    $('view').innerHTML = h + '</div>';
+    bindPage(this);
+  },
+  input(k, v) { if (k === 'catf') { this.cat = v; return this.draw(); } if (this.form) this.form[k] = v; },
+  async click(a, v, b) {
+    if (a === 'home') { PAGE = 'today'; return renderPage(); }
+    if (a === 'new') return this.openForm();
+    if (a === 'cancel') { this.form = null; return this.draw(); }
+    if (a === 'cat') { this.form.category = v; return this.draw(); }
+    if (a === 'method') { this.form.method = v; return this.draw(); }
+    if (a === 'month') { this.month = v; return this.draw(); }
+    if (a === 'save') {
+      const f = this.form;
+      if (!f.category) return toast('Pick a category');
+      if (!(Number(f.amount) > 0)) return toast('Type the amount');
+      this.busy = true; this.draw();
+      try { await api('addExpense', { expense: f }); this.busy = false; this.form = null; toast('Expense saved'); this.load(); }
+      catch (e) { if (e.signin) return expired(); this.busy = false; this.draw(); toast(e.message || 'Could not save'); }
+      return;
+    }
+    if (a === 'void') {
+      if (!confirmTap(b, 'Tap to void')) return;
+      try { await api('voidExpense', { id: v }); toast('Expense voided'); this.load(); } catch (e) { toast(e.message); }
+    }
+  }
+};
+
+/* ---------- Owner: P&L ---------- */
+const Pl = {
+  d: null, view: 'Season',
+  mount() { this.d = jget('bp_pl'); this.draw(); this.load(); },
+  async load() { try { const j = await api('pl'); this.d = j; store.set('bp_pl', JSON.stringify(j)); if (PAGE === 'pl') this.draw(); } catch (e) { if (e.signin) return expired(); toast(e.message); } },
+  draw() {
+    let h = '<div class="form"><div class="fhead"><button class="ibtn" data-a="home" aria-label="Back">&#8249;</button><h1>P&amp;L</h1></div>';
+    if (!this.d) { $('view').innerHTML = h + SKEL_PAGE + '</div>'; return bindPage(this); }
+    const D = this.d, mName = m => new Date(m + '-01T12:00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+    h += '<div class="chips">' + [['Season', 'Season ' + (D.season_name || '')]].concat(D.months.map(m => [m.month, mName(m.month)])).map(x => '<button class="chipb' + (this.view === x[0] ? ' on' : '') + '" data-a="view" data-v="' + esc(x[0]) + '">' + esc(x[1]) + '</button>').join('') + '</div>';
+    const M = this.view === 'Season' ? D.season : (D.months.find(m => m.month === this.view) || D.season);
+    const line = (l, v, cls) => '<div class="hrow' + (cls ? ' ' + cls : '') + '"><span>' + esc(l) + '</span><span class="r">' + $$(v) + '</span></div>';
+    h += '<div class="fsec"><h4>Income<span>' + plural(M.sessions, 'session') + '</span></h4>' + (Object.keys(M.income).length ? Object.keys(M.income).sort().map(k => line(k, M.income[k])).join('') : '<div class="hint">No finished sessions.</div>') +
+      '<div class="total"><span>Total income</span><b>' + $$(M.incomeTotal) + '</b></div></div>';
+    h += '<div class="fsec"><h4>Costs</h4>' + line('Coach pay', M.coachPay) + Object.keys(M.expenses).sort().map(k => line(k, M.expenses[k])).join('') +
+      '<div class="total"><span>Total costs</span><b>' + $$(M.coachPay + M.expensesTotal) + '</b></div></div>';
+    h += '<div class="fsec"><div class="total" style="margin-top:0"><span>Profit</span><b style="color:' + (M.profit >= 0 ? '#14663a' : 'var(--red)') + '">' + $$(M.profit) + '</b></div>' +
+      (M.incomeTotal ? '<div class="hint">Margin ' + Math.round(M.profit / M.incomeTotal * 100) + '%</div>' : '') + '</div>';
+    if (D.unpaid) h += '<div class="hint">Income counts finished sessions at their price. ' + $$(D.unpaid) + ' of it is not collected yet.</div>';
+    $('view').innerHTML = h + '</div>';
+    bindPage(this);
+  },
+  click(a, v) { if (a === 'home') { PAGE = 'today'; return renderPage(); } if (a === 'view') { this.view = v; this.draw(); } }
+};
+
+/* ---------- Owner: seasons ---------- */
+const Sea = {
+  d: null, form: null, busy: false,
+  mount() { this.form = null; this.draw(); this.load(); },
+  async load() { try { const j = await api('seasonsList'); this.d = j; if (PAGE === 'seasons') this.draw(); } catch (e) { if (e.signin) return expired(); toast(e.message); } },
+  draw() {
+    let h = '<div class="form"><div class="fhead"><button class="ibtn" data-a="home" aria-label="Back">&#8249;</button><h1>Seasons</h1>' + (this.form ? '' : '<button class="mini" data-a="new">+ New season</button>') + '</div>';
+    if (!this.d) { $('view').innerHTML = h + SKEL_PAGE + '</div>'; return bindPage(this); }
+    if (this.form) {
+      const f = this.form, sources = this.d.seasons.filter(s => s.sheetId);
+      h += '<div class="fsec"><h4>New season</h4>' + fld('Season name', 'name', f.name, '', 'e.g. 2027-28') +
+        '<div class="trow"><div><div class="lbl">Starts</div><input class="inp" type="date" data-in="start" value="' + esc(f.start) + '"></div><div><div class="lbl">Ends</div><input class="inp" type="date" data-in="end" value="' + esc(f.end) + '"></div></div>' +
+        '<div class="lbl">Copy from</div>' + chipsHtml([['', 'Nothing (start fresh)']].concat(sources.map(s => [s.id, s.name])), f.copyFrom, 'from') +
+        '<div class="lbl">What to copy</div>' + chipsHtml([['settings', 'Prices, session types, starting points']].concat(f.copyFrom ? [['coaches', 'Coaches'], ['customers', 'Customers and parents']] : []), Object.keys(f.copy).filter(k => f.copy[k]), 'what', true) +
+        '<div class="hint">' + (f.copyFrom ? 'Sessions, payments and expenses are never copied; each season keeps its own.' : 'Settings come from the master defaults when you start fresh.') + '</div></div>' +
+        '<div class="savebar"><div class="two"><button class="big sec2" data-a="cancel" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" data-a="create"' + (this.busy ? ' disabled' : '') + '>' + (this.busy ? 'Creating… (up to a minute)' : 'Create season') + '</button></div></div>';
+    }
+    h += '<div class="fsec"><h4>All seasons</h4>' + this.d.seasons.map(s => '<div class="contact"><div class="who">' + esc(s.name) + ' <span class="pill ' + (s.status === 'Active' ? 'grn' : s.status === 'Planned' ? 'amb' : '') + '">' + esc(s.status) + '</span><small>' +
+      esc([s.start && s.end ? fullDate(s.start) + ' – ' + fullDate(s.end) : s.start ? 'from ' + fullDate(s.start) : '', s.copiedFrom ? 'copied from ' + ((this.d.seasons.find(x => x.id === s.copiedFrom) || {}).name || s.copiedFrom) : ''].filter(Boolean).join(' · ')) + '</small></div>' +
+      (s.url ? '<a class="mini" href="' + esc(s.url) + '" target="_blank" rel="noopener">Sheet</a>' : '') + (s.status !== 'Active' && s.sheetId ? '<button class="mini" data-a="activate" data-v="' + esc(s.id) + '">Make active</button>' : '') + '</div>').join('') +
+      '<div class="hint">The active season is the one the whole portal uses. A new season starts as Planned.</div></div>';
+    $('view').innerHTML = h + '</div>';
+    bindPage(this);
+  },
+  input(k, v) { if (this.form) this.form[k] = v; },
+  async click(a, v) {
+    const f = this.form;
+    if (a === 'home') { PAGE = 'today'; return renderPage(); }
+    if (a === 'new') { const act = this.d.seasons.find(s => s.status === 'Active'); this.form = { name: '', start: '', end: '', copyFrom: act && act.sheetId ? act.id : '', copy: { settings: true, coaches: true, customers: true } }; return this.draw(); }
+    if (a === 'cancel') { this.form = null; return this.draw(); }
+    if (a === 'from') { f.copyFrom = v; return this.draw(); }
+    if (a === 'what') { f.copy[v] = !f.copy[v]; return this.draw(); }
+    if (a === 'activate') {
+      const t = this.d.seasons.find(x => x.id === v), cur = (this.d.seasons.find(x => x.status === 'Active') || {}).name || 'the current season';
+      return NewS.ask('Make ' + t.name + ' the active season? The portal will start using its sheet right away. ' + cur + ' will be closed (its data stays in its own sheet).', 'Yes, make ' + t.name + ' active', async () => {
+        try {
+          await api('setActiveSeason', { id: v });
+          clearSeasonCopies();
+          toast(t.name + ' is now the active season');
+          const j = await api('me'); SEASON = j.season; store.set('bp_me', JSON.stringify({ user: j.user, season: j.season, v: j.version })); this.load();
+        } catch (e) { toast(e.message || 'Could not switch'); }
+      });
+    }
+    if (a === 'create') {
+      if (!String(f.name).trim()) return toast('Type the season name');
+      this.busy = true; this.draw();
+      try {
+        const j = await api('newSeason', { name: f.name, start: f.start, end: f.end, copyFrom: f.copyFrom, copy: { settings: !!f.copy.settings, coaches: !!f.copy.coaches, customers: !!f.copy.customers } });
+        this.busy = false; this.form = null; toast('Season ' + f.name + ' created (Planned)'); this.load();
+      } catch (e) { if (e.signin) return expired(); this.busy = false; this.draw(); toast(e.message || 'Could not create the season'); }
     }
   }
 };
@@ -2084,6 +2252,10 @@ const REFRESH = {
   coaches: () => Coach.refresh(),
   people: () => Ppl.load(),
   golive: () => GoLive.load(),
+  overview: () => Ov.load(),
+  expenses: () => Exp.load(),
+  pl: () => Pl.load(),
+  seasons: () => Sea.load(),
   mine: () => Mine.load(),
   mypay: () => MyPay.load()
 };
