@@ -1,8 +1,8 @@
 /**
  * ============================================================
- *  BEYOND PORTAL API  -  VERSION v10  (Dec 6, 2026)
+ *  BEYOND PORTAL API  -  VERSION v11  (Dec 7, 2026)
  *  To check which version is live, open the web app URL in a
- *  browser: it shows {"version":"v10"}. The portal menu shows it too.
+ *  browser: it shows {"version":"v11"}. The portal menu shows it too.
  * ============================================================
  * Beyond Ski School Portal - API (Google Apps Script web app)
  * Rules: columns are found by header title only; every write is under a lock;
@@ -10,7 +10,7 @@
  * The front end calls this with fetch(POST, Content-Type text/plain, JSON body).
  */
 
-const API_VERSION = 'v10';
+const API_VERSION = 'v11';
 
 const CFG = {
   MASTER_ID: '1FyzcgFK5E8Dw-hZk4rCPyN75SiELlUJ6jJBi-5bnAdY',
@@ -126,6 +126,10 @@ function route_(req) {
     case 'usersList': return usersList_(user);
     case 'saveUser': return withLock_(function () { return saveUser_(user, req); });
     case 'createCoachLogins': return withLock_(function () { return createCoachLogins_(user); });
+    case 'coachDay': return coachDay_(user, req);
+    case 'coachPay': return coachMyPay_(user);
+    case 'goLive': return goLive_(user);
+    case 'setActiveSeason': return withLock_(function () { return setActiveSeason_(user, req); });
     case 'setStatus': return withLock_(function () { return setStatus_(user, req); });
     case 'create': return withLock_(function () { return create_(user, req); });
     case 'update': return withLock_(function () { return update_(user, req); });
@@ -1061,6 +1065,17 @@ const CUST_FIELDS = ['Full Name', 'Client Type', 'Date of Birth', 'Sport', 'Lang
   'Lead Source', 'Notes', 'Status', 'Medical Notes', 'Blood Type', 'Allergies', 'Medical Conditions', 'Medications', 'Emergency Contact Name', 'Emergency Contact Phone'];
 
 function onlyOC_(user) { if (OC.indexOf(user['Role']) < 0) throw new Error('Not allowed'); }
+/* After the own-client check, a coach writes these entries with coordinator rights (their name is kept on the record). */
+function asWriter_(user) { return user['Role'] === COACH ? Object.assign({}, user, { 'Role': COORD }) : user; }
+/* Coordinator and owner always; a coach only for clients in one of their own sessions. */
+function ocOrOwnClient_(user, customerId) {
+  if (OC.indexOf(user['Role']) >= 0) return;
+  if (user['Role'] !== COACH || !user['Coach ID']) throw new Error('Not allowed');
+  const mine = {};
+  records_('Session Coaches').forEach(function (l) { if (l['Coach ID'] === user['Coach ID'] && l['Status'] !== 'Removed') mine[l['Session ID']] = true; });
+  const ok = records_('Session Clients').some(function (l) { return mine[l['Session ID']] && l['Customer ID'] === customerId && l['Status'] !== 'Removed'; });
+  if (!ok) throw new Error('This client is not in one of your sessions');
+}
 function pick_(obj, keys, L) {
   const o = {};
   keys.forEach(function (k) { if (obj[k] !== undefined && (!L || L.headers.indexOf(k) >= 0)) o[k] = Array.isArray(obj[k]) ? obj[k].join(', ') : obj[k]; });
@@ -1168,7 +1183,8 @@ function removeGuardian_(user, req) {
 
 /** Moves a client to a slope stage; the level follows the stage. Kept in Stage History. */
 function setStage_(user, req) {
-  onlyOC_(user);
+  ocOrOwnClient_(user, req.customerId);
+  user = asWriter_(user);
   const st = stages_().filter(function (g) { return g.id === req.stageId; })[0];
   if (!st) throw new Error('Stage not found');
   const c = records_('Customers').filter(function (r) { return r['Customer ID'] === req.customerId; })[0];
@@ -1182,7 +1198,9 @@ function setStage_(user, req) {
 
 /** Session feedback: what we did today, what to work on next time. */
 function addComment_(user, req) {
-  onlyOC_(user);
+  ocOrOwnClient_(user, req.customerId);
+  if (user['Role'] === COACH) req.coachId = user['Coach ID']; // a coach writes as themselves
+  user = asWriter_(user);
   const r = { 'Customer ID': req.customerId, 'Date': nowStr_(), 'Comment': String(req.comment || '').trim(), 'Next Session Focus': String(req.next || '').trim() };
   if (!r['Comment'] && !r['Next Session Focus']) throw new Error('Write the feedback first');
   if (req.sessionId) r['Session ID'] = req.sessionId;
@@ -1191,7 +1209,9 @@ function addComment_(user, req) {
 }
 
 function addIncident_(user, req) {
-  onlyOC_(user);
+  ocOrOwnClient_(user, req.customerId);
+  if (user['Role'] === COACH) req.coachId = user['Coach ID'];
+  user = asWriter_(user);
   const r = { 'Customer ID': req.customerId, 'Date': nowStr_(), 'Type': req.type || 'Other', 'Description': String(req.description || '').trim(),
     'Action Taken': String(req.taken || '').trim(), 'Reported By': user['Name'], 'Status': 'Open' };
   if (!r['Description']) throw new Error('Describe what happened');
@@ -1355,6 +1375,82 @@ function saveUser_(user, req) {
   insert_(L, 'Users', f, user);
   forget_('Users');
   return { ok: true, id: f[L.key], code: f['Access Code'] };
+}
+
+/* ------------------------------------------------------------ Coach portal */
+
+/** A coach's own sessions for a day, with what they need on the slope: levels, stages, medical notes, last feedback.
+    No prices and no parent phone numbers (coaches never contact parents). */
+function coachDay_(user, req) {
+  if (user['Role'] !== COACH || !user['Coach ID']) throw new Error('Not allowed');
+  const me = user['Coach ID'], date = req.date || todayStr_();
+  const mineLinks = records_('Session Coaches').filter(function (l) { return l['Coach ID'] === me && l['Status'] !== 'Removed'; });
+  const mine = {}; mineLinks.forEach(function (l) { mine[l['Session ID']] = l; });
+  const types = byId_(records_('Session Types'), 'Type ID'), points = byId_(records_('Starting Points'), 'Starting Point ID');
+  const custs = byId_(records_('Customers'), 'Customer ID'), coaches = byId_(records_('Coaches'), 'Coach ID');
+  const st = stages_(), stName = {}; st.forEach(function (g) { stName[g.id] = g.name; });
+  const cl = records_('Session Clients').filter(function (l) { return mine[l['Session ID']] && l['Status'] !== 'Removed'; });
+  const co = records_('Session Coaches').filter(function (l) { return mine[l['Session ID']] && l['Status'] !== 'Removed'; });
+  const comments = records_('Coach Comments');
+  const sessions = records_('Sessions').filter(function (s) { return mine[s['Session ID']] && String(s['Date']).slice(0, 10) === date && NOT_HAPPENING.indexOf(s['Status']) < 0; }).map(function (s) {
+    const t = types[s['Session Type ID']] || {}, p = points[s['Starting Point ID']] || {};
+    return { id: s['Session ID'], date: date, start: s['Start Time'], end: s['End Time'], status: s['Status'], typeName: t['Type Name'] || '', duration: t['Duration'] || '', format: t['Format'] || '',
+      point: p['Name'] ? (p['Parent Starting Point'] ? p['Parent Starting Point'] + ' · ' + p['Name'] : p['Name']) : '', notes: s['Notes'] || '',
+      others: co.filter(function (l) { return l['Session ID'] === s['Session ID'] && l['Coach ID'] !== me; }).map(function (l) { return (coaches[l['Coach ID']] || {})['Full Name'] || ''; }),
+      clients: cl.filter(function (l) { return l['Session ID'] === s['Session ID']; }).map(function (l) {
+        const c = custs[l['Customer ID']] || {};
+        const last = comments.filter(function (r) { return r['Customer ID'] === l['Customer ID']; }).pop() || {};
+        return { id: l['Customer ID'], name: c['Full Name'] || '', level: c['Level'] || '', stageId: c['Current Stage ID'] || '', stage: stName[c['Current Stage ID']] || '',
+          dob: String(c['Date of Birth'] || '').slice(0, 10), ageGroup: c['Age Group'] || '', languages: c['Language'] || '',
+          medical: { blood: c['Blood Type'] || '', allergies: c['Allergies'] || '', conditions: c['Medical Conditions'] || '', meds: c['Medications'] || '', notes: c['Medical Notes'] || '' },
+          lastNext: last['Next Session Focus'] || '', lastDate: last['Date'] || '',
+          feedbackToday: comments.some(function (r) { return r['Customer ID'] === l['Customer ID'] && r['Session ID'] === s['Session ID']; }) };
+      }) };
+  }).sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); });
+  return { ok: true, version: API_VERSION, date: date, serverDate: todayStr_(), sessions: sessions, stages: st };
+}
+
+/** The coach's own pay: earned, paid out, season holdback. Deductions and hidden entries are not shown. */
+function coachMyPay_(user) {
+  if (user['Role'] !== COACH || !user['Coach ID']) throw new Error('Not allowed');
+  const full = coachDetail_({ 'Role': OWNER, 'Name': user['Name'] }, { id: user['Coach ID'] });
+  const S = full.statement;
+  return { ok: true, statement: { earned: S.earned, sessions: S.sessions, holdback: S.holdback, holdbackHeld: S.holdbackHeld, released: S.released, payouts: S.payouts },
+    work: full.work.map(function (w) { return { date: w.date, type: w.type, status: w.status, pay: w.pay, clients: w.clients }; }),
+    ledger: full.ledger.filter(function (e) { return e.visible && e.type !== 'Deduction'; }) };
+}
+
+/* ------------------------------------------------------------ Go-live (owner) */
+
+/** What is ready for the real season, and what is not. */
+function goLive_(user) {
+  if (user['Role'] !== OWNER) throw new Error('Not allowed');
+  const seasons = records_('Seasons').map(function (s) { return { id: s['Season ID'], name: s['Season Name'], status: s['Status'], hasSheet: !!s['Season Sheet ID'] }; });
+  const users = records_('Users');
+  const coaches = records_('Coaches').filter(active_);
+  const linked = {}; users.forEach(function (u) { if (u['Coach ID'] && u['Status'] === 'Active') linked[u['Coach ID']] = true; });
+  return { ok: true, seasons: seasons, active: seasonInfo_(),
+    counts: { coaches: coaches.length, coachesWithLogin: coaches.filter(function (c) { return linked[c['Coach ID']]; }).length,
+      types: records_('Session Types').filter(active_).length, points: records_('Starting Points').filter(active_).length,
+      customers: records_('Customers').filter(active_).length, sessions: records_('Sessions').length,
+      coordinators: users.filter(function (u) { return u['Role'] === COORD && u['Status'] === 'Active'; }).length } };
+}
+
+/** Owner: makes one season the active one. The season that was active is closed (its data stays in its own sheet). */
+function setActiveSeason_(user, req) {
+  if (user['Role'] !== OWNER) throw new Error('Only the owner can switch seasons');
+  const L = layout_('Seasons', false);
+  const all = rowsOf_(L);
+  const target = all.filter(function (s) { return s['Season ID'] === req.id; })[0];
+  if (!target) throw new Error('Season not found');
+  if (!target['Season Sheet ID']) throw new Error('This season has no sheet yet');
+  all.forEach(function (s) {
+    if (s['Season ID'] === req.id) { if (s['Status'] !== 'Active') writeRow_(L, s._row, { 'Status': 'Active' }); }
+    else if (s['Status'] === 'Active') writeRow_(L, s._row, { 'Status': 'Closed' });
+  });
+  forget_('Seasons');
+  ['Settings', 'Grades', 'Session Types', 'Starting Points', 'Levels & Stages', 'Expense Categories', 'Lists'].forEach(function (k) { try { if (TABLES[k]) CacheService.getScriptCache().remove('c|' + target['Season Sheet ID'] + '|' + k); } catch (e) {} });
+  return { ok: true, active: target['Season Name'] };
 }
 
 /* ------------------------------------------------------------ Website booking requests (no sign-in) */
