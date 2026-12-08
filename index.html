@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BEYOND PORTAL  -  VERSION v16  (Dec 8, 2026). Shown at the bottom of the menu. -->
+<!-- BEYOND PORTAL  -  VERSION v17  (Dec 8, 2026). Shown at the bottom of the menu. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -72,7 +72,9 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .top{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 22px) 14px 10px;display:flex;align-items:center;gap:10px;position:fixed;top:0;left:0;right:0;z-index:20}
 .top img{height:30px;width:auto;display:block}
 .top .brand{font-size:14px}
+.lbl small{font-weight:500;color:var(--mute)}
 .top .sp{flex:1}
+.top .brandlink{display:flex;align-items:center;gap:10px;color:inherit;background:none;padding:0}
 .chip{background:rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap}
 .burger{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.12)}
 @media(max-width:560px){.chip{display:none}}
@@ -398,8 +400,7 @@ select.inp{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 
 <section id="app" class="hidden">
   <header class="top on-navy">
-    <img src="icons/header-mark.png" alt="">
-    <div class="brand"><b>Beyond</b></div>
+    <button class="brandlink" aria-label="Home"><img src="icons/header-mark.png" alt=""><span class="brand"><b>Beyond</b></span></button>
     <div class="sp"></div>
     <span class="chip" id="who"></span>
     <button class="burger" id="burger" aria-label="Menu">&#9776;</button>
@@ -414,7 +415,7 @@ select.inp{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
 
 <script>
-const PORTAL_VERSION = 'v16'; // change on every release
+const PORTAL_VERSION = 'v17'; // change on every release
 const CODE_LEN = 4;
 let API_VERSION = '';
 const API = 'https://script.google.com/macros/s/AKfycbw2LKfTMdHmo34JuK0JkTUz5T8595h-2sIDehZ6qHVcodLRsInwATOYq5E01l0VMioE/exec';
@@ -553,6 +554,8 @@ function openDrawer() {
   $('drawer').classList.remove('hidden');
 }
 $('burger').onclick = openDrawer;
+/* The logo and the word BEYOND go to the home page: Today, or My sessions for coaches. */
+document.querySelector('.top .brandlink').onclick = () => { if (!ME) return; $('drawer').classList.add('hidden'); PAGE = ME.role === 'Coach' ? 'mine' : 'today'; renderPage(); window.scrollTo(0, 0); };
 $('drawer').addEventListener('click', e => {
   if (e.target.id === 'drawer') return $('drawer').classList.add('hidden');
   const it = e.target.closest('[data-page]');
@@ -1815,15 +1818,16 @@ const Cust = {
 
 /* ---------- Coaches ---------- */
 const COACH_EDIT = [['Full Name', 'Full name'], ['Phone', 'Phone', 'tel'], ['Emergency Contact Name', 'Emergency contact name'], ['Emergency Contact Phone', 'Emergency contact phone', 'tel'],
-  ['Languages', 'Languages'], ['Teaching Levels', 'Teaching levels'], ['Certifying Body', 'Certifying body'], ['Certification Level', 'Certification level'],
-  ['First Season', 'First season (e.g. 2022-23)'], ['Years With School', 'Years with the school', 'number'], ['Availability', 'Availability']];
+  ['Certifying Body', 'Certifying body'], ['Certification Level', 'Certification level'], ['Availability', 'Availability']];
+const YEARS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10+'];
+const splitList = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
 const Coach = {
   mode: 'list', id: null, tab: 'profile', q: '', list: null, det: {}, form: null, busy: false,
   own() { return ME.role === 'Owner'; },
-  mount() { this.mode = 'list'; this.form = null; this.list = jget('bp_coaches'); this.draw(); this.loadList(); },
+  mount() { this.mode = 'list'; this.form = null; this.list = jget('bp_coaches'); this.options = jget('bp_coachopt'); this.draw(); this.loadList(); },
   async refresh() { if (this.mode === 'list') return this.loadList(); if (this.id) return this.loadDetail(this.id); },
   async loadList() {
-    try { const j = await api('coachesList'); this.list = j.coaches; store.set('bp_coaches', JSON.stringify(j.coaches)); if (PAGE === 'coaches' && this.mode === 'list') { const box = $('coList'); if (box && document.activeElement && document.activeElement.id === 'coQ') box.innerHTML = this.rowsHtml(); else this.draw(); } }
+    try { const j = await api('coachesList'); this.list = j.coaches; if (j.options) { this.options = j.options; store.set('bp_coachopt', JSON.stringify(j.options)); } store.set('bp_coaches', JSON.stringify(j.coaches)); if (PAGE === 'coaches' && this.mode === 'list') { const box = $('coList'); if (box && document.activeElement && document.activeElement.id === 'coQ') box.innerHTML = this.rowsHtml(); else this.draw(); } }
     catch (e) { if (e.signin) return expired(); toast(e.message); }
   },
   async loadDetail(id) {
@@ -1835,7 +1839,7 @@ const Coach = {
     const v = $('view');
     let h = '<div class="form">';
     if (this.mode === 'list') {
-      h += this.head('Coaches', 'home', this.own() ? '<button class="mini" data-a="new">+ Add coach</button>' : '');
+      h += this.head('Coaches', 'home', '<button class="mini" data-a="new">+ Add coach</button>');
       h += '<input class="inp" id="coQ" data-in="q" value="' + esc(this.q) + '" placeholder="Search coach" inputmode="search" autocomplete="off" style="margin-top:6px">';
       const miss = (this.list || []).filter(c => c.status !== 'Inactive' && c.hasLogin === false);
       if (miss.length) h += '<div class="fsec"><h4>Coaches without a login<span>' + miss.length + '</span></h4><div class="hint" style="margin-top:0">' + esc(miss.map(c => c.name).join(', ')) + '</div><button class="big" data-a="bulk" style="width:100%;height:46px;font-size:14px;margin-top:8px"' + (this.busy ? ' disabled' : '') + '>Create logins for them</button></div>';
@@ -1844,7 +1848,7 @@ const Coach = {
       h += this.head('New coach', 'tolist') + this.editHtml();
     } else {
       const D = this.det[this.id], base = (this.list || []).find(c => c.id === this.id) || {};
-      h += this.head(D ? D.coach['Full Name'] : base.name || '', 'tolist', D && this.own() && !this.form ? '<button class="mini" data-a="edit">Edit</button>' : '');
+      h += this.head(D ? D.coach['Full Name'] : base.name || '', 'tolist', D && !this.form ? '<button class="mini" data-a="edit">Edit</button>' : '');
       if (!D) h += SKEL_PAGE;
       else if (this.form && this.form.kind === 'edit') h += this.editHtml();
       else h += this.detailHtml(D);
@@ -1879,7 +1883,7 @@ const Coach = {
       h += '<div class="fsec"><h4>Contact</h4>' + (C['Phone'] ? '<div class="contact"><div class="who">' + esc(C['Full Name']) + '<small>' + esc(C['Phone']) + '</small></div>' + contactBtns(C['Phone']) + '</div>' : '') +
         (C['Emergency Contact Name'] ? '<div class="contact"><div class="who">' + esc(C['Emergency Contact Name']) + '<small>emergency contact · ' + esc(C['Emergency Contact Phone'] || '') + '</small></div>' + contactBtns(C['Emergency Contact Phone']) + '</div>' : '') + '</div>';
       h += '<div class="fsec"><h4>Details</h4><dl class="kv">' + [['Sport', C['Sport']], ['Languages', C['Languages']], ['Teaches', C['Teaching Levels']], ['Certified', C['Certified']], ['Certified by', C['Certifying Body']], ['Cert. level', C['Certification Level']],
-        ['First season', C['First Season']], ['Years with us', C['Years With School']], ['Availability', C['Availability']]].filter(x => x[1] !== '' && x[1] != null).map(x => '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>').join('') + '</dl>' +
+        ['Experience', C['Years of Experience'] ? C['Years of Experience'] + ' years' : ''], ['Years with us', C['Years With School']], ['Availability', C['Availability']]].filter(x => x[1] !== '' && x[1] != null).map(x => '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>').join('') + '</dl>' +
         (C['Owner Notes'] ? '<div class="nbox"><div class="when">Owner notes</div>' + esc(C['Owner Notes']) + '</div>' : '') + '</div>';
     }
     if (tab === 'pay') {
@@ -1906,12 +1910,19 @@ const Coach = {
   editHtml() {
     const f = this.form || (this.form = this.formFrom(this.mode === 'new' ? {} : this.det[this.id].coach));
     return '<div class="fsec"><h4>Coach</h4>' + COACH_EDIT.map(x => fld(x[1], 'f:' + x[0], f[x[0]], x[2])).join('') +
-      '<div class="lbl">Sport</div>' + chipsHtml(['Ski', 'Snowboard', 'Both'], f['Sport'], 'cv:Sport') + '<div class="lbl">Certified</div>' + chipsHtml(['Yes', 'No'], f['Certified'], 'cv:Certified') +
-      '<div class="lbl">Type</div>' + chipsHtml(['Fixed', 'On-call'], f['Type'], 'cv:Type') + '<div class="lbl">Status</div>' + chipsHtml(['Active', 'Inactive'], f['Status'], 'cv:Status') +
-      fld('Owner notes (only you see these)', 'f:Owner Notes', f['Owner Notes'], 'area') + '</div>' +
+      '<div class="lbl">Sport</div>' + chipsHtml(['Ski', 'Snowboard', 'Both'], f['Sport'], 'cv:Sport') +
+      '<div class="lbl">Languages <small>(tap all that apply)</small></div>' + chipsHtml(this.opt('languages', f['Languages']), splitList(f['Languages']), 'cm:Languages', true) +
+      '<div class="lbl">Teaching levels <small>(tap all that apply)</small></div>' + chipsHtml(this.opt('levels', f['Teaching Levels']), splitList(f['Teaching Levels']), 'cm:Teaching Levels', true) +
+      '<div class="lbl">Years of experience</div>' + chipsHtml(YEARS, String(f['Years of Experience']), 'cv:Years of Experience') +
+      '<div class="lbl">Years with the school</div>' + chipsHtml(YEARS, String(f['Years With School']), 'cv:Years With School') +
+      '<div class="lbl">Certified</div>' + chipsHtml(['Yes', 'No'], f['Certified'], 'cv:Certified') +
+      '<div class="lbl">Type</div>' + chipsHtml(['Fixed', 'On-call'], f['Type'], 'cv:Type') +
+      (this.own() ? '<div class="lbl">Status</div>' + chipsHtml(['Active', 'Inactive'], f['Status'], 'cv:Status') + fld('Owner notes (only you see these)', 'f:Owner Notes', f['Owner Notes'], 'area') : '<div class="hint">Grade and pay are set by the owner.</div>') + '</div>' +
       '<div class="savebar"><div class="two"><button class="big sec2" data-a="cancelform" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" data-a="savecoach"' + (this.busy ? ' disabled' : '') + '>' + (this.busy ? 'Saving…' : this.mode === 'new' ? 'Add coach' : 'Save') + '</button></div></div>';
   },
-  formFrom(C) { const f = { kind: 'edit' }; COACH_EDIT.concat([['Sport'], ['Certified'], ['Type'], ['Status'], ['Owner Notes']]).forEach(x => f[x[0]] = C[x[0]] == null ? '' : C[x[0]]); if (!f['Status']) f['Status'] = 'Active'; return f; },
+  /* Button choices come from the season Settings (Lists and Levels); a value already on the coach stays selectable. */
+  opt(k, cur) { const base = (this.options && this.options[k]) || []; return base.concat(splitList(cur).filter(x => base.indexOf(x) < 0)); },
+  formFrom(C) { const f = { kind: 'edit' }; COACH_EDIT.concat([['Sport'], ['Languages'], ['Teaching Levels'], ['Years of Experience'], ['Years With School'], ['Certified'], ['Type'], ['Status'], ['Owner Notes']]).forEach(x => f[x[0]] = C[x[0]] == null ? '' : C[x[0]]); if (!f['Status']) f['Status'] = 'Active'; return f; },
   payHtml(D) {
     const f = this.form, g = D.grades.find(x => x.grade === f.grade) || {};
     return '<div class="fsec"><h4>Pay</h4><div class="lbl">Grade</div>' + chipsHtml(D.grades.map(x => x.grade), f.grade, 'pgrade') + (g.guide ? '<div class="hint">' + esc(g.guide) + '</div>' : '') +
@@ -1963,7 +1974,8 @@ const Coach = {
     if (a === 'tab') { this.tab = val; this.form = null; return this.draw(); }
     if (a === 'edit') { this.form = this.formFrom(D.coach); return this.draw(); }
     if (a === 'cancelform') { this.form = null; if (this.mode === 'new') this.mode = 'list'; return this.draw(); }
-    if (a.indexOf('cv:') === 0) { f[a.slice(3)] = val; return this.draw(); }
+    if (a.indexOf('cv:') === 0) { const k = a.slice(3); f[k] = f[k] === val && k !== 'Status' ? '' : val; return this.draw(); }
+    if (a.indexOf('cm:') === 0) { const k = a.slice(3), cur = splitList(f[k]), i = cur.indexOf(val); if (i >= 0) cur.splice(i, 1); else cur.push(val); f[k] = cur.join(', '); return this.draw(); }
     if (a === 'savecoach') {
       if (!String(f['Full Name']).trim()) return toast('Type the coach name');
       const fields = {}; Object.keys(f).forEach(k => { if (k !== 'kind') fields[k] = f[k]; });
@@ -2322,7 +2334,7 @@ const Sea = {
       h += '<div class="fsec"><h4>New season</h4>' + fld('Season name', 'name', f.name, '', 'e.g. 2027-28') +
         '<div class="trow"><div><div class="lbl">Starts</div><input class="inp" type="date" data-in="start" value="' + esc(f.start) + '"></div><div><div class="lbl">Ends</div><input class="inp" type="date" data-in="end" value="' + esc(f.end) + '"></div></div>' +
         '<div class="lbl">Copy from</div>' + chipsHtml([['', 'Nothing (start fresh)']].concat(sources.map(s => [s.id, s.name])), f.copyFrom, 'from') +
-        '<div class="lbl">What to copy</div>' + chipsHtml([['settings', 'Prices, session types, starting points']].concat(f.copyFrom ? [['coaches', 'Coaches'], ['customers', 'Customers and parents']] : []), Object.keys(f.copy).filter(k => f.copy[k]), 'what', true) +
+        '<div class="lbl">What to copy</div>' + chipsHtml([['settings', 'All settings (prices, session types, starting points, grades, holdback…)']].concat(f.copyFrom ? [['coaches', 'Coaches'], ['customers', 'Customers and parents']] : []), Object.keys(f.copy).filter(k => f.copy[k]), 'what', true) +
         '<div class="hint">' + (f.copyFrom ? 'Sessions, payments and expenses are never copied; each season keeps its own.' : 'Settings come from the master defaults when you start fresh.') + '</div></div>' +
         '<div class="savebar"><div class="two"><button class="big sec2" data-a="cancel" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" data-a="create"' + (this.busy ? ' disabled' : '') + '>' + (this.busy ? 'Creating… (up to a minute)' : 'Create season') + '</button></div></div>';
     }

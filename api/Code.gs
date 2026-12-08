@@ -1,8 +1,8 @@
 /**
  * ============================================================
- *  BEYOND PORTAL API  -  VERSION v15  (Dec 8, 2026)
+ *  BEYOND PORTAL API  -  VERSION v16  (Dec 8, 2026)
  *  To check which version is live, open the web app URL in a
- *  browser: it shows {"version":"v15"}. The portal menu shows it too.
+ *  browser: it shows {"version":"v16"}. The portal menu shows it too.
  * ============================================================
  * Beyond Ski School Portal - API (Google Apps Script web app)
  * Rules: columns are found by header title only; every write is under a lock;
@@ -10,7 +10,7 @@
  * The front end calls this with fetch(POST, Content-Type text/plain, JSON body).
  */
 
-const API_VERSION = 'v15';
+const API_VERSION = 'v16';
 const LOADER_CHECK_MINUTES = 1; // with the loader: how often it looks for a new version of this file
 
 const CFG = {
@@ -362,6 +362,28 @@ function forget_(key) {
 }
 
 /** Internal read (no role checks). */
+/* Rows typed straight into the sheet without an ID get the next one (ST-01, MP-01, COA-001…) the next time they are read. */
+const AUTO_ID = ['Session Types', 'Starting Points', 'Levels & Stages', 'Expense Categories', 'Coaches'];
+function fillIds_(L, cfg) {
+  const t = tab_(L.sh), c = L.c0 - 1, todo = [];
+  for (let i = 2; i < t.values.length; i++) {
+    const row = t.values[i];
+    if (String(row[c]).trim() !== '') continue;
+    let any = false; for (let j = 1; j < L.w; j++) if (String(row[c + j]).trim() !== '') { any = true; break; }
+    if (any) todo.push(i);
+  }
+  if (!todo.length) return;
+  const lock = LockService.getScriptLock(); // another phone may be numbering the same rows
+  if (!lock.tryLock(5000)) return;
+  try {
+    todo.forEach(function (i) {
+      const id = nextId_(L, cfg);
+      L.sh.getRange(i + 1, L.c0).setValue(id);
+      t.values[i][c] = id; t.shown[i][c] = id;
+    });
+  } finally { lock.releaseLock(); }
+}
+
 function records_(key) {
   const cfg = TABLES[key];
   const ck = (cfg.book === 'master' || cfg.book === 'config') ? cacheKey_(key) : null;
@@ -371,7 +393,9 @@ function records_(key) {
   }
   let recs = [];
   try {
-    recs = rowsOf_(layout_(key, false));
+    const L0 = layout_(key, false);
+    if (AUTO_ID.indexOf(key) >= 0) fillIds_(L0, cfg);
+    recs = rowsOf_(L0);
   } catch (err) {
     if (cfg.book !== 'config') throw err; // no season sheet yet: fall back to the master defaults
   }
@@ -1301,7 +1325,7 @@ function closeIncident_(user, req) {
 /* ------------------------------------------------------------ Coaches */
 
 const COACH_PUBLIC = ['Coach ID', 'Full Name', 'Phone', 'Emergency Contact Name', 'Emergency Contact Phone', 'Sport', 'Languages', 'Teaching Levels', 'Level Notes',
-  'Certified', 'Certifying Body', 'Certification Level', 'Certification Expiry', 'First Season', 'Years With School', 'Type', 'Availability', 'Status'];
+  'Certified', 'Certifying Body', 'Certification Level', 'Certification Expiry', 'Years of Experience', 'Years With School', 'Type', 'Availability', 'Status'];
 
 function coachesList_(user) {
   onlyOC_(user);
@@ -1311,7 +1335,10 @@ function coachesList_(user) {
     return { id: c['Coach ID'], name: c['Full Name'], phone: String(c['Phone'] || ''), status: c['Status'] || 'Active', sport: c['Sport'] || '', languages: c['Languages'] || '',
       certified: c['Certified'] || '', type: c['Type'] || '', grade: own ? (c['Grade'] || '') : undefined, hasLogin: !!logins[c['Coach ID']] };
   });
-  return { ok: true, coaches: coaches };
+  let lists = []; try { lists = records_('Lists').filter(active_); } catch (e) {}
+  const langs = lists.filter(function (x) { return x['List Name'] === 'Language'; }).sort(function (a, b) { return Number(a['Order']) - Number(b['Order']); }).map(function (x) { return x['Value']; });
+  const levels = []; (function () { try { return stages_(); } catch (e) { return []; } })().forEach(function (g) { if (g.level && levels.indexOf(g.level) < 0) levels.push(g.level); });
+  return { ok: true, coaches: coaches, options: { languages: langs, levels: levels } };
 }
 
 /** A coach's page. The coordinator sees contact details only; the owner also sees pay, the statement, holdback and deductions. */
@@ -1361,16 +1388,23 @@ function coachDetail_(user, req) {
   return res;
 }
 
+/* The owner changes everything. The coordinator adds coaches and edits their details, never grade, pay, owner notes or status. */
 function saveCoach_(user, req) {
-  if (user['Role'] !== OWNER) throw new Error('Only the owner can change coaches');
+  onlyOC_(user);
+  const own = user['Role'] === OWNER;
   const L = layout_('Coaches', false);
   const f = {};
-  Object.keys(req.fields || {}).forEach(function (k) { if (L.headers.indexOf(k) >= 0 && k !== L.key) f[k] = req.fields[k]; });
-  if (req.id) { update_(user, { table: 'Coaches', id: req.id, changes: f }); return { ok: true, id: req.id }; }
+  Object.keys(req.fields || {}).forEach(function (k) {
+    if (L.headers.indexOf(k) < 0 || k === L.key) return;
+    if (!own && (COACH_PUBLIC.indexOf(k) < 0 || k === 'Status')) return;
+    f[k] = req.fields[k];
+  });
+  const writer = own ? user : Object.assign({}, user, { 'Role': OWNER }); // the coordinator's name stays on the log
+  if (req.id) { update_(writer, { table: 'Coaches', id: req.id, changes: f }); return { ok: true, id: req.id }; }
   if (!String(f['Full Name'] || '').trim()) throw new Error('Type the coach name');
   f['Status'] = f['Status'] || 'Active';
-  const id = create_(user, { table: 'Coaches', record: f }).record.id;
-  const login = addCoachLogin_(user, id, f['Full Name']); // every new coach gets a login with a code
+  const id = create_(writer, { table: 'Coaches', record: f }).record.id;
+  const login = addCoachLogin_(writer, id, f['Full Name']); // every new coach gets a login with a code
   return { ok: true, id: id, userId: login.id, code: login.code, phone: String(f['Phone'] || '') };
 }
 
