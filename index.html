@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BEYOND PORTAL  -  VERSION v14  (Dec 7, 2026). Shown at the bottom of the menu. -->
+<!-- BEYOND PORTAL  -  VERSION v15  (Dec 8, 2026). Shown at the bottom of the menu. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -69,7 +69,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 
 /* app frame */
 #app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);padding-top:var(--toph,calc(env(safe-area-inset-top) + 60px))}
-.top{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px;position:fixed;top:0;left:0;right:0;z-index:20}
+.top{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 22px) 14px 10px;display:flex;align-items:center;gap:10px;position:fixed;top:0;left:0;right:0;z-index:20}
 .top img{height:30px;width:auto;display:block}
 .top .brand{font-size:14px}
 .top .sp{flex:1}
@@ -77,7 +77,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .burger{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.12)}
 @media(max-width:560px){.chip{display:none}}
 .drawer{position:fixed;inset:0;z-index:40;background:rgba(1,15,105,.45)}
-.drawer .panel{position:absolute;top:0;right:0;bottom:0;width:min(320px,88vw);background:#fff;padding:calc(env(safe-area-inset-top) + 16px) 16px 16px;display:flex;flex-direction:column;gap:6px}
+.drawer .panel{position:absolute;top:0;right:0;bottom:0;width:min(320px,88vw);background:linear-gradient(var(--navy) 0, var(--navy) calc(env(safe-area-inset-top) + 24px), #fff calc(env(safe-area-inset-top) + 24px));padding:calc(env(safe-area-inset-top) + 36px) 16px 16px;overflow:auto;display:flex;flex-direction:column;gap:6px}
 .drawer h3{font-size:12px;color:var(--mute);letter-spacing:.12em;margin:8px 4px}
 .drawer .item{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;font-weight:600;color:var(--navy);text-align:left;width:100%}
 .drawer .item.on{background:var(--bg)}
@@ -272,6 +272,20 @@ button.st:active{transform:scale(.97)}
 .cashrow .info b{display:block;font-size:14px}
 .cashrow .info small{color:var(--mute)}
 .cashrow .amt{font-weight:800;font-size:15px}
+.plan .prow2{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:8px}
+.plan .prow2.clash{border-color:#e5b33a;background:#fffaf0}.plan .prow2.dim{opacity:.55}.plan .prow2.editing{border-color:var(--navy);box-shadow:0 2px 12px rgba(1,15,105,.15)}
+.plan .ptop{display:flex;gap:10px;align-items:center}.plan .mid{flex:1;min-width:0}.plan .names{font-weight:800;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.plan .sub{font-size:12.5px;color:var(--mute)}
+.cfield{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;min-height:44px;margin-top:8px;padding:6px 8px;border:1.5px dashed var(--line);border-radius:12px;background:var(--bg);text-align:left}
+.cfield.on{border-style:solid;border-color:var(--navy);background:#fff}.cfield .ph{color:var(--mute);font-weight:600}
+.cfield input{flex:1;min-width:120px;border:0;outline:0;font:inherit;font-size:16px;padding:6px 2px;background:transparent}
+.cchip{display:inline-flex;align-items:center;gap:4px;background:var(--navy);color:#fff;border-radius:999px;padding:5px 10px;font-weight:700;font-size:13.5px}
+.cchip.warn{background:#e5a91a;color:#3d2a00}.cchip button{color:inherit;font-size:16px;line-height:1;padding:0 2px}
+.cwarn{margin-top:6px;font-size:12.5px;font-weight:700;color:#8a5a00}
+.dline{display:flex;justify-content:space-between;padding:5px 0;font-size:14px;color:var(--mute)}.dline b{color:var(--navy)}
+.crow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.crow:last-of-type{border-bottom:0}
+.crow .nm{flex:1;font-weight:700;color:var(--navy)}.crow .mini{height:34px}
+.xb{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--mute);font-size:20px;line-height:1}
+.cpick{margin-top:6px}.results small.busy{display:block;color:#8a5a00;font-weight:700}
 .cashmv{padding:0 0 10px;border-bottom:1px solid var(--line)}.cashmv .mini{width:100%;height:36px}
 .cashrow:has(+ .cashmv){border-bottom:0}
 .total{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:800;color:var(--navy)}
@@ -351,6 +365,7 @@ select.inp{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 .big:disabled{opacity:.6}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:70;max-width:90vw;text-align:center;display:flex;align-items:center;gap:14px}
 .toast button{color:#ffd23f;font-weight:800;font-size:14px;padding:6px 4px;letter-spacing:.04em}
+.drawer .mdiv{margin:10px 4px 2px;padding-top:10px;border-top:1px solid var(--line);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:700}
 .drawer .ver{font-size:11px;color:var(--mute);padding:0 4px 4px}
 </style>
 </head>
@@ -396,7 +411,7 @@ select.inp{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
 
 <script>
-const PORTAL_VERSION = 'v14'; // change on every release
+const PORTAL_VERSION = 'v15'; // change on every release
 const CODE_LEN = 4;
 let API_VERSION = '';
 const API = 'https://script.google.com/macros/s/AKfycbw2LKfTMdHmo34JuK0JkTUz5T8595h-2sIDehZ6qHVcodLRsInwATOYq5E01l0VMioE/exec';
@@ -490,12 +505,13 @@ document.addEventListener('keydown', e => {
 
 /* ---------- app frame ---------- */
 let ME = null, SEASON = null, PAGE = 'today';
+const SHARED_MENU = [['today', 'Today'], ['planner', 'Planner'], ['new', 'New session'], ['requests', 'Booking requests'], ['cash', 'Cash'], ['expenses', 'Expenses and coach pay'], ['customers', 'Customers'], ['coaches', 'Coaches']];
 const MENU = {
-  Coordinator: [['today', 'Today'], ['new', 'New session'], ['requests', 'Booking requests'], ['cash', 'Cash'], ['expenses', 'Expenses and coach pay'], ['customers', 'Customers'], ['coaches', 'Coaches'], ['people', 'Coach codes']],
-  Owner: [['today', 'Today'], ['new', 'New session'], ['requests', 'Booking requests'], ['cash', 'Cash'], ['customers', 'Customers'], ['overview', 'Overview'], ['expenses', 'Expenses'], ['pl', 'P&L'], ['coaches', 'Coaches'], ['people', 'People and codes'], ['seasons', 'Seasons']],
+  Coordinator: SHARED_MENU,
+  Owner: SHARED_MENU.concat([['-', 'Owner only'], ['overview', 'Overview'], ['pl', 'P&L'], ['seasons', 'Seasons'], ['people', 'Owner and coordinator logins']]),
   Coach: [['mine', 'My sessions'], ['mypay', 'My pay']]
 };
-const BUILT = ['today', 'new', 'requests', 'cash', 'customers', 'coaches', 'people', 'mine', 'mypay', 'golive', 'overview', 'expenses', 'pl', 'seasons'];
+const BUILT = ['today', 'planner', 'new', 'requests', 'cash', 'customers', 'coaches', 'people', 'mine', 'mypay', 'overview', 'expenses', 'pl', 'seasons'];
 function setTopHeight() { const t = document.querySelector('.top'); if (t && t.offsetHeight) document.documentElement.style.setProperty('--toph', t.offsetHeight + 'px'); }
 window.addEventListener('resize', setTopHeight);
 function showApp(user, season) {
@@ -514,18 +530,18 @@ function renderPage() {
   if (PAGE === 'cash' && ME.role !== 'Coach') return Cash.mount();
   if (PAGE === 'customers' && ME.role !== 'Coach') return Cust.mount();
   if (PAGE === 'coaches' && ME.role !== 'Coach') return Coach.mount();
-  if (PAGE === 'people' && ME.role !== 'Coach') return Ppl.mount();
+  if (PAGE === 'people' && ME.role === 'Owner') return Ppl.mount();
+  if (PAGE === 'planner' && ME.role !== 'Coach') return Planner.mount();
   if (PAGE === 'overview' && ME.role === 'Owner') return Ov.mount();
   if (PAGE === 'expenses' && ME.role !== 'Coach') return Exp.mount();
   if (PAGE === 'pl' && ME.role === 'Owner') return Pl.mount();
   if (PAGE === 'seasons' && ME.role === 'Owner') return Sea.mount();
-  if (PAGE === 'golive' && ME.role === 'Owner') return GoLive.mount();
   if (PAGE === 'mine' && ME.role === 'Coach') return Mine.mount();
   if (PAGE === 'mypay' && ME.role === 'Coach') return MyPay.mount();
   $('view').innerHTML = '<div class="empty"><h3 style="color:var(--navy);margin-bottom:6px">Coming soon</h3>This part of the portal is not built yet.</div>';
 }
 function openDrawer() {
-  const items = (MENU[ME.role] || []).map(m =>
+  const items = (MENU[ME.role] || []).map(m => m[0] === '-' ? '<div class="mdiv">' + esc(m[1]) + '</div>' :
     '<button class="item ' + (m[0] === PAGE ? 'on' : '') + '" data-page="' + m[0] + '">' + esc(m[1]) + (BUILT.indexOf(m[0]) >= 0 ? (m[0] === 'requests' && Today.reqCount ? '<span class="badge">' + Today.reqCount + '</span>' : '') : '<span class="soon">Soon</span>') + '</button>').join('');
   $('panel').innerHTML = '<h3>MENU</h3>' + items +
     '<div class="who">' + esc(ME.name) + ' · ' + esc(ME.role) + (SEASON ? '<br>Season ' + esc(SEASON.name) : '') + '</div>' +
@@ -583,6 +599,44 @@ function confirmModal(o) {
   };
 }
 
+/* ---------- shared: saving in the background (the latest tap always wins) ---------- */
+const Saver = {
+  q: {},
+  /* fn reads the current state when it runs, so a tap made while saving is sent next, and older taps are skipped. */
+  run(key, fn) { const st = this.q[key] || (this.q[key] = { busy: false, next: null }); st.next = fn; if (!st.busy) this.pump(st); },
+  async pump(st) { st.busy = true; while (st.next) { const f = st.next; st.next = null; try { await f(); } catch (e) { if (e && e.signin) return expired(); } } st.busy = false; },
+  pending() { return Object.keys(this.q).some(k => this.q[k].busy); }
+};
+const SYNC_SECONDS = 30; // other phones' changes appear within this time
+
+/* ---------- shared: coaches for pickers ---------- */
+const allCoaches = () => { const b = jget('bp_booking'); return b && b.coaches ? b.coaches : null; };
+async function ensureCoaches(force) {
+  if (allCoaches() && !force) return;
+  try { const j = await api('bookingData'); store.set('bp_booking', JSON.stringify(j)); } catch (e) {}
+}
+const happening = s => ['Cancelled', 'No-show', 'Rescheduled'].indexOf(s.status) < 0;
+const overlaps = (a, b) => { const a0 = toMin(a.start), a1 = toMin(a.end), b0 = toMin(b.start), b1 = toMin(b.end); return a0 != null && b0 != null && a0 < (b1 == null ? b0 + 60 : b1) && b0 < (a1 == null ? a0 + 60 : a1); };
+/* Other sessions of the day where this coach teaches at the same time. */
+const clashesFor = (cid, s, day) => (day || []).filter(x => x.id !== s.id && happening(x) && happening(s) && x.coaches.some(c => c.id === cid) && overlaps(x, s));
+const whoOf = x => x.clients.map(c => c.name.split(' ')[0]).join(', ') || 'a session';
+function coachPickHtml(q, s, day, attr, act) {
+  const all = allCoaches(); if (!all) return '<div class="hint">Loading coaches…</div>';
+  const n = NORM(q).trim(), taken = s.coaches.map(c => c.id);
+  const rows = all.filter(c => taken.indexOf(c.id) < 0 && (!n || NORM(c.name).indexOf(n) >= 0)).slice(0, 40);
+  return rows.length ? '<div class="results">' + rows.map(c => { const busy = clashesFor(c.id, s, day);
+    return '<button data-' + attr + '="' + act + '" data-v="' + esc(c.id) + '">' + esc(c.name) + (busy.length ? '<small class="busy">Also with ' + esc(busy.map(whoOf).join(', ')) + ' at the same time</small>' : '') + '</button>'; }).join('') + '</div>' : '<div class="hint">No coach matches.</div>';
+}
+/* Changes a session's coaches at once on screen, then saves in the background. */
+function setSessionCoaches(s, ids, after) {
+  const all = allCoaches() || [];
+  s.coaches = ids.map(cid => s.coaches.find(c => c.id === cid) || { id: cid, name: (all.find(c => c.id === cid) || {}).name || cid });
+  Saver.run('coaches:' + s.id, async () => {
+    try { const j = await api('setCoaches', { id: s.id, coaches: s.coaches.map(c => c.id) }); if (after) after(j); }
+    catch (e) { if (e.signin) throw e; toast(e.message || 'Could not save the coach. Refreshing…'); if (after) after(null, e); }
+  });
+}
+
 /* ---------- Today ---------- */
 /* Hours between start and end ("09:00" to "11:00" = 2). Used for per-hour sessions. */
 function hoursOf(s) {
@@ -617,8 +671,6 @@ const Today = {
     $('view').onclick = e => this.click(e);
     $('view').oninput = null; $('view').onchange = null;
     this.load(true);
-    clearInterval(this.timer);
-    this.timer = setInterval(() => { if (PAGE === 'today' && !document.hidden && !this.openId) this.load(false, true); }, 60000);
   },
   async load(resort, quiet) {
     if (!this.date) this.date = localDay();
@@ -701,12 +753,11 @@ const Today = {
     if (!shown.length) { $('tList').innerHTML = '<div class="empty">No ' + esc(label(F).toLowerCase()) + ' sessions on this day.</div>'; return; }
     $('tList').innerHTML = shown.map(s => {
       const names = s.clients.map(x => esc(x.name)).join(', ') || '—';
-      const med = s.clients.some(x => x.medical) ? '<span class="alert" title="Medical alert">!</span>' : '';
       const coaches = s.coaches.map(x => esc(x.name)).join(', ') || 'No coach yet';
       const unpaid = (s.status === 'Finished' && s.payStatus !== 'Paid') ? ' · <span class="unpaid">Unpaid</span>' : '';
       const dim = (FLOW.indexOf(s.status) < 0) ? ' dim' : '';
       return '<div class="row' + dim + '" data-id="' + s.id + '">' + this.tile(s) +
-        '<div class="mid"><div class="names">' + med + names + '</div><div class="sub">' + coaches + (s.point ? ' · ' + esc(s.point) : '') + unpaid + '</div></div>' +
+        '<div class="mid"><div class="names">' + names + '</div><div class="sub">' + coaches + (s.point ? ' · ' + esc(s.point) : '') + unpaid + '</div></div>' +
         this.statusBtn(s) + '</div>';
     }).join('');
     if (this.openId && !$('cmodal')) this.openSheet(this.openId, true);
@@ -798,7 +849,15 @@ const Today = {
     const people = s.clients.map(c =>
       '<div class="person">' + esc(c.name) + (c.level ? '<small>' + esc(c.level) + '</small>' : '') + '</div>' +
       (c.medical ? '<div class="med"><b>Medical:</b> ' + esc(c.medical) + '</div>' : '')).join('') || '<div class="person">No client yet</div>';
-    const coaches = s.coaches.map(c => '<div class="person">' + esc(c.name) + '</div>').join('') || '<div class="person">No coach yet</div>';
+    const cPhone = cid => { const x = D && D.coaches.find(c => c.id === cid); return x ? x.phone : ''; };
+    const ce = this.coachEdit && this.coachEdit.sid === id ? this.coachEdit : null;
+    let coaches = s.coaches.map(c => '<div class="crow"><span class="nm">' + esc(c.name) + '</span>' +
+      (cPhone(c.id) ? '<a class="ic wa" href="' + esc(waLink(cPhone(c.id))) + '" target="_blank" rel="noopener" aria-label="WhatsApp ' + esc(c.name) + '">' + ICON_WA + '</a>' : '') +
+      '<button class="mini" data-sa="chcoach" data-v="' + esc(c.id) + '">Change</button><button class="xb" data-sa="rmcoach" data-v="' + esc(c.id) + '" aria-label="Remove ' + esc(c.name) + '">×</button></div>').join('') || '<div class="person" style="color:var(--mute)">No coach yet</div>';
+    if (ce) { const rep = ce.replace && s.coaches.find(c => c.id === ce.replace);
+      coaches += '<div class="cpick"><div class="lbl">' + (rep ? 'Change ' + esc(rep.name) + ' to' : 'Add a coach') + '</div><input class="inp" id="scQ" data-sq="1" value="' + esc(ce.q) + '" placeholder="Type a coach name" autocomplete="off">' +
+        '<div id="scRes">' + coachPickHtml(ce.q, s, this.list, 'sa', 'pickcoach') + '</div><button class="linkb" data-sa="cancelcoach" style="color:var(--mute)">Cancel</button></div>'; }
+    else coaches += '<button class="mini" data-sa="addcoach" style="margin-top:8px">+ Add coach</button>';
     /* Only the actions that make sense for the current status. Buttons are worded as actions. */
     const n = nextOf(s.status), p = prevOf(s.status);
     const backB = p ? '<button class="big ghostb" data-sa="back">&#8249; Back to ' + esc(label(p)) + '</button>' : '';
@@ -821,8 +880,6 @@ const Today = {
         rows.push('<div class="contact"><div class="who">' + esc(name) + '<small>for ' + esc(c.name) + (phone ? ' · ' + esc(phone) : ' · no phone') + '</small></div>' +
           callWa(phone) + '</div>');
       });
-      D.coaches.forEach(c => rows.push('<div class="contact"><div class="who">' + esc(c.name) + '<small>coach' + (c.phone ? ' · ' + esc(c.phone) : '') + '</small></div>' +
-        callWa(c.phone) + '</div>'));
       contacts = rows.join('') || '<div class="hint">No contacts.</div>';
       const ci = this.confirmInfo(s, D);
       if (ci.phone) confirmBtn = '<a class="mini wa" href="' + esc(waLink(ci.phone, confirmText(ci))) + '" target="_blank" rel="noopener">' + ICON_WA.replace('<svg', '<svg width="16" height="16"') + ' Send booking confirmation</a>';
@@ -844,7 +901,11 @@ const Today = {
       '</div>';
     const sh = document.querySelector('.sheet'); if (sh && scroll) sh.scrollTop = scroll;
     $('sheetwrap').onclick = e => this.sheetClick(e, id);
-    $('sheetwrap').oninput = e => { const k = e.target.dataset.pf; if (k && this.pay) this.pay[k] = e.target.value; };
+    $('sheetwrap').oninput = e => {
+      if (e.target.dataset.sq && this.coachEdit) { this.coachEdit.q = e.target.value; const r = $('scRes'); if (r) r.innerHTML = coachPickHtml(this.coachEdit.q, s, this.list, 'sa', 'pickcoach'); return; }
+      const k = e.target.dataset.pf; if (k && this.pay) this.pay[k] = e.target.value;
+    };
+    if (ce && ce.focus) { ce.focus = false; const inp = $('scQ'); if (inp) { inp.focus(); if (sh) sh.scrollTop = Math.max(0, inp.offsetTop - 70); } }
   },
   confirmInfo(s, D) {
     const c = D.clients[0] || { guardians: [] };
@@ -858,16 +919,40 @@ const Today = {
     const isCash = f.method === 'Cash';
     return '<div class="payform"><div class="lbl" style="margin-top:0">Amount</div><div class="money"><span>$</span><input class="inp" type="number" inputmode="decimal" min="0" data-pf="amount" value="' + esc(f.amount) + '"></div>' +
       '<div class="lbl">Method</div><div class="chips">' + ['Cash', 'Whish', 'Bank', 'Card', 'Other'].map(m => chip(f.method === m, 'method', m)).join('') + '</div>' +
-      '<div class="lbl">Received by</div><div class="chips">' + ['Coordinator', 'Coach', 'Owner'].map(m => chip(f.receivedBy === m, 'receivedBy', m)).join('') + '</div>' +
-      (isCash ? '<div class="lbl">Where is the cash now</div><div class="chips">' + [['With coordinator', 'With me'], ['With coach', 'With the coach'], ['With owner', 'With the owner'], ['Other', 'Other']].map(m => chip(f.cashLocation === m[0], 'cashLocation', m[0], m[1])).join('') + '</div>' +
+      '<div class="lbl">Received by</div><div class="chips">' + recvChoices().map(m => chip(f.receivedBy === m[0], 'receivedBy', m[0], m[1])).join('') + '</div>' +
+      (isCash ? '<div class="lbl">Where is the cash now</div><div class="chips">' + placeChoices().map(m => chip(f.cashLocation === m[0], 'cashLocation', m[0], m[1])).join('') + '</div>' +
         (f.cashLocation === 'Other' ? '<input class="inp" style="margin-top:6px" data-pf="cashNote" placeholder="Where? (e.g. with Joe, in the car)" value="' + esc(f.cashNote) + '">' : '') : '') +
       '<div class="lbl">Paid by</div><input class="inp" data-pf="paidBy" value="' + esc(f.paidBy) + '">' +
       '<div class="two" style="margin-top:10px"><button class="big sec2" data-sa="paycancel" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" data-sa="paysave" style="height:46px;font-size:14px"' + (f.saving ? ' disabled' : '') + '>' + (f.saving ? 'Saving…' : 'Save payment') + '</button></div></div>';
+  },
+  applyCoaches(id, ids) {
+    const s = this.find(id); if (!s) return;
+    this.coachEdit = null;
+    setSessionCoaches(s, ids, (j) => {
+      if (!j) return this.load(false, true);
+      const D = this.detail[id]; if (D) D.coaches = j.coaches;
+      this.saveCache(); if (this.openId === id) this.openSheet(id, true);
+    });
+    this.saveCache(); this.render(); if (this.openId === id) this.openSheet(id, true);
   },
   async sheetClick(e, id) {
     const a = e.target.closest('[data-sa]'); if (!a) return;
     const k = a.dataset.sa, s = this.find(id), D = this.detail[id];
     if (k === 'close') return closeSheet();
+    if (k === 'addcoach' || k === 'chcoach') { this.coachEdit = { sid: id, q: '', replace: k === 'chcoach' ? a.dataset.v : null, focus: true }; ensureCoaches().then(() => { if (this.openId === id && this.coachEdit) { const r = $('scRes'); if (r) r.innerHTML = coachPickHtml(this.coachEdit.q, s, this.list, 'sa', 'pickcoach'); } }); return this.openSheet(id, true); }
+    if (k === 'cancelcoach') { this.coachEdit = null; return this.openSheet(id, true); }
+    if (k === 'rmcoach') {
+      const was = s.coaches.map(c => c.id), gone = s.coaches.find(c => c.id === a.dataset.v);
+      this.applyCoaches(id, was.filter(x => x !== a.dataset.v));
+      return toast((gone ? gone.name : 'Coach') + ' removed', 'UNDO', () => this.applyCoaches(id, was), 6000);
+    }
+    if (k === 'pickcoach') {
+      const cid = a.dataset.v, ce = this.coachEdit || {}, cur = s.coaches.map(c => c.id);
+      const ids = ce.replace ? cur.map(x => x === ce.replace ? cid : x) : cur.concat([cid]);
+      const busy = clashesFor(cid, s, this.list), nm = ((allCoaches() || []).find(c => c.id === cid) || {}).name || 'This coach';
+      if (busy.length) return NewS.ask(nm + ' is already coaching ' + busy.map(whoOf).join(', ') + ' at the same time. Add another client to ' + nm + '?', 'Yes, add', () => { this.applyCoaches(id, ids); this.openSheet(id, true); }, () => this.openSheet(id, true));
+      return this.applyCoaches(id, ids);
+    }
     if (k === 'next') return this.advance(id);
     if (k === 'back') { const p = prevOf(s.status); if (p) { const was = s.status; await this.setStatus(id, p); toast('Back to ' + label(p), 'UNDO', () => this.setStatus(id, was), 6000); } return; }
     if (k === 'reopen') return this.setStatus(id, 'Booked');
@@ -878,7 +963,8 @@ const Today = {
     }
     if (k === 'paynew') {
       const c = D.clients[0] || { guardians: [] }, g = c.guardians.find(x => x.responsible) || c.guardians[0];
-      this.pay = { amount: D.money.balance > 0 ? String(D.money.balance) : '', method: 'Cash', receivedBy: 'Coordinator', cashLocation: 'With coordinator', cashNote: '', paidBy: g ? g.name : (c.name || '') };
+      const own = ME.role === 'Owner';
+      this.pay = { amount: D.money.balance > 0 ? String(D.money.balance) : '', method: 'Cash', receivedBy: own ? 'Owner' : 'Coordinator', cashLocation: own ? 'With owner' : 'With coordinator', cashNote: '', paidBy: g ? g.name : (c.name || '') };
       return this.openSheet(id, true);
     }
     if (k === 'paycancel') { this.pay = null; return this.openSheet(id, true); }
@@ -907,15 +993,19 @@ const Today = {
     }
   }
 };
-function closeSheet() { Today.openId = null; if (typeof Mine !== 'undefined') { Mine.openId = null; Mine.form = null; } $('sheetwrap').innerHTML = ''; }
+/* Cash wording follows who is signed in: "me" is always the person holding the phone. */
+const recvChoices = () => ME.role === 'Owner' ? [['Owner', 'Me (owner)'], ['Coordinator', 'Coordinator'], ['Coach', 'Coach']] : [['Coordinator', 'Me (coordinator)'], ['Owner', 'Owner'], ['Coach', 'Coach']];
+const placeChoices = () => ME.role === 'Owner' ? [['With owner', 'With me (owner)'], ['With coordinator', 'With coordinator'], ['With coach', 'With coach'], ['Other', 'Other']]
+  : [['With coordinator', 'With me (coordinator)'], ['With owner', 'With owner'], ['With coach', 'With coach'], ['Other', 'Other']];
+function closeSheet() { Today.openId = null; Today.coachEdit = null; if (typeof Mine !== 'undefined') { Mine.openId = null; Mine.form = null; } $('sheetwrap').innerHTML = ''; }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && Today.openId) closeSheet(); });
 
 /* ---------- Cash: what is where, and the end-of-day handover ---------- */
 const Cash = {
   d: null, counted: '', notes: '', busy: false,
-  mount() { this.d = jget('bp_cash'); this.counted = ''; this.notes = ''; this.draw(); this.load(); },
+  mount() { this.d = jget('bp_cash'); if (this.d && !this.d.drawer) this.d = null; this.counted = ''; this.notes = ''; this.draw(); this.load(); },
   async load() {
-    try { const j = await api('cashData'); this.d = { cash: j.cash, handovers: j.handovers }; store.set('bp_cash', JSON.stringify(this.d)); if (PAGE === 'cash') this.draw(); }
+    try { const j = await api('cashData'); this.d = { cash: j.cash, handovers: j.handovers, drawer: j.drawer }; store.set('bp_cash', JSON.stringify(this.d)); if (PAGE === 'cash' && !$('hmodal')) this.draw(); }
     catch (e) { if (e.signin) return expired(); toast(e.message || 'Could not load'); }
   },
   row(x, btn) {
@@ -923,29 +1013,33 @@ const Cash = {
       esc([String(x.date).slice(5), x.paidBy ? 'from ' + x.paidBy : '', x.coaches.length ? 'coach ' + x.coaches.join(', ') : '', x.place === 'Other' ? x.note : ''].filter(Boolean).join(' · ')) +
       '</small></div><span class="amt">' + $$(x.amount) + '</span>' + (btn || '') + '</div>';
   },
+  diffText(d) { return d === 0 ? 'Matches ✓' : (d < 0 ? 'Short by ' + $$(-d) : 'Over by ' + $$(d)); },
   draw() {
-    const v = $('view');
+    const v = $('view'), own = ME.role === 'Owner';
     const head = '<div class="form"><div class="fhead"><button class="ibtn" data-c="back" aria-label="Back">&#8249;</button><h1>Cash</h1><button class="ibtn" data-c="reload" aria-label="Refresh">&#8635;</button></div>';
-    if (!this.d) { v.innerHTML = head + '<div class="empty">Loading…</div></div>'; return this.bind(); }
-    const mine = this.d.cash.filter(x => x.place === 'With coordinator'), coach = this.d.cash.filter(x => x.place === 'With coach'), other = this.d.cash.filter(x => x.place === 'Other');
+    if (!this.d) { v.innerHTML = head + SKEL_PAGE + '</div>'; return this.bind(); }
+    const D = this.d.drawer, mine = this.d.cash.filter(x => x.place === 'With coordinator'), coach = this.d.cash.filter(x => x.place === 'With coach'), other = this.d.cash.filter(x => x.place === 'Other');
     const sum = a => Math.round(a.reduce((t, x) => t + x.amount, 0) * 100) / 100;
-    const exp = sum(mine), got = this.counted === '' ? null : Number(this.counted), diff = got == null ? null : Math.round((got - exp) * 100) / 100;
-    const own = ME.role === 'Owner';
-    const gotBtn = x => '<div class="two cashmv"><button class="mini" data-c="got" data-id="' + esc(x.id) + '">' + (own ? 'Hand to coordinator' : 'Hand to me') + '</button><button class="mini" data-c="toowner" data-id="' + esc(x.id) + '">' + (own ? 'Hand to me (owner)' : 'Hand to owner') + '</button></div>';
+    const line = (l, n, sign, cls) => '<div class="dline' + (cls ? ' ' + cls : '') + '"><span>' + l + '</span><b>' + (n ? sign : '') + $$(n) + '</b></div>';
     let h = head;
-    h += '<div class="fsec"><h4>With you<span>' + mine.length + ' payment' + (mine.length === 1 ? '' : 's') + '</span></h4>' +
-      (mine.length ? mine.map(x => this.row(x)).join('') : '<div class="hint">No cash with you.</div>') +
-      '<div class="total"><span>Expected</span><b>' + $$(exp) + '</b></div>' +
-      (mine.length ? '<div class="lbl">Cash you counted</div><div class="money"><span>$</span><input class="inp" type="number" inputmode="decimal" min="0" data-cin="counted" value="' + esc(this.counted) + '" placeholder="Count the cash"></div>' +
-        '<div class="diff ' + (diff == null ? '' : diff === 0 ? 'good' : 'bad') + '" id="cDiff">' + (diff == null ? '' : diff === 0 ? 'Matches ✓' : (diff < 0 ? 'Short by ' + $$(-diff) : 'Over by ' + $$(diff))) + '</div>' +
-        '<div class="lbl">Notes (optional)</div><input class="inp" data-cin="notes" value="' + esc(this.notes) + '">' +
-        '<button class="big" data-c="hand" style="width:100%;margin-top:12px"' + (this.busy ? ' disabled' : '') + '>' + (this.busy ? 'Saving…' : 'Hand over to the owner') + '</button>' : '') + '</div>';
+    /* The coordinator's drawer: a running balance that carries over until he hands it to the owner. */
+    h += '<div class="fsec"><h4>' + (own ? 'With the coordinator' : 'Your cash drawer') + '</h4>' +
+      line('Carried from before', D.carried, '') + line('Collected today', D.collected, '+ ') + line('Spent today in cash', D.spent, '− ') + line('Handed to the owner today', D.handed, '− ') +
+      '<div class="total"><span>' + (own ? 'He should have' : 'In your drawer') + '</span><b>' + $$(D.balance) + '</b></div>';
+    if (mine.length) h += '<div class="lbl">Collected today</div>' + mine.map(x => this.row(x)).join('');
+    if (D.spentItems.length) h += '<div class="lbl">Spent today</div>' + D.spentItems.map(x => '<div class="cashrow"><div class="info"><b>' + esc(x.what) + '</b><small>' + esc(x.to ? 'to ' + x.to : '') + '</small></div><span class="amt">−' + $$(x.amount) + '</span></div>').join('');
+    if (!own) h += '<div class="lbl">Count your cash (optional)</div><div class="money"><span>$</span><input class="inp" type="number" inputmode="decimal" min="0" data-cin="counted" value="' + esc(this.counted) + '" placeholder="What you have now"></div>' +
+      '<div class="diff ' + (this.counted === '' ? '' : Number(this.counted) === D.balance ? 'good' : 'bad') + '" id="cDiff">' + (this.counted === '' ? '' : this.diffText(Math.round((Number(this.counted) - D.balance) * 100) / 100)) + '</div>';
+    h += '<button class="big" data-c="hand" style="width:100%;margin-top:12px"' + (D.balance > 0 && !this.busy ? '' : ' disabled') + '>' + (this.busy ? 'Saving…' : own ? 'I received cash from the coordinator' : 'Hand over to the owner') + '</button></div>';
+    const wait = this.d.handovers.filter(x => x.status !== 'Closed');
+    if (own && wait.length) h += '<div class="fsec"><h4>Handovers waiting for you</h4>' + wait.map(x => '<div class="cashrow"><div class="info"><b>' + $$(x.handed) + ' from ' + esc(x.by) + '</b><small>' + esc([String(x.date).slice(0, 10), x.notes].filter(Boolean).join(' · ')) + '</small></div>' +
+      '<button class="mini" data-c="confirm" data-id="' + esc(x.id) + '" data-amt="' + x.handed + '">Confirm</button></div>').join('') + '</div>';
+    const gotBtn = x => '<div class="two cashmv"><button class="mini" data-c="got" data-id="' + esc(x.id) + '">' + (own ? 'Hand to coordinator' : 'Hand to me (coordinator)') + '</button><button class="mini" data-c="toowner" data-id="' + esc(x.id) + '">' + (own ? 'Hand to me (owner)' : 'Hand to owner') + '</button></div>';
     h += '<div class="fsec"><h4>With coaches<span>' + $$(sum(coach)) + '</span></h4>' + (coach.length ? coach.map(x => this.row(x) + gotBtn(x)).join('') + '<div class="hint">When the coach gives the cash, tap who received it.</div>' : '<div class="hint">None.</div>') + '</div>';
     if (other.length) h += '<div class="fsec"><h4>Elsewhere<span>' + $$(sum(other)) + '</span></h4>' + other.map(x => this.row(x) + gotBtn(x)).join('') + '</div>';
-    const hs = this.d.handovers;
-    if (hs.length) h += '<div class="fsec"><h4>Handovers</h4>' + hs.map(x => '<div class="cashrow"><div class="info"><b>' + esc(x.id) + ' · ' + esc(String(x.date).slice(0, 10)) + '</b><small>' +
-      esc(['counted ' + $$(x.counted) + ' of ' + $$(x.expected), 'by ' + x.by, x.status === 'Closed' ? 'owner got ' + $$(x.confirmed) : 'waiting for the owner', x.notes].filter(Boolean).join(' · ')) + '</small></div>' +
-      (x.status !== 'Closed' && ME.role === 'Owner' ? '<button class="mini" data-c="confirm" data-id="' + esc(x.id) + '" data-amt="' + x.counted + '">Confirm ' + $$(x.counted) + '</button>' : '') + '</div>').join('') + '</div>';
+    const hs = this.d.handovers.filter(x => x.status === 'Closed' || !own);
+    if (hs.length) h += '<div class="fsec"><h4>Handovers</h4>' + hs.map(x => '<div class="cashrow"><div class="info"><b>' + $$(x.handed) + ' · ' + esc(String(x.date).slice(0, 10)) + '</b><small>' +
+      esc([x.counted != null ? 'counted ' + $$(x.counted) : '', 'drawer had ' + $$(x.expected), x.status === 'Closed' ? 'owner got ' + $$(x.confirmed) : 'waiting for the owner', x.notes].filter(Boolean).join(' · ')) + '</small></div></div>').join('') + '</div>';
     v.innerHTML = h + '</div>';
     this.bind();
   },
@@ -955,12 +1049,46 @@ const Cash = {
     v.oninput = e => {
       const k = e.target.dataset.cin; if (!k) return; this[k] = e.target.value;
       if (k === 'counted') { // update the difference without redrawing (keeps the keyboard open)
-        const mine = this.d.cash.filter(x => x.place === 'With coordinator'), exp = Math.round(mine.reduce((t, x) => t + x.amount, 0) * 100) / 100;
         const el = $('cDiff'); if (!el) return;
         if (this.counted === '') { el.textContent = ''; el.className = 'diff'; return; }
-        const d = Math.round((Number(this.counted) - exp) * 100) / 100;
-        el.textContent = d === 0 ? 'Matches ✓' : (d < 0 ? 'Short by ' + $$(-d) : 'Over by ' + $$(d)); el.className = 'diff ' + (d === 0 ? 'good' : 'bad');
+        const d = Math.round((Number(this.counted) - this.d.drawer.balance) * 100) / 100;
+        el.textContent = this.diffText(d); el.className = 'diff ' + (d === 0 ? 'good' : 'bad');
       }
+    };
+  },
+  /* Hand over the full balance or a typed amount. On the owner's phone it is confirmed at once. */
+  handModal() {
+    const own = ME.role === 'Owner', B = this.d.drawer.balance;
+    const pre = this.counted !== '' && Number(this.counted) > 0 && Number(this.counted) < B ? this.counted : '';
+    $('sheetwrap').innerHTML = '<div class="modal" id="hmodal"><div class="box"><h3>' + (own ? 'Cash from the coordinator' : 'Hand over to the owner') + '</h3><p>' + (own ? 'He should have ' : 'In your drawer: ') + '<b>' + $$(B) + '</b></p>' +
+      '<button class="big" data-h="full" style="width:100%;margin-top:14px">' + (own ? 'I received all ' : 'Hand over all ') + $$(B) + '</button>' +
+      '<div class="lbl" style="text-align:left">Or another amount</div><div class="money"><span>$</span><input class="inp" id="hAmt" type="number" inputmode="decimal" min="0" value="' + esc(pre) + '"></div>' +
+      '<button class="big sec2" data-h="part" style="width:100%;margin-top:8px">' + (own ? 'I received this amount' : 'Hand over this amount') + '</button>' +
+      '<div class="hint">' + (own ? 'Whatever he keeps stays in his drawer.' : 'Whatever you keep stays in your drawer for tomorrow.') + '</div><button class="skip" data-h="close">Cancel</button></div></div>';
+    $('hmodal').onclick = async e => {
+      const b = e.target.closest('[data-h]'); if (!b && e.target.id !== 'hmodal') return;
+      const k = b ? b.dataset.h : 'close';
+      if (k === 'close') { $('sheetwrap').innerHTML = ''; return; }
+      const amt = $('hAmt').value;
+      if (k === 'part' && !(Number(amt) > 0)) return toast('Type the amount');
+      $('sheetwrap').innerHTML = ''; this.busy = true; this.draw();
+      try {
+        const j = await api('handover', k === 'full' ? { full: true, counted: this.counted, notes: this.notes } : { amount: amt, counted: this.counted, notes: this.notes });
+        this.busy = false; this.counted = '';
+        toast((own ? 'Received ' : 'Handed over ') + $$(j.handed) + (j.left > 0 ? ' · ' + $$(j.left) + ' stays in the drawer' : ''));
+        this.load();
+      } catch (err) { if (err.signin) return expired(); this.busy = false; this.draw(); toast(err.message || 'Could not save'); }
+    };
+  },
+  confirmModal(id, amt) {
+    $('sheetwrap').innerHTML = '<div class="modal" id="hmodal"><div class="box"><h3>Confirm the handover</h3><p>How much did you receive?</p>' +
+      '<div class="money" style="margin-top:12px"><span>$</span><input class="inp" id="hAmt" type="number" inputmode="decimal" min="0" value="' + esc(amt) + '"></div>' +
+      '<div class="two" style="margin-top:12px"><button class="big sec2" data-h="close" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" data-h="ok" style="height:48px;font-size:14px">Confirm</button></div></div></div>';
+    $('hmodal').onclick = async e => {
+      const b = e.target.closest('[data-h]'); if (!b && e.target.id !== 'hmodal') return;
+      if (!b || b.dataset.h === 'close') { $('sheetwrap').innerHTML = ''; return; }
+      const v = $('hAmt').value; $('sheetwrap').innerHTML = '';
+      try { await api('confirmHandover', { id, amount: v }); toast('Confirmed'); this.load(); } catch (err) { toast(err.message || 'Could not save'); }
     };
   },
   async click(e) {
@@ -969,9 +1097,9 @@ const Cash = {
     if (a === 'back') { PAGE = 'today'; return renderPage(); }
     if (a === 'reload') return this.load();
     if (a === 'got') {
-      const x = this.d.cash.find(c => c.id === b.dataset.id); const was = x.place; x.place = 'With coordinator'; this.draw();
-      try { await api('moveCash', { id: x.id, place: 'With coordinator' }); store.set('bp_cash', JSON.stringify(this.d)); }
-      catch (err) { x.place = was; this.draw(); toast(err.message || 'Could not save'); }
+      const x = this.d.cash.find(c => c.id === b.dataset.id); const was = x.place; x.place = 'With coordinator'; this.d.drawer.collected += x.amount; this.d.drawer.balance += x.amount; this.draw();
+      try { await api('moveCash', { id: x.id, place: 'With coordinator' }); this.load(); }
+      catch (err) { x.place = was; this.load(); toast(err.message || 'Could not save'); }
       return;
     }
     if (a === 'toowner') {
@@ -981,25 +1109,8 @@ const Cash = {
       catch (err) { this.d.cash.splice(i, 0, x); this.draw(); toast(err.message || 'Could not save'); }
       return;
     }
-    if (a === 'hand') {
-      if (this.counted === '') return toast('Type the cash you counted');
-      if (!b.classList.contains('confirm')) { b.classList.add('confirm'); b.style.background = 'var(--red)'; b.textContent = 'Tap again to hand over'; setTimeout(() => { if (b.isConnected) this.draw(); }, 3000); return; }
-      const ids = this.d.cash.filter(x => x.place === 'With coordinator').map(x => x.id);
-      this.busy = true; this.draw();
-      try {
-        const j = await api('handover', { paymentIds: ids, counted: this.counted, notes: this.notes });
-        this.busy = false; this.counted = ''; this.notes = '';
-        toast('Handed over: ' + $$(j.counted) + (j.counted !== j.expected ? ' (expected ' + $$(j.expected) + ')' : ''));
-        this.load();
-      } catch (err) { if (err.signin) return expired(); this.busy = false; this.draw(); toast(err.message || 'Could not save'); }
-      return;
-    }
-    if (a === 'confirm') {
-      const amt = prompt('Cash you received from ' + b.dataset.id, b.dataset.amt);
-      if (amt === null) return;
-      try { await api('confirmHandover', { id: b.dataset.id, amount: amt }); toast('Confirmed'); this.load(); }
-      catch (err) { toast(err.message || 'Could not save'); }
-    }
+    if (a === 'hand') return this.handModal();
+    if (a === 'confirm') return this.confirmModal(b.dataset.id, b.dataset.amt);
   }
 };
 
@@ -1156,11 +1267,11 @@ const NewS = {
   },
   redrawCoaches() { const box = $('nsCoaches'); if (box) { box.innerHTML = this.coachHtml(); this.bindSearch(); } },
   /* A yes / no question in a small pop-up. */
-  ask(msg, yes, onYes) {
+  ask(msg, yes, onYes, onNo) {
     $('sheetwrap').innerHTML = '<div class="modal" id="cmodal"><div class="box ask"><p>' + esc(msg) + '</p><div class="two"><button class="big sec2" id="askNo" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" id="askYes" style="height:48px;font-size:14px">' + esc(yes) + '</button></div></div></div>';
     $('cmodal').onclick = e => {
       if (e.target.id === 'askYes') { $('sheetwrap').innerHTML = ''; onYes(); }
-      else if (e.target.id === 'askNo' || e.target.id === 'cmodal') $('sheetwrap').innerHTML = '';
+      else if (e.target.id === 'askNo' || e.target.id === 'cmodal') { $('sheetwrap').innerHTML = ''; if (onNo) onNo(); }
     };
   },
   bindSearch() {
@@ -1298,6 +1409,7 @@ const NewS = {
     v.onclick = e => this.click(e);
     v.oninput = e => this.input(e);
     v.onchange = e => this.change(e);
+    v.onfocusout = e => { if (e.target.type === 'time') setTimeout(() => this.timeDone(), 0); };
     this.bindSearch();
     if (f.cq) this.coachResults(true);
   },
@@ -1323,13 +1435,16 @@ const NewS = {
     f[k] = val;
     if (f.err) { delete f.err[k]; delete f.err.time; if (k === 'date') { e.target.classList.remove('bad'); e.target.closest('.fsec').classList.remove('bad'); } }
     if (k === 'date') { this.day = jget('bp_day_' + val); this.loadDay(); this.redrawCoaches(); return; }
-    {
-      if (k === 'start' && this.type() && this.type().duration === 'Hour') { // keep the same length when the start moves
-        const len = this.lastLen || 60, a = toMin(val); if (a != null && !this.endTouched) f.end = fromMin(a + len);
-      }
-      if (k === 'end') { this.endTouched = true; const a = toMin(f.start), b = toMin(f.end); if (a != null && b > a) this.lastLen = b - a; }
-      this.autoPrice(); this.draw();
+    if (k === 'start' && this.type() && this.type().duration === 'Hour') { // keep the same length when the start moves
+      const len = this.lastLen || 60, a = toMin(val); if (a != null && !this.endTouched) { f.end = fromMin(a + len); const el = document.querySelector('[data-in="end"]'); if (el) el.value = f.end; }
     }
+    if (k === 'end') { this.endTouched = true; const a = toMin(f.start), b = toMin(f.end); if (a != null && b > a) this.lastLen = b - a; }
+    this.timeDirty = true; // the screen is redrawn when the picker closes (timeDone), so it stays open while scrolling
+  },
+  timeDone() {
+    if (!this.timeDirty) return;
+    const ae = document.activeElement; if (ae && ae.type === 'time') return; // moved straight to the other time picker
+    this.timeDirty = false; this.autoPrice(); this.draw();
   },
   click(e) {
     const b = e.target.closest('[data-a]');
@@ -1677,7 +1792,15 @@ const Cust = {
     if (a === 'rmparent') { if (!confirmTap(b, 'Tap to remove')) return; return this.send('removeGuardian', { linkId: val }, 'Parent removed'); }
     if (a === 'stage') {
       const st = D.stages.find(x => x.id === val); if (!st || st.id === D.customer['Current Stage ID']) return;
-      return NewS.ask('Move ' + D.customer['Full Name'] + ' to ' + st.name + ' (' + st.level + ')?', 'Yes, move', () => this.send('setStage', { customerId: this.id, stageId: val }, 'Stage updated'));
+      const cid = this.id;
+      return NewS.ask('Move ' + D.customer['Full Name'] + ' to ' + st.name + ' (' + st.level + ')?', 'Yes, move', () => {
+        D.customer['Current Stage ID'] = val; if (st.level) D.customer['Level'] = st.level; this.draw(); toast('Moved to ' + st.name);
+        Saver.run('stage:' + cid, async () => {
+          try { await api('setStage', { customerId: cid, stageId: D.customer['Current Stage ID'] }); }
+          catch (e) { if (e.signin) throw e; toast(e.message || 'Could not save the stage'); }
+          if (!Saver.q['stage:' + cid].next) { this.loadDetail && this.loadDetail(cid); this.loadList && this.loadList(); }
+        });
+      });
     }
     if (a === 'addcomment') { this.form = { kind: 'comment', sid: (D.sessions[0] || {}).id || '', coach: '', comment: '', next: '' }; return this.draw(); }
     if (a === 'savecomment') return this.send('addComment', { customerId: this.id, sessionId: f.sid, coachId: f.coach, comment: f.comment, next: f.next }, 'Feedback saved');
@@ -1697,7 +1820,7 @@ const Coach = {
   mount() { this.mode = 'list'; this.form = null; this.list = jget('bp_coaches'); this.draw(); this.loadList(); },
   async refresh() { if (this.mode === 'list') return this.loadList(); if (this.id) return this.loadDetail(this.id); },
   async loadList() {
-    try { const j = await api('coachesList'); this.list = j.coaches; store.set('bp_coaches', JSON.stringify(j.coaches)); if (PAGE === 'coaches' && this.mode === 'list') { const box = $('coList'); if (box) box.innerHTML = this.rowsHtml(); else this.draw(); } }
+    try { const j = await api('coachesList'); this.list = j.coaches; store.set('bp_coaches', JSON.stringify(j.coaches)); if (PAGE === 'coaches' && this.mode === 'list') { const box = $('coList'); if (box && document.activeElement && document.activeElement.id === 'coQ') box.innerHTML = this.rowsHtml(); else this.draw(); } }
     catch (e) { if (e.signin) return expired(); toast(e.message); }
   },
   async loadDetail(id) {
@@ -1711,6 +1834,8 @@ const Coach = {
     if (this.mode === 'list') {
       h += this.head('Coaches', 'home', this.own() ? '<button class="mini" data-a="new">+ Add coach</button>' : '');
       h += '<input class="inp" id="coQ" data-in="q" value="' + esc(this.q) + '" placeholder="Search coach" inputmode="search" autocomplete="off" style="margin-top:6px">';
+      const miss = (this.list || []).filter(c => c.status !== 'Inactive' && c.hasLogin === false);
+      if (miss.length) h += '<div class="fsec"><h4>Coaches without a login<span>' + miss.length + '</span></h4><div class="hint" style="margin-top:0">' + esc(miss.map(c => c.name).join(', ')) + '</div><button class="big" data-a="bulk" style="width:100%;height:46px;font-size:14px;margin-top:8px"' + (this.busy ? ' disabled' : '') + '>Create logins for them</button></div>';
       h += '<div id="coList">' + this.rowsHtml() + '</div>';
     } else if (this.mode === 'new') {
       h += this.head('New coach', 'tolist') + this.editHtml();
@@ -1742,6 +1867,12 @@ const Coach = {
     if (this.own()) h += '<div class="tabs">' + [['profile', 'Profile'], ['pay', 'Pay'], ['statement', 'Statement']].map(t => '<button class="' + (this.tab === t[0] ? 'on' : '') + '" data-a="tab" data-v="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>';
     const tab = this.own() ? this.tab : 'profile';
     if (tab === 'profile') {
+      const L = D.login;
+      h += '<div class="fsec"><h4>Portal login</h4>' + (L ? '<div class="contact"><div class="who">' + (L.status === 'Inactive' ? 'Switched off' : 'Access code') + '<small>Tap the code to copy it</small></div>' +
+          '<button class="code" data-a="copycode" data-v="' + esc(L.code) + '">' + esc(L.code || '—') + '</button>' +
+          (L.code ? '<a class="ic wa" href="' + esc(C['Phone'] ? waLink(C['Phone'], Ppl.waText(C['Full Name'], L.code)) : 'https://wa.me/?text=' + encodeURIComponent(Ppl.waText(C['Full Name'], L.code))) + '" target="_blank" rel="noopener" aria-label="Send the code on WhatsApp">' + ICON_WA + '</a>' : '') + '</div>' +
+          '<div class="two" style="margin-top:8px"><button class="mini" data-a="newcode" style="height:40px">Give a new code</button><button class="mini' + (L.status === 'Inactive' ? '' : ' red') + '" data-a="loginonoff" style="height:40px">' + (L.status === 'Inactive' ? 'Switch login on' : 'Switch login off') + '</button></div>'
+        : '<div class="hint" style="margin-top:0">' + esc(C['Full Name']) + ' has no login yet.</div><button class="big" data-a="makelogin" style="width:100%;height:44px;font-size:14px;margin-top:8px">Create login and code</button>') + '</div>';
       h += '<div class="fsec"><h4>Contact</h4>' + (C['Phone'] ? '<div class="contact"><div class="who">' + esc(C['Full Name']) + '<small>' + esc(C['Phone']) + '</small></div>' + contactBtns(C['Phone']) + '</div>' : '') +
         (C['Emergency Contact Name'] ? '<div class="contact"><div class="who">' + esc(C['Emergency Contact Name']) + '<small>emergency contact · ' + esc(C['Emergency Contact Phone'] || '') + '</small></div>' + contactBtns(C['Emergency Contact Phone']) + '</div>' : '') + '</div>';
       h += '<div class="fsec"><h4>Details</h4><dl class="kv">' + [['Sport', C['Sport']], ['Languages', C['Languages']], ['Teaches', C['Teaching Levels']], ['Certified', C['Certified']], ['Certified by', C['Certifying Body']], ['Cert. level', C['Certification Level']],
@@ -1803,9 +1934,25 @@ const Coach = {
     try { const j = await api(action, data); this.busy = false; this.form = null; toast(okMsg); if (after) after(j); else { this.draw(); this.loadDetail(this.id); this.loadList(); } }
     catch (e) { if (e.signin) return expired(); this.busy = false; this.draw(); toast(e.message || 'Could not save'); }
   },
-  click(a, val, b) {
+  async loginAction(action, data, ok, show) {
+    const D = this.det[this.id], C = D.coach;
+    try { const j = await api(action, data); if (show && j.code) Ppl.showCode(C['Full Name'], j.code, C['Phone']); else toast(ok); this.loadDetail(this.id); this.loadList(); }
+    catch (e) { if (e.signin) return expired(); toast(e.message || 'Could not save'); }
+  },
+  async click(a, val, b) {
     const f = this.form, D = this.det[this.id];
     if (a === 'home') { PAGE = 'today'; return renderPage(); }
+    if (a === 'copycode') return copyText(val);
+    if (a === 'newcode') { if (!confirmTap(b, 'Tap again: old code stops')) return; return this.loginAction('resetCode', { userId: D.login.id }, 'New code', true); }
+    if (a === 'loginonoff') { const on = D.login.status === 'Inactive'; if (!on && !confirmTap(b, 'Tap again to switch off')) return;
+      return this.loginAction('saveUser', { id: D.login.id, user: { name: D.coach['Full Name'], role: 'Coach', coachId: this.id, status: on ? 'Active' : 'Inactive' } }, on ? 'Login switched on' : 'Login switched off'); }
+    if (a === 'makelogin') return this.loginAction('saveUser', { user: { name: D.coach['Full Name'], role: 'Coach', coachId: this.id } }, 'Login created', true);
+    if (a === 'bulk') {
+      this.busy = true; this.draw();
+      try { const j = await api('createCoachLogins'); this.busy = false; this.draw(); if (j.made.length) Ppl.showMany(j.made); else toast('Every coach already has a login'); this.loadList(); }
+      catch (e) { this.busy = false; this.draw(); toast(e.message || 'Could not create'); }
+      return;
+    }
     if (a === 'tolist' && this.form && this.mode !== 'new') { this.form = null; return this.draw(); } // back while editing = cancel
     if (a === 'tolist') { this.mode = 'list'; this.form = null; return this.draw(); }
     if (a === 'open') { this.mode = 'detail'; this.id = val; this.tab = 'profile'; this.form = null; this.draw(); window.scrollTo(0, 0); return this.loadDetail(val); }
@@ -1846,23 +1993,22 @@ const Ppl = {
     catch (e) { if (e.signin) return expired(); toast(e.message); }
   },
   draw() {
-    const own = ME.role === 'Owner';
-    let h = '<div class="form"><div class="fhead"><button class="ibtn" data-a="home" aria-label="Back">&#8249;</button><h1>' + (own ? 'People and codes' : 'Coach codes') + '</h1><button class="mini" data-a="new">+ ' + (own ? 'Add person' : 'Add coach login') + '</button></div>';
+    let h = '<div class="form"><div class="fhead"><button class="ibtn" data-a="home" aria-label="Back">&#8249;</button><h1>Logins</h1><button class="mini" data-a="new">+ Add person</button></div>' +
+      '<div class="hint" style="margin-top:0">Owner and coordinator logins. Coach codes are on each coach\'s profile in Coaches.</div>';
+    const users = (this.users || []).filter(u => u.role !== 'Coach');
     if (this.form && this.form.isNew) h += this.formHtml();
     if (!this.users) h += '<div class="empty">Loading…</div>';
-    else h += '<div class="plist">' + this.users.map(u => (this.form && this.form.id === u.id ? '<div style="padding:10px">' + this.formHtml() + '</div>' :
+    else h += '<div class="plist">' + users.map(u => (this.form && this.form.id === u.id ? '<div style="padding:10px">' + this.formHtml() + '</div>' :
       '<div class="prow' + (u.status === 'Inactive' ? ' off' : '') + '"><span class="av">' + esc(initials(u.name)) + '</span><span class="nm">' + esc(u.name) + ' <span class="pill">' + esc(u.role) + '</span>' + (u.status === 'Inactive' ? '<span class="pill red">Off</span>' : '') +
       '<small>' + esc([u.coachId ? 'Coach: ' + ((this.coaches.find(c => c.id === u.coachId) || {}).name || u.coachId) : '', u.email].filter(Boolean).join(' · ')) + '</small></span><button class="code" data-a="copy" data-v="' + esc(u.code) + '" aria-label="Copy code">' + esc(u.code || '—') + '</button>' +
       (u.code ? '<a class="ic wa" href="' + esc(this.waHref(u)) + '" target="_blank" rel="noopener" aria-label="Send code on WhatsApp">' + ICON_WA + '</a>' : '') +
       '<button class="mini" data-a="edit" data-v="' + esc(u.id) + '">Edit</button></div>')).join('') + '</div><div class="hint">Tap a code to copy it. Codes are 4 digits; each person types theirs once on their phone.</div>';
-    const missing = this.users ? this.coaches.filter(c => c.status !== 'Inactive' && !this.users.some(u => u.coachId === c.id)) : [];
-    if (missing.length) h += '<div class="fsec"><h4>Coaches without a login<span>' + missing.length + '</span></h4><div class="hint" style="margin-top:0">' + esc(missing.map(c => c.name).join(', ')) + '</div><button class="big" data-a="bulk" style="width:100%;height:46px;font-size:14px;margin-top:8px"' + (this.busy ? ' disabled' : '') + '>Create logins for coaches without one</button></div>';
     $('view').innerHTML = h + '</div>';
     bindPage(this);
   },
   formHtml() {
     const f = this.form;
-    return '<div class="payform" style="margin-top:6px">' + fld('Name', 'name', f.name) + (ME.role === 'Owner' ? '<div class="lbl">Role</div>' + chipsHtml(['Coach', 'Coordinator', 'Owner'], f.role, 'role') : '') +
+    return '<div class="payform" style="margin-top:6px">' + fld('Name', 'name', f.name) + '<div class="lbl">Role</div>' + chipsHtml(['Coordinator', 'Owner'], f.role, 'role') +
       (f.role === 'Coach' ? '<div class="lbl">Coach record</div><select class="inp" data-in="coachId"><option value="">Pick the coach</option>' + this.coaches.map(c => '<option value="' + esc(c.id) + '"' + (f.coachId === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select>' : '') +
       fld('Email (optional)', 'email', f.email, 'email') + (f.isNew ? '' : '<div class="lbl">Status</div>' + chipsHtml([['Active', 'Active'], ['Inactive', 'Switched off']], f.status, 'status') +
       '<div class="linkrow"><button class="mini red" data-a="reset">New code</button></div>') +
@@ -1894,7 +2040,7 @@ const Ppl = {
       return;
     }
     if (a === 'home') { PAGE = 'today'; return renderPage(); }
-    if (a === 'new') { this.form = { isNew: true, name: '', role: 'Coach', coachId: '', email: '', status: 'Active' }; return this.draw(); }
+    if (a === 'new') { this.form = { isNew: true, name: '', role: 'Coordinator', coachId: '', email: '', status: 'Active' }; return this.draw(); }
     if (a === 'edit') { const u = this.users.find(x => x.id === val); this.form = { id: u.id, name: u.name, role: u.role, coachId: u.coachId, email: u.email, status: u.status }; return this.draw(); }
     if (a === 'cancel') { this.form = null; return this.draw(); }
     if (a === 'role') { f.role = val; return this.draw(); }
@@ -2042,53 +2188,6 @@ const MyPay = {
 };
 
 /* ---------- Go-live checklist (owner) ---------- */
-const GoLive = {
-  d: null, busy: false,
-  ticks() { return jget('bp_golive') || {}; },
-  mount() { this.draw(); this.load(); },
-  async load() { try { const j = await api('goLive'); this.d = j; if (PAGE === 'golive') this.draw(); } catch (e) { if (e.signin) return expired(); toast(e.message); } },
-  item(done, title, detail, action) {
-    return '<div class="contact" style="align-items:flex-start"><span class="pill ' + (done ? 'grn' : 'amb') + '" style="margin-top:2px">' + (done ? '✓' : '!') + '</span><div class="who" style="white-space:normal">' + esc(title) + '<small>' + detail + '</small></div>' + (action || '') + '</div>';
-  },
-  draw() {
-    let h = '<div class="form"><div class="fhead"><button class="ibtn" data-a="home" aria-label="Back">&#8249;</button><h1>Go-live checklist</h1></div>';
-    if (!this.d) { $('view').innerHTML = h + SKEL_PAGE + '</div>'; return bindPage(this); }
-    const D = this.d, C = D.counts, T = this.ticks();
-    const real = D.active && !/demo/i.test(D.active.name);
-    h += '<div class="fsec"><h4>Season</h4>' + this.item(real, 'The real season is the active one', 'Active now: <b>' + esc(D.active ? D.active.name : 'none') + '</b>') +
-      D.seasons.map(s => '<div class="contact"><div class="who">' + esc(s.name) + '<small>' + esc(s.status) + (s.hasSheet ? '' : ' · no sheet yet') + '</small></div>' +
-        (s.status !== 'Active' && s.hasSheet ? '<button class="mini" data-a="activate" data-v="' + esc(s.id) + '">Make active</button>' : s.status === 'Active' ? '<span class="pill grn">Active</span>' : '') + '</div>').join('') +
-      '<div class="hint">The checks below are for the active season.</div></div>';
-    h += '<div class="fsec"><h4>People</h4>' +
-      this.item(C.coaches > 0, 'Coaches added', C.coaches + ' active coach' + (C.coaches === 1 ? '' : 'es'), '<button class="mini" data-a="go" data-v="coaches">Open</button>') +
-      this.item(C.coaches > 0 && C.coachesWithLogin === C.coaches, 'Every coach has a login', C.coachesWithLogin + ' of ' + C.coaches + ' have a code', '<button class="mini" data-a="go" data-v="people">Open</button>') +
-      this.item(C.coordinators > 0, 'Coordinator login', C.coordinators + ' active coordinator' + (C.coordinators === 1 ? '' : 's'), '<button class="mini" data-a="go" data-v="people">Open</button>') + '</div>';
-    h += '<div class="fsec"><h4>Setup</h4>' + this.item(C.types > 0, 'Session types and prices', C.types + ' types (edit them in the season sheet, Settings tab)') +
-      this.item(C.points > 0, 'Starting points', C.points + ' starting points') + '</div>';
-    const manual = [['site', 'Website "Book" buttons open the booking page', 'beyondskischool.github.io/beyond-portal/book.html'], ['phones', 'Everyone has signed in on their phone', 'Coordinator and every coach, app added to the home screen'], ['logo', 'Logo and colours checked on a phone', 'Sign-in screen, header, booking page']];
-    h += '<div class="fsec"><h4>To tick yourself</h4>' + manual.map(m => this.item(!!T[m[0]], m[1], esc(m[2]), '<button class="mini" data-a="tick" data-v="' + m[0] + '">' + (T[m[0]] ? 'Undo' : 'Done') + '</button>')).join('') + '</div>';
-    $('view').innerHTML = h + '</div>';
-    bindPage(this);
-  },
-  click(a, v) {
-    if (a === 'home') { PAGE = 'today'; return renderPage(); }
-    if (a === 'go') { PAGE = v; return renderPage(); }
-    if (a === 'tick') { const t = this.ticks(); t[v] = !t[v]; store.set('bp_golive', JSON.stringify(t)); return this.draw(); }
-    if (a === 'activate') {
-      const s = this.d.seasons.find(x => x.id === v), cur = this.d.active ? this.d.active.name : 'the current season';
-      return NewS.ask('Make ' + s.name + ' the active season? The portal will start using its sheet right away. ' + cur + ' will be closed (its data stays in its own sheet).', 'Yes, make ' + s.name + ' active', async () => {
-        try {
-          await api('setActiveSeason', { id: v });
-          clearSeasonCopies();
-          toast(s.name + ' is now the active season');
-          const j = await api('me'); SEASON = j.season; store.set('bp_me', JSON.stringify({ user: j.user, season: j.season, v: j.version })); this.load();
-        } catch (e) { toast(e.message || 'Could not switch'); }
-      });
-    }
-  }
-};
-
-const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 /* The old season's saved copies on this phone. */
 function clearSeasonCopies() { Object.keys(localStorage).filter(k => /^bp_(day_|mine_|booking|cust|coaches|cash|reqs|mypay|ov|exp|pl)/.test(k)).forEach(k => localStorage.removeItem(k)); }
 
@@ -2261,6 +2360,120 @@ const Sea = {
   }
 };
 
+/* ---------- Planner: give each session its coach ---------- */
+const Planner = {
+  date: null, list: [], order: null, edit: null, q: '', loading: false,
+  tomorrow() { const d = new Date(localDay() + 'T12:00:00'); d.setDate(d.getDate() + 1); return localDay(d); },
+  mount() {
+    if (!this.date) this.date = this.tomorrow();
+    this.edit = null; this.q = '';
+    const c = jget('bp_day_' + this.date); this.list = Array.isArray(c) ? c : []; this.order = null;
+    this.draw(); this.load(); ensureCoaches(true).then(() => { if (PAGE === 'planner' && this.edit) this.drawResults(); });
+  },
+  async load(quiet) {
+    if (this.loading) return; this.loading = true;
+    const want = this.date;
+    try {
+      const j = await api('today', { date: want });
+      store.set('bp_day_' + want, JSON.stringify(j.sessions));
+      if (this.date !== want || PAGE !== 'planner') return;
+      if (Saver.pending()) return; // a coach change is still being saved: keep what is on screen
+      this.list = j.sessions;
+      if (!this.edit) this.draw();
+    } catch (e) { if (e.signin) return expired(); if (!quiet) toast(e.message || 'Could not load'); }
+    finally { this.loading = false; }
+  },
+  /* Session order: as it is, until Sort is tapped. New sessions join at the end. */
+  rows() {
+    const by = {}; this.list.forEach(s => by[s.id] = s);
+    const base = this.list.slice().sort((a, b) => String(a.start).localeCompare(String(b.start)) || a.id.localeCompare(b.id));
+    if (!this.order) return base;
+    return this.order.filter(id => by[id]).map(id => by[id]).concat(base.filter(s => this.order.indexOf(s.id) < 0));
+  },
+  /* Sort: sessions without a coach first, then sessions sharing a coach next to each other, then the rest by time. */
+  sort() {
+    const live = this.list.slice().sort((a, b) => String(a.start).localeCompare(String(b.start)));
+    const none = live.filter(s => !s.coaches.length && happening(s)), withC = live.filter(s => s.coaches.length && happening(s)), off = live.filter(s => !happening(s));
+    const parent = {}; withC.forEach(s => parent[s.id] = s.id);
+    const find = x => parent[x] === x ? x : (parent[x] = find(parent[x]));
+    const firstOf = {};
+    withC.forEach(s => s.coaches.forEach(c => { if (firstOf[c.id]) parent[find(s.id)] = find(firstOf[c.id]); else firstOf[c.id] = s.id; }));
+    const groups = {}; withC.forEach(s => (groups[find(s.id)] = groups[find(s.id)] || []).push(s));
+    const shared = Object.values(groups).filter(g => g.length > 1), single = Object.values(groups).filter(g => g.length === 1).map(g => g[0]);
+    this.order = none.concat([].concat(...shared), single, off).map(s => s.id);
+    this.draw(); window.scrollTo(0, 0);
+  },
+  shift(n) { const d = new Date(this.date + 'T12:00:00'); d.setDate(d.getDate() + n); this.date = localDay(d); this.mount(); },
+  draw() {
+    const v = $('view'), d = new Date(this.date + 'T12:00:00'), rows = this.rows();
+    const isTom = this.date === this.tomorrow(), isTod = this.date === localDay();
+    let h = '<div class="daybar"><button class="ibtn" data-p="prev" aria-label="Previous day">&#8249;</button><div class="title"><h1>' + (isTom ? 'Tomorrow' : isTod ? 'Today' : d.toLocaleDateString(undefined, { weekday: 'long' })) + '</h1><small>' + esc(d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })) + '</small></div>' +
+      '<button class="ibtn" data-p="next" aria-label="Next day">&#8250;</button><span style="flex:1"></span><button class="ibtn primary" data-p="sort"><span>Sort</span></button></div>';
+    const todo = rows.filter(s => happening(s) && !s.coaches.length).length;
+    h += '<div class="hint" style="margin:2px 2px 8px">' + (rows.length ? rows.length + ' session' + (rows.length === 1 ? '' : 's') + (todo ? ' · <b style="color:var(--red)">' + todo + ' without a coach</b>' : ' · all have a coach ✓') : 'No sessions on this day.') + '</div>';
+    h += rows.map(s => this.rowHtml(s)).join('');
+    if (this.edit) h += '<div style="height:70vh"></div>'; // room so the row being edited can sit at the top, above the keyboard
+    v.innerHTML = '<div class="plan">' + h + '</div>';
+    v.onclick = e => this.click(e); v.onchange = null;
+    v.oninput = e => { if (e.target.id === 'plQ') { this.q = e.target.value; this.drawResults(); } };
+  },
+  rowHtml(s) {
+    const live = happening(s), clash = s.coaches.filter(c => clashesFor(c.id, s, this.list).length);
+    const chips = s.coaches.map(c => '<span class="cchip' + (clash.indexOf(c) >= 0 ? ' warn' : '') + '">' + esc(c.name) + (this.edit === s.id ? '<button data-p="rm" data-id="' + esc(s.id) + '" data-v="' + esc(c.id) + '" aria-label="Remove">×</button>' : '') + '</span>').join('');
+    let h = '<div class="prow2' + (live ? '' : ' dim') + (clash.length ? ' clash' : '') + (this.edit === s.id ? ' editing' : '') + '" id="pl_' + esc(s.id) + '">' +
+      '<div class="ptop">' + Today.tile(s) + '<div class="mid"><div class="names">' + esc(s.clients.map(c => c.name).join(', ') || '—') + '</div><div class="sub">' + esc([s.start + (s.end ? '–' + s.end : ''), s.point, s.clients.map(c => c.level).filter(Boolean)[0], live ? '' : label(s.status)].filter(Boolean).join(' · ')) + '</div></div></div>';
+    if (!live) return h + '</div>';
+    if (this.edit === s.id) {
+      h += '<div class="cfield on">' + chips + '<input id="plQ" value="' + esc(this.q) + '" placeholder="' + (s.coaches.length ? 'Add another coach' : 'Type a coach name') + '" autocomplete="off"></div><div id="plRes">' + coachPickHtml(this.q, s, this.list, 'p', 'pick') + '</div>' +
+        '<button class="linkb" data-p="done" style="color:var(--mute)">Done</button>';
+    } else h += '<button class="cfield" data-p="edit" data-id="' + esc(s.id) + '">' + (chips || '<span class="ph">Tap to add a coach</span>') + '</button>';
+    if (clash.length) h += '<div class="cwarn">' + clash.map(c => esc(c.name) + ' also has ' + esc(clashesFor(c.id, s, this.list).map(whoOf).join(', ')) + ' at the same time').join('<br>') + '</div>';
+    return h + '</div>';
+  },
+  drawResults() { const s = this.list.find(x => x.id === this.edit), r = $('plRes'); if (s && r) r.innerHTML = coachPickHtml(this.q, s, this.list, 'p', 'pick'); },
+  /* Puts the row at the top of the screen so the list of coaches shows between it and the keyboard. */
+  focusRow(id) {
+    const row = $('pl_' + id), inp = $('plQ'); if (!row) return;
+    const top = () => window.scrollTo(0, row.getBoundingClientRect().top + window.scrollY - (document.querySelector('.top').offsetHeight + 8));
+    top(); if (inp) inp.focus({ preventScroll: true }); setTimeout(top, 350);
+  },
+  change(s, ids) {
+    setSessionCoaches(s, ids, j => { store.set('bp_day_' + this.date, JSON.stringify(this.list)); if (!j) this.load(true); });
+    store.set('bp_day_' + this.date, JSON.stringify(this.list));
+  },
+  click(e) {
+    const b = e.target.closest('[data-p]'); if (!b) return;
+    const a = b.dataset.p;
+    if (a === 'prev') return this.shift(-1);
+    if (a === 'next') return this.shift(1);
+    if (a === 'sort') { this.edit = null; return this.sort(); }
+    if (a === 'edit') { this.edit = b.dataset.id; this.q = ''; this.draw(); return this.focusRow(this.edit); }
+    if (a === 'done') { this.edit = null; this.q = ''; return this.draw(); }
+    const s = this.list.find(x => x.id === this.edit); if (!s) return;
+    if (a === 'pick') { this.change(s, s.coaches.map(c => c.id).concat([b.dataset.v])); this.edit = null; this.q = ''; return this.draw(); }
+    if (a === 'rm') { this.change(s, s.coaches.map(c => c.id).filter(x => x !== b.dataset.v)); this.draw(); return this.focusRow(s.id); }
+  }
+};
+
+/* ---------- other phones' changes: quiet refresh every SYNC_SECONDS on pages that are only being looked at ---------- */
+setInterval(() => {
+  if (!ME || document.hidden || $('sheetwrap').innerHTML || Saver.pending()) return;
+  const ae = document.activeElement; if (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
+  const quiet = {
+    today: () => !Today.openId && Today.load(false, true),
+    planner: () => !Planner.edit && Planner.load(true),
+    cash: () => Cash.counted === '' && !Cash.busy && Cash.load(),
+    requests: () => Reqs.load(),
+    customers: () => Cust.mode === 'list' && Cust.loadList(),
+    coaches: () => Coach.mode === 'list' && Coach.loadList(),
+    overview: () => Ov.load(),
+    expenses: () => !Exp.form && Exp.load(),
+    mine: () => !Mine.openId && Mine.load(),
+  }[PAGE];
+  if (quiet) quiet();
+}, SYNC_SECONDS * 1000);
+
+
 /* ---------- pull down to refresh (every page) ----------
    Each page registers how it refreshes in REFRESH; a page without an entry is simply redrawn. */
 const REFRESH = {
@@ -2271,7 +2484,7 @@ const REFRESH = {
   customers: () => Cust.refresh(),
   coaches: () => Coach.refresh(),
   people: () => Ppl.load(),
-  golive: () => GoLive.load(),
+  planner: () => Planner.load(),
   overview: () => Ov.load(),
   expenses: () => Exp.load(),
   pl: () => Pl.load(),

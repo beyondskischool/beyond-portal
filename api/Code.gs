@@ -1,8 +1,8 @@
 /**
  * ============================================================
- *  BEYOND PORTAL API  -  VERSION v13  (Dec 7, 2026)
+ *  BEYOND PORTAL API  -  VERSION v14  (Dec 8, 2026)
  *  To check which version is live, open the web app URL in a
- *  browser: it shows {"version":"v13"}. The portal menu shows it too.
+ *  browser: it shows {"version":"v14"}. The portal menu shows it too.
  * ============================================================
  * Beyond Ski School Portal - API (Google Apps Script web app)
  * Rules: columns are found by header title only; every write is under a lock;
@@ -10,7 +10,7 @@
  * The front end calls this with fetch(POST, Content-Type text/plain, JSON body).
  */
 
-const API_VERSION = 'v13';
+const API_VERSION = 'v14';
 
 const CFG = {
   MASTER_ID: '1FyzcgFK5E8Dw-hZk4rCPyN75SiELlUJ6jJBi-5bnAdY',
@@ -111,6 +111,7 @@ function route_(req) {
     case 'cashData': return cashData_(user);
     case 'moveCash': return withLock_(function () { return moveCash_(user, req); });
     case 'handover': return withLock_(function () { return handover_(user, req); });
+    case 'setCoaches': return withLock_(function () { return setCoaches_(user, req); });
     case 'confirmHandover': return withLock_(function () { return confirmHandover_(user, req); });
     case 'customerDetail': return customerDetail_(user, req);
     case 'saveCustomer': return withLock_(function () { return saveCustomer_(user, req); });
@@ -905,6 +906,25 @@ function updateSession_(user, req) {
   return { ok: true, id: sid, date: b.date };
 }
 
+/** Changes only the coaches of a session (Planner and the session screen). Removed links are marked "Removed". */
+function setCoaches_(user, req) {
+  onlyOC_(user);
+  const sid = req.id, want = (req.coaches || []).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+  const s = records_('Sessions').filter(function (r) { return r['Session ID'] === sid; })[0];
+  if (!s) throw new Error('Session not found');
+  const type = records_('Session Types').filter(function (t) { return t['Type ID'] === s['Session Type ID']; })[0] || {};
+  const coL = layout_('Session Coaches', false);
+  const have = rowsOf_(coL).filter(function (l) { return l['Session ID'] === sid && l['Status'] !== 'Removed'; });
+  have.forEach(function (l) {
+    if (want.indexOf(l['Coach ID']) < 0) { writeRow_(coL, l._row, { 'Status': 'Removed' }); log_(user, 'update', 'Session Coaches', l['Link ID'], 'Removed'); }
+  });
+  const haveIds = have.map(function (l) { return l['Coach ID']; });
+  const hours = hoursBetween_(s['Start Time'], s['End Time']);
+  want.forEach(function (cid) { if (haveIds.indexOf(cid) < 0) addCoachLink_(user, sid, cid, type, hours); });
+  const coaches = byId_(records_('Coaches'), 'Coach ID');
+  return { ok: true, id: sid, coaches: want.map(function (cid) { const c = coaches[cid] || {}; return { id: cid, name: c['Full Name'] || cid, phone: String(c['Phone'] || '') }; }) };
+}
+
 /* ------------------------------------------------------------ Session details and payments */
 
 function money_(v) { const n = Number(v); return isNaN(n) ? 0 : Math.round(n * 100) / 100; }
@@ -990,7 +1010,42 @@ function voidPayment_(user, req) {
 
 /* ------------------------------------------------------------ Cash */
 
-/** Cash not yet with the owner (with the coordinator, with coaches, elsewhere), and handovers waiting for the owner. */
+/* The coordinator's cash drawer: a running balance.
+   In  = cash payments that reached the coordinator (still with him, or already part of a handover).
+   Out = cash he spent (expenses and coach pay paid in cash) and cash handed to the owner.
+   What he does not hand over carries to the next day. */
+function handedOf_(h) { return h['Handed Amount'] !== undefined && h['Handed Amount'] !== '' ? money_(h['Handed Amount']) : money_(h['Counted Cash']); }
+function drawer_() {
+  const today = todayStr_(), r2 = function (n) { return Math.round(n * 100) / 100; };
+  const coords = records_('Users').filter(function (u) { return u['Role'] === COORD; }).map(function (u) { return u['Name']; });
+  const pays = records_('Payments').filter(function (p) {
+    return p['Status'] === 'Recorded' && p['Method'] === 'Cash' && (p['Handover ID'] || p['Cash Location'] === 'With coordinator');
+  });
+  const dayOf = function (p) { return String(p['Handed To Coordinator At'] || p['Date and Time'] || '').slice(0, 10); };
+  const spent = [], cats = byId_(records_('Expense Categories'), 'Category ID');
+  records_('Expenses').forEach(function (e) {
+    if (e['Status'] === 'Voided' || e['Payment Method'] !== 'Cash' || coords.indexOf(e['Entered By']) < 0) return;
+    spent.push({ id: e['Expense ID'], date: String(e['Date']).slice(0, 10), what: [(cats[e['Category ID']] || {})['Category Name'] || e['Category ID'], e['Description']].filter(String).join(' · '), to: e['Paid To'] || '', amount: money_(e['Amount']) });
+  });
+  const cname = byId_(records_('Coaches'), 'Coach ID');
+  records_('Coach Ledger').forEach(function (l) {
+    if (l['Entry Type'] !== 'Payout' || l['Status'] === 'Voided') return;
+    const m = String(l['Description'] || '').match(/^Paid by (.+?) · Cash/);
+    if (!m || coords.indexOf(m[1]) < 0) return;
+    spent.push({ id: l['Entry ID'], date: String(l['Date']).slice(0, 10), what: 'Coach pay', to: (cname[l['Coach ID']] || {})['Full Name'] || '', amount: money_(l['Debit']) });
+  });
+  const hands = records_('Cash Handovers').filter(function (h) { return h['Status'] !== 'Voided'; });
+  const sum = function (a, f) { return r2(a.reduce(function (t, x) { return t + f(x); }, 0)); };
+  const tIn = sum(pays, function (p) { return money_(p['Amount']); }), tOut = sum(spent, function (x) { return x.amount; }), tHand = sum(hands, handedOf_);
+  const balance = r2(tIn - tOut - tHand);
+  const inToday = pays.filter(function (p) { return dayOf(p) === today; }), spentToday = spent.filter(function (x) { return x.date === today; }),
+    handToday = hands.filter(function (h) { return String(h['Date']).slice(0, 10) === today; });
+  const collected = sum(inToday, function (p) { return money_(p['Amount']); }), spentT = sum(spentToday, function (x) { return x.amount; }), handedT = sum(handToday, handedOf_);
+  return { balance: balance, carried: r2(balance - collected + spentT + handedT), collected: collected, spent: spentT, handed: handedT,
+    spentItems: spentToday, collectedIds: inToday.map(function (p) { return p['Payment ID']; }) };
+}
+
+/** Cash not yet with the owner (the coordinator's drawer, with coaches, elsewhere), and the handovers. */
 function cashData_(user) {
   if (OC.indexOf(user['Role']) < 0) throw new Error('Not allowed');
   const sessions = byId_(records_('Sessions'), 'Session ID');
@@ -998,8 +1053,10 @@ function cashData_(user) {
   const coaches = byId_(records_('Coaches'), 'Coach ID');
   const cl = records_('Session Clients').filter(function (l) { return l['Status'] !== 'Removed'; });
   const co = records_('Session Coaches').filter(function (l) { return l['Status'] !== 'Removed'; });
+  const D = drawer_();
   const cash = records_('Payments').filter(function (p) {
-    return p['Status'] === 'Recorded' && p['Method'] === 'Cash' && p['Cash Location'] !== 'With owner' && !p['Handover ID'];
+    if (p['Status'] !== 'Recorded' || p['Method'] !== 'Cash' || p['Handover ID'] || p['Cash Location'] === 'With owner') return false;
+    return p['Cash Location'] !== 'With coordinator' || D.collectedIds.indexOf(p['Payment ID']) >= 0; // the drawer shows only today's collections one by one
   }).map(function (p) {
     const s = sessions[p['Session ID']] || {};
     return { id: p['Payment ID'], sessionId: p['Session ID'], date: s['Date'] || '', at: p['Date and Time'], amount: money_(p['Amount']), paidBy: p['Paid By'] || '',
@@ -1008,13 +1065,14 @@ function cashData_(user) {
       coaches: co.filter(function (l) { return l['Session ID'] === p['Session ID']; }).map(function (l) { return (coaches[l['Coach ID']] || {})['Full Name'] || ''; }) };
   });
   const hand = records_('Cash Handovers').map(function (h) {
-    return { id: h['Handover ID'], date: h['Date'], expected: money_(h['Expected Cash']), counted: money_(h['Counted Cash']), by: h['Counted By'] || '',
-      confirmed: h['Owner Confirmed Amount'] === '' ? null : money_(h['Owner Confirmed Amount']), confirmedAt: h['Confirmed At'] || '', status: h['Status'], notes: h['Notes'] || '' };
+    return { id: h['Handover ID'], date: h['Date'], expected: money_(h['Expected Cash']), counted: h['Counted Cash'] === '' ? null : money_(h['Counted Cash']), handed: handedOf_(h), by: h['Counted By'] || '',
+      receivedBy: h['Received By'] || '', confirmed: h['Owner Confirmed Amount'] === '' ? null : money_(h['Owner Confirmed Amount']), confirmedAt: h['Confirmed At'] || '', status: h['Status'], notes: h['Notes'] || '' };
   }).reverse().slice(0, 20);
-  return { ok: true, cash: cash, handovers: hand };
+  delete D.collectedIds;
+  return { ok: true, cash: cash, handovers: hand, drawer: D };
 }
 
-/** Cash moved, e.g. a coach gave it to the coordinator. */
+/** Cash moved, e.g. a coach gave it to the coordinator or to the owner. */
 function moveCash_(user, req) {
   if (OC.indexOf(user['Role']) < 0) throw new Error('Not allowed');
   const L = layout_('Payments', false);
@@ -1032,28 +1090,32 @@ function moveCash_(user, req) {
   return { ok: true };
 }
 
-/** End of day: the coordinator counts the cash and hands it to the owner. */
+/** Cash from the coordinator's drawer to the owner: the full balance or a typed amount.
+    From the coordinator's phone it waits for the owner to confirm; from the owner's phone it is confirmed at once. */
 function handover_(user, req) {
   if (OC.indexOf(user['Role']) < 0) throw new Error('Not allowed');
-  const ids = req.paymentIds || [];
-  if (!ids.length) throw new Error('No cash to hand over');
-  const counted = money_(req.counted);
-  if (req.counted === '' || req.counted === null || req.counted === undefined || counted < 0) throw new Error('Type the cash you counted');
-  const pL = layout_('Payments', false);
-  const pays = rowsOf_(pL).filter(function (r) { return ids.indexOf(r['Payment ID']) >= 0; });
-  if (pays.length !== ids.length) throw new Error('Some payments were not found. Refresh and try again.');
-  pays.forEach(function (p) {
-    if (p['Status'] !== 'Recorded' || p['Method'] !== 'Cash' || p['Handover ID'] || p['Cash Location'] !== 'With coordinator') throw new Error('Payment ' + p['Payment ID'] + ' changed. Refresh and try again.');
-  });
-  const expected = Math.round(pays.reduce(function (a, p) { return a + money_(p['Amount']); }, 0) * 100) / 100;
+  const D = drawer_();
+  const amt = req.full ? D.balance : money_(req.amount);
+  if (!(amt > 0)) throw new Error(req.full ? 'The drawer is empty' : 'Type the amount handed over');
+  const own = user['Role'] === OWNER;
   const hL = layout_('Cash Handovers', false);
-  const rec = { 'Date': todayStr_(), 'Expected Cash': expected, 'Counted Cash': counted, 'Counted By': user['Name'], 'Status': 'Counted' };
+  const has = function (h) { return hL.headers.indexOf(h) >= 0; };
+  const rec = { 'Date': todayStr_(), 'Expected Cash': D.balance, 'Counted By': own ? 'Coordinator (owner entered)' : user['Name'], 'Status': own ? 'Closed' : 'Counted' };
+  if (has('Handed Amount')) { rec['Handed Amount'] = amt; if (req.counted !== '' && req.counted !== undefined && req.counted !== null) rec['Counted Cash'] = money_(req.counted); }
+  else rec['Counted Cash'] = amt;
+  if (own) { rec['Owner Confirmed Amount'] = amt; rec['Confirmed At'] = nowStr_(); rec['Received By'] = user['Name']; }
   if (req.notes) rec['Notes'] = String(req.notes).trim();
   rec[hL.key] = nextId_(hL, TABLES['Cash Handovers']);
   insert_(hL, 'Cash Handovers', rec, user);
-  pays.forEach(function (p) { writeRow_(pL, p._row, { 'Handover ID': rec[hL.key], 'Cash Location': 'With owner' }); });
-  log_(user, 'update', 'Payments', ids.join(' '), 'Handed over in ' + rec[hL.key]);
-  return { ok: true, id: rec[hL.key], expected: expected, counted: counted };
+  const left = Math.round((D.balance - amt) * 100) / 100;
+  if (left <= 0.004) { // drawer emptied: the payments it held now belong to this handover
+    const pL = layout_('Payments', false);
+    rowsOf_(pL).forEach(function (p) {
+      if (p['Status'] === 'Recorded' && p['Method'] === 'Cash' && !p['Handover ID'] && p['Cash Location'] === 'With coordinator') writeRow_(pL, p._row, { 'Handover ID': rec[hL.key], 'Cash Location': 'With owner' });
+    });
+  }
+  log_(user, 'update', 'Cash Handovers', rec[hL.key], 'Handed ' + amt + ', left ' + left);
+  return { ok: true, id: rec[hL.key], handed: amt, left: left };
 }
 
 /** The owner confirms the cash received from a handover. */
@@ -1243,9 +1305,10 @@ const COACH_PUBLIC = ['Coach ID', 'Full Name', 'Phone', 'Emergency Contact Name'
 function coachesList_(user) {
   onlyOC_(user);
   const own = user['Role'] === OWNER;
+  const logins = {}; records_('Users').forEach(function (u) { if (u['Role'] === COACH && u['Coach ID'] && u['Status'] === 'Active') logins[u['Coach ID']] = true; });
   const coaches = records_('Coaches').map(function (c) {
     return { id: c['Coach ID'], name: c['Full Name'], phone: String(c['Phone'] || ''), status: c['Status'] || 'Active', sport: c['Sport'] || '', languages: c['Languages'] || '',
-      certified: c['Certified'] || '', type: c['Type'] || '', grade: own ? (c['Grade'] || '') : undefined };
+      certified: c['Certified'] || '', type: c['Type'] || '', grade: own ? (c['Grade'] || '') : undefined, hasLogin: !!logins[c['Coach ID']] };
   });
   return { ok: true, coaches: coaches };
 }
@@ -1259,6 +1322,8 @@ function coachDetail_(user, req) {
   const fields = {};
   Object.keys(c).forEach(function (k) { if (k !== '_row' && (own || COACH_PUBLIC.indexOf(k) >= 0)) fields[k] = c[k]; });
   const res = { ok: true, coach: fields };
+  const u = records_('Users').filter(function (x) { return x['Role'] === COACH && x['Coach ID'] === req.id; })[0];
+  res.login = u ? { id: u['User ID'], code: String(u['Access Code'] || ''), status: u['Status'] || 'Active' } : null;
   if (!own) return res;
   const grades = records_('Grades').map(function (g) { return { grade: g['Grade'], full: g['Full Day Pay'], half: g['Half Day Pay'], extra: g['Extra Hour Pay'], hour: g['One Hour Pay'], guide: g['Guide'] || '' }; });
   const sessions = byId_(records_('Sessions'), 'Session ID');
