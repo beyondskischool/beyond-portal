@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BEYOND PORTAL  -  VERSION v17  (Dec 8, 2026). Shown at the bottom of the menu. -->
+<!-- BEYOND PORTAL  -  VERSION v18  (Dec 9, 2026). Shown at the bottom of the menu. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -99,7 +99,7 @@ main{width:100%;max-width:980px;margin:0 auto;padding:16px 14px 90px}
 .boot img{width:150px}
 
 /* Today */
-.daybar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.daybar{display:flex;align-items:center;gap:8px;margin:0 -14px 10px;padding:8px 14px;position:sticky;top:var(--toph,64px);z-index:20;background:var(--bg)}
 .daybar .title{flex:1;min-width:0;text-align:center}
 .daybar h1{font-size:19px;color:var(--navy);line-height:1.15}
 .daybar small{color:var(--mute);font-size:12px;white-space:nowrap}
@@ -276,7 +276,18 @@ button.st:active{transform:scale(.97)}
 .cashrow .amt{font-weight:800;font-size:15px}
 .plan .prow2{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:8px}
 .plan .prow2.clash{border-color:#e5b33a;background:#fffaf0}.plan .prow2.dim{opacity:.55}.plan .prow2.editing{border-color:var(--navy);box-shadow:0 2px 12px rgba(1,15,105,.15)}
-.plan .ptop{display:flex;gap:10px;align-items:center}.plan .mid{flex:1;min-width:0}.plan .names{font-weight:800;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.plan .sub{font-size:12.5px;color:var(--mute)}
+.plan .ptop{display:flex;gap:10px;align-items:center}.plan .mid{flex:1;min-width:0;text-align:left;background:none;padding:0}
+.cbox{flex:none;width:116px;min-height:48px;border-radius:12px;padding:6px 8px;background:#d9f1ee;color:#0d5c55;border:1.5px solid #9fd8d0;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:13px;line-height:1.2;text-align:center}
+.cbox b{display:block;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.cbox.empty{background:#fff;border-style:dashed;color:var(--mute);font-weight:700}.cbox.warn{background:#fdebc4;border-color:#e5b33a;color:#6b4700}
+.cpbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 11px;margin-bottom:8px}
+.cphead{display:flex;justify-content:space-between;font-size:15px;color:var(--navy)}.cphead span{font-weight:800}
+.cphb{font-size:11.5px;color:var(--mute);margin:1px 0 4px}
+.cpline{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0;border-top:1px dashed var(--line)}.cpline .d{width:46px;color:var(--mute)}.cpline .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpline .n i{font-style:normal;font-size:10px;font-weight:800;color:#8a5a00;background:#fdebc4;border-radius:6px;padding:1px 4px}
+.cpline .a{display:flex;align-items:center;gap:2px;color:var(--mute)}.cpline .a input{width:64px;height:30px;border:1px solid var(--line);border-radius:8px;text-align:right;padding:0 6px;font:inherit;font-size:15px;color:var(--navy)}
+.cptot{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);border-top:1px solid var(--line);margin-top:3px;padding-top:5px}.cptot b{color:var(--navy);font-size:14px}
+.mini.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.cpact{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}.cpact .chips{margin:0}.cpact .chipb{height:30px;padding:0 10px;font-size:12.5px}.cpact .mini{height:34px}.plan .names{font-weight:800;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.plan .sub{font-size:12.5px;color:var(--mute)}
 .cfield{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;min-height:44px;margin-top:8px;padding:6px 8px;border:1.5px dashed var(--line);border-radius:12px;background:var(--bg);text-align:left}
 .cfield.on{border-style:solid;border-color:var(--navy);background:#fff}.cfield .ph{color:var(--mute);font-weight:600}
 .cfield input{flex:1;min-width:120px;border:0;outline:0;font:inherit;font-size:16px;padding:6px 2px;background:transparent}
@@ -284,6 +295,7 @@ button.st:active{transform:scale(.97)}
 .cchip.warn{background:#e5a91a;color:#3d2a00}.cchip button{color:inherit;font-size:16px;line-height:1;padding:0 2px}
 .cwarn{margin-top:6px;font-size:12.5px;font-weight:700;color:#8a5a00}
 .nocoach{color:var(--red);font-weight:800}
+.paidok{color:#14663a;font-weight:800}.partpaid{color:#a86b00;font-weight:800}
 #newver{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:90;background:var(--navy);color:#fff;border-radius:16px;padding:14px 16px;font-weight:800;box-shadow:0 6px 24px rgba(1,15,105,.35);display:flex;align-items:center;gap:10px;text-align:left;width:auto}
 #newver span{flex:1}#newver b{background:var(--red);border-radius:10px;padding:8px 12px;font-size:13px}
 .dline{display:flex;justify-content:space-between;padding:5px 0;font-size:14px;color:var(--mute)}.dline b{color:var(--navy)}
@@ -317,7 +329,7 @@ button.st:active{transform:scale(.97)}
 .stamp.Booked{background:#d8f1df;color:#14663a}.stamp.Declined{background:#fde0e0;color:#a40000}
 /* New session form */
 .form{max-width:640px;margin:0 auto;padding-bottom:20px}
-.form .fhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.form .fhead{display:flex;align-items:center;gap:10px;margin:0 -14px 6px;padding:8px 14px;position:sticky;top:var(--toph,64px);z-index:20;background:var(--bg)}
 .form .fhead h1{flex:1;font-size:19px;color:var(--navy)}
 .fsec{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-top:10px}
 .fsec h4{font-size:11px;letter-spacing:.12em;color:var(--mute);text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
@@ -415,7 +427,7 @@ select.inp{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
 
 <script>
-const PORTAL_VERSION = 'v17'; // change on every release
+const PORTAL_VERSION = 'v18'; // change on every release
 const CODE_LEN = 4;
 let API_VERSION = '';
 const API = 'https://script.google.com/macros/s/AKfycbw2LKfTMdHmo34JuK0JkTUz5T8595h-2sIDehZ6qHVcodLRsInwATOYq5E01l0VMioE/exec';
@@ -509,13 +521,13 @@ document.addEventListener('keydown', e => {
 
 /* ---------- app frame ---------- */
 let ME = null, SEASON = null, PAGE = 'today';
-const SHARED_MENU = [['today', 'Today'], ['planner', 'Planner'], ['new', 'New session'], ['requests', 'Booking requests'], ['cash', 'Cash'], ['expenses', 'Expenses and coach pay'], ['customers', 'Customers'], ['coaches', 'Coaches']];
+const SHARED_MENU = [['today', 'Today'], ['planner', 'Planner'], ['new', 'New session'], ['requests', 'Booking requests'], ['cash', 'Cash'], ['expenses', 'Expenses'], ['coachpay', 'Coach pay'], ['customers', 'Customers'], ['coaches', 'Coaches']];
 const MENU = {
   Coordinator: SHARED_MENU,
   Owner: SHARED_MENU.concat([['-', 'Owner only'], ['overview', 'Overview'], ['pl', 'P&L'], ['seasons', 'Seasons'], ['people', 'Owner and coordinator logins']]),
   Coach: [['mine', 'My sessions'], ['mypay', 'My pay']]
 };
-const BUILT = ['today', 'planner', 'new', 'requests', 'cash', 'customers', 'coaches', 'people', 'mine', 'mypay', 'overview', 'expenses', 'pl', 'seasons'];
+const BUILT = ['today', 'planner', 'coachpay', 'new', 'requests', 'cash', 'customers', 'coaches', 'people', 'mine', 'mypay', 'overview', 'expenses', 'pl', 'seasons'];
 function setTopHeight() { const t = document.querySelector('.top'); if (t && t.offsetHeight) document.documentElement.style.setProperty('--toph', t.offsetHeight + 'px'); }
 window.addEventListener('resize', setTopHeight);
 function showApp(user, season) {
@@ -536,6 +548,7 @@ function renderPage() {
   if (PAGE === 'coaches' && ME.role !== 'Coach') return Coach.mount();
   if (PAGE === 'people' && ME.role === 'Owner') return Ppl.mount();
   if (PAGE === 'planner' && ME.role !== 'Coach') return Planner.mount();
+  if (PAGE === 'coachpay' && ME.role !== 'Coach') return CPay.mount();
   if (PAGE === 'overview' && ME.role === 'Owner') return Ov.mount();
   if (PAGE === 'expenses' && ME.role !== 'Coach') return Exp.mount();
   if (PAGE === 'pl' && ME.role === 'Owner') return Pl.mount();
@@ -760,7 +773,7 @@ const Today = {
     $('tList').innerHTML = shown.map(s => {
       const names = s.clients.map(x => esc(x.name)).join(', ') || '—';
       const coaches = s.coaches.map(x => esc(x.name)).join(', ') || (happening(s) ? '<span class="nocoach">No coach yet</span>' : 'No coach');
-      const unpaid = (s.status === 'Finished' && s.payStatus !== 'Paid') ? ' · <span class="unpaid">Unpaid</span>' : '';
+      const unpaid = s.status !== 'Finished' ? '' : s.payStatus === 'Paid' ? ' · <span class="paidok">Paid ✓</span>' : s.payStatus === 'Partial' ? ' · <span class="partpaid">Partly paid</span>' : ' · <span class="unpaid">Unpaid</span>';
       const dim = (FLOW.indexOf(s.status) < 0) ? ' dim' : '';
       return '<div class="row' + dim + '" data-id="' + s.id + '">' + this.tile(s) +
         '<div class="mid"><div class="names">' + names + '</div><div class="sub">' + coaches + (s.point ? ' · ' + esc(s.point) : '') + unpaid + '</div></div>' +
@@ -900,7 +913,7 @@ const Today = {
     $('sheetwrap').innerHTML = '<div class="scrim" data-sa="close"></div><div class="sheet">' + hdr +
       '<div class="meta"><span class="badge-st st-' + esc(s.status) + '">Now: ' + esc(label(s.status)) + '</span> ' + esc(s.start) + (s.end ? ' – ' + esc(s.end) : '') + (s.point ? ' · ' + esc(WORDS.point) + ': ' + esc(s.point) : '') + '</div>' +
       '<div class="actions" style="margin-top:4px">' + actions + '</div>' +
-      '<div class="sec"><h4>Clients</h4>' + people + '</div><div class="sec"><h4>Coaches</h4>' + coaches + '</div>' +
+      '<div class="sec"><h4>Clients</h4>' + people + (D && happening(s) ? '<button class="mini" data-sa="addclient" style="margin-top:8px">+ Add client</button>' : '') + '</div><div class="sec"><h4>Coaches</h4>' + coaches + '</div>' +
       (s.notes ? '<div class="sec"><h4>Notes</h4><div class="person" style="font-weight:500">' + esc(s.notes) + '</div></div>' : '') +
       '<div class="sec"><h4>Payment</h4>' + money + '</div>' +
       '<div class="sec"><h4>Contacts</h4>' + contacts + (confirmBtn ? '<div class="linkrow">' + confirmBtn + '</div>' : '') + '</div>' +
@@ -962,7 +975,7 @@ const Today = {
     if (k === 'next') return this.advance(id);
     if (k === 'back') { const p = prevOf(s.status); if (p) { const was = s.status; await this.setStatus(id, p); toast('Back to ' + label(p), 'UNDO', () => this.setStatus(id, was), 6000); } return; }
     if (k === 'reopen') return this.setStatus(id, 'Booked');
-    if (k === 'edit') { const b = D.booking; closeSheet(); PAGE = 'new'; return NewS.mount(String(b.date).slice(0, 10), { editId: id, typeId: b.typeId, start: hhmm(b.start), end: hhmm(b.end), pointId: b.pointId, price: b.price === '' ? '' : String(b.price), priceTouched: true, source: b.source || '', transport: b.transport, notes: b.notes, clients: D.clients.map(c => ({ id: c.id })), coaches: D.coaches.map(c => c.id) }); }
+    if (k === 'edit' || k === 'addclient') { closeSheet(); return editSession(id, D, 'today', k === 'addclient'); }
     if (k === 'noshow' || k === 'cancel') {
       if (!a.classList.contains('confirm')) { a.classList.add('confirm'); a.textContent = 'Tap again to confirm'; setTimeout(() => { if (a.isConnected) { a.classList.remove('confirm'); a.textContent = k === 'noshow' ? 'Mark as No-show' : 'Cancel session'; } }, 3000); return; }
       return this.setStatus(id, k === 'noshow' ? 'No-show' : 'Cancelled');
@@ -993,8 +1006,9 @@ const Today = {
       return;
     }
     if (k === 'void') {
-      if (!a.classList.contains('confirm')) { a.classList.add('confirm'); a.textContent = 'Confirm'; setTimeout(() => { if (a.isConnected) { a.classList.remove('confirm'); a.textContent = 'Void'; } }, 3000); return; }
-      try { const j = await api('voidPayment', { id: a.dataset.pid }); D.money = j.money; s.payStatus = j.money.payStatus; this.saveCache(); this.render(); toast('Payment voided'); }
+      const reason = await askReason('Void this payment?', 'Why are you voiding it? (e.g. entered twice, wrong amount)', 'Void payment');
+      if (reason === null) return this.openSheet(id, true);
+      try { const j = await api('voidPayment', { id: a.dataset.pid, reason: reason }); D.money = j.money; s.payStatus = j.money.payStatus; this.saveCache(); this.render(); this.openSheet(id, true); toast('Payment voided'); }
       catch (err) { if (err.signin) return expired(); toast(err.message || 'Could not void'); }
     }
   }
@@ -1003,6 +1017,31 @@ const Today = {
 const recvChoices = () => ME.role === 'Owner' ? [['Owner', 'Me (owner)'], ['Coordinator', 'Coordinator'], ['Coach', 'Coach']] : [['Coordinator', 'Me (coordinator)'], ['Owner', 'Owner'], ['Coach', 'Coach']];
 const placeChoices = () => ME.role === 'Owner' ? [['With owner', 'With me (owner)'], ['With coordinator', 'With coordinator'], ['With coach', 'With coach'], ['Other', 'Other']]
   : [['With coordinator', 'With me (coordinator)'], ['With owner', 'With owner'], ['With coach', 'With coach'], ['Other', 'Other']];
+/* Opens a session in the edit form. from: the page to return to; addClient: jump to Clients and open the search. */
+function editSession(id, D, from, addClient) {
+  const b = D.booking; PAGE = 'new';
+  NewS.mount(String(b.date).slice(0, 10), { editId: id, from: from || 'today', typeId: b.typeId, start: hhmm(b.start), end: hhmm(b.end), pointId: b.pointId, price: b.price === '' ? '' : String(b.price), priceTouched: true,
+    source: b.source || '', transport: b.transport, notes: b.notes, clients: D.clients.map(c => ({ id: c.id })), coaches: D.coaches.map(c => c.id) });
+  if (addClient) setTimeout(() => {
+    const q = $('nsQ'); if (!q) return;
+    window.scrollTo(0, q.getBoundingClientRect().top + window.scrollY - (document.querySelector('.top').offsetHeight + 70)); q.focus({ preventScroll: true });
+    toast('Search or add the client, check the price, then Save changes', null, null, 5000);
+  }, 300);
+}
+/* A small box that asks for a reason; resolves with the text, or null when cancelled. */
+function askReason(title, hint, yes) {
+  return new Promise(res => {
+    $('sheetwrap').innerHTML = '<div class="modal" id="rmodal"><div class="box"><h3>' + esc(title) + '</h3><p>' + esc(hint) + '</p>' +
+      '<textarea class="inp" id="rText" style="margin-top:12px;min-height:80px"></textarea>' +
+      '<div class="two" style="margin-top:12px"><button class="big sec2" data-r="no" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" data-r="yes" style="height:48px;font-size:14px;background:var(--red)">' + esc(yes) + '</button></div></div></div>';
+    setTimeout(() => { const t = $('rText'); if (t) t.focus(); }, 50);
+    $('rmodal').onclick = e => {
+      const b = e.target.closest('[data-r]'); if (!b && e.target.id !== 'rmodal') return;
+      if (b && b.dataset.r === 'yes') { const v = $('rText').value.trim(); if (!v) return toast('Write the reason first'); $('sheetwrap').innerHTML = ''; return res(v); }
+      $('sheetwrap').innerHTML = ''; res(null);
+    };
+  });
+}
 function closeSheet() { Today.openId = null; Today.coachEdit = null; if (typeof Mine !== 'undefined') { Mine.openId = null; Mine.form = null; } $('sheetwrap').innerHTML = ''; }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && Today.openId) closeSheet(); });
 
@@ -1305,7 +1344,7 @@ const NewS = {
   async refresh() {
     try {
       const j = await api('bookingData');
-      this.data = { types: j.types, points: j.points, coaches: j.coaches, customers: j.customers };
+      this.data = { types: j.types, points: j.points, coaches: j.coaches, customers: j.customers, leadSources: j.leadSources || [] };
       store.set('bp_booking', JSON.stringify(this.data));
       if (this.pendingType) { this.pickType(this.pendingType); this.pendingType = ''; }
       if (PAGE === 'new') this.draw();
@@ -1371,10 +1410,20 @@ const NewS = {
     const sibs = this.siblings();
     const sibHtml = sibs.length ? '<div class="sib">Same family: ' + sibs.map(c => '<button data-a="pick" data-v="' + c.id + '">+ ' + esc(c.name) + '</button>').join('') + '</div>' : '';
     const a = f.adding;
+    /* Parents already in this booking: a new brother or sister can share them in one tap. */
+    const fam = [];
+    f.clients.forEach((c, i) => {
+      if (c.id) { const cu = this.data.customers.find(x => x.id === c.id); (cu ? cu.guardians : []).forEach(g => fam.push({ label: g.name + ' (' + cu.name.split(' ')[0] + "'s parent)", guardianId: g.id })); }
+      else if (c.new && (c.new.parentName || c.new.sameLabel)) fam.push({ label: (c.new.parentName || c.new.sameLabel) + ' (' + c.new.name.split(' ')[0] + "'s parent)", sameAs: i, guardianId: c.new.guardianId });
+    });
+    this.fam = fam;
+    const leads = (this.data && this.data.leadSources) || [];
     const addForm = a ? '<div class="newc">' +
+      (fam.length ? '<div class="lbl" style="margin-top:0">Brother or sister? Same parent as</div><div class="chips">' + fam.map((p, i) => chip(a.same === i, 'samep', String(i), p.label)).join('') + '</div>' : '') +
       '<div class="lbl">Client name</div><input class="inp' + (a.err && a.err.name ? ' bad' : '') + '" data-in="n.name" value="' + esc(a.name) + '" autocomplete="off">' +
-      '<div class="lbl">Phone</div><input class="inp' + (a.err && a.err.phone ? ' bad' : '') + '" type="tel" data-in="n.phone" value="' + esc(a.phone) + '" placeholder="+961…">' +
-      '<div class="lbl">Parent name (leave empty if the client is an adult)</div><input class="inp" data-in="n.parentName" value="' + esc(a.parentName) + '" autocomplete="off">' +
+      (a.same !== undefined && a.same !== null && a.same !== '' && fam[a.same] ? '' : '<div class="lbl">Phone</div><input class="inp' + (a.err && a.err.phone ? ' bad' : '') + '" type="tel" data-in="n.phone" value="' + esc(a.phone) + '" placeholder="+961…">') +
+      (a.same !== undefined && a.same !== null && a.same !== '' && fam[a.same] ? '' :
+      '<div class="lbl">Parent name (leave empty if the client is an adult)</div><input class="inp" data-in="n.parentName" value="' + esc(a.parentName) + '" autocomplete="off">') +
       '<div class="lbl">Parent is the</div><div class="chips">' + RELS.map(r => chip(a.relationship === r, 'rel', r, r)).join('') + '</div>' +
       '<div class="lbl">Level</div><div class="chips">' + LEVELS.map(l => chip(a.level === l, 'lvl', l, l)).join('') + '</div>' +
       '<div class="lbl">Languages (pick one or more)</div><div class="chips">' + LANGS.map(l => chip(a.langs.indexOf(l) >= 0, 'lang', l, l)).join('') + '</div>' +
@@ -1383,6 +1432,7 @@ const NewS = {
         '<select class="inp' + (a.err && a.err.dob && !a.dobM ? ' bad' : '') + '" data-in="n.dobM"><option value="">Month</option>' + MONTHS.map((m, i) => '<option value="' + (i + 1) + '"' + (a.dobM == i + 1 ? ' selected' : '') + '>' + m + '</option>').join('') + '</select>' +
         '<select class="inp' + (a.err && a.err.dob && !a.dobY ? ' bad' : '') + '" data-in="n.dobY"><option value="">Year</option>' + Array.from({ length: new Date().getFullYear() - 1929 }, (_, i) => { const y = new Date().getFullYear() - i; return '<option' + (a.dobY == y ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select></div>' +
       '<div class="lbl">Medical notes (optional)</div><input class="inp" data-in="n.medical" value="' + esc(a.medical) + '" autocomplete="off">' +
+      (leads.length ? '<div class="lbl">How did they find us?</div><div class="chips">' + leads.map(x => chip(a.source === x, 'lead', x, x)).join('') + '</div>' : '') +
       '<div class="two" style="margin-top:10px"><button class="big sec2" data-a="cancelnew" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" data-a="addnew" style="height:46px;font-size:14px">Add client</button></div></div>' : '';
     const h = this.hours();
     const pp = this.people();
@@ -1403,7 +1453,7 @@ const NewS = {
       '<div class="fsec' + bad('clients') + '"><h4>Clients' + (f.clients.length ? '<span>' + f.clients.length + '</span>' : '') + '</h4>' +
         (a ? '' : '<input class="inp" id="nsQ" data-in="q" value="' + esc(f.q) + '" placeholder="Search name or parent phone" autocomplete="off" inputmode="search"><div id="nsRes"></div>') +
         picked + sibHtml + addForm +
-        (a ? '' : '<button class="linkb" data-a="newclient">+ New client</button>') + '</div>' +
+        (a ? '' : '<button class="linkb" data-a="newclient">+ Add client</button>') + '</div>' +
       '<div class="fsec"><h4>Coaches' + (f.coaches.length ? '<span>' + f.coaches.length + '</span>' : '') + '</h4><div id="nsCoaches">' + coaches + '</div></div>' +
       '<div class="fsec"><h4>Price' + (f.priceTouched && t ? '<span><button class="linkb" style="padding:0" data-a="autoprice">Use default</button></span>' : '') + '</h4><div class="money"><span>$</span><input class="inp" type="number" inputmode="decimal" min="0" step="1" data-in="price" value="' + esc(f.price) + '" placeholder="Enter price"></div>' + (priceHint ? '<div class="hint">' + esc(priceHint) + '</div>' : '') + '</div>' +
       '<div class="fsec"><h4>Booked via</h4><div class="chips">' + SOURCES.map(x => chip(f.source === x, 'src', x, x)).join('') + '</div>' +
@@ -1460,7 +1510,10 @@ const NewS = {
       return;
     }
     const a = b.dataset.a, val = b.dataset.v, f = this.f;
-    if (a === 'back') { PAGE = f.requestId ? 'requests' : 'today'; renderPage(); if (f.editId) Today.openSheet(f.editId); return; }
+    if (a === 'back') {
+      if (f.from === 'planner') { PAGE = 'planner'; return renderPage(); }
+      PAGE = f.requestId ? 'requests' : 'today'; renderPage(); if (f.editId) Today.openSheet(f.editId); return;
+    }
     if (a === 'type') { this.pickType(val); if (f.err) { delete f.err.type; delete f.err.time; delete f.err.start; delete f.err.end; } }
     else if (a === 'point') f.pointId = f.pointId === val ? '' : val;
     else if (a === 'coach') { const i = f.coaches.indexOf(val); if (i >= 0) f.coaches.splice(i, 1); else f.coaches.push(val); }
@@ -1482,20 +1535,25 @@ const NewS = {
     else if (a === 'newclient') f.adding = { name: f.q && !/\d{3}/.test(f.q) ? f.q : '', phone: /\d{3}/.test(f.q) ? f.q : '', parentName: '', relationship: '', level: '', medical: '', langs: [], dobD: '', dobM: '', dobY: '' };
     else if (a === 'lang') { const L = f.adding.langs, i = L.indexOf(val); if (i >= 0) L.splice(i, 1); else L.push(val); }
     else if (a === 'cancelnew') f.adding = null;
+    else if (a === 'samep') { f.adding.same = f.adding.same === Number(val) ? null : Number(val); }
+    else if (a === 'lead') { f.adding.source = f.adding.source === val ? '' : val; }
     else if (a === 'rel') f.adding.relationship = f.adding.relationship === val ? '' : val;
     else if (a === 'lvl') f.adding.level = f.adding.level === val ? '' : val;
     else if (a === 'addnew') {
       const n = f.adding;
       n.err = {};
       if (!n.name.trim()) n.err.name = 1;
-      if (DIGITS(n.phone).length < 6) n.err.phone = 1;
+      const fp = n.same !== undefined && n.same !== null && n.same !== '' ? (this.fam || [])[n.same] : null;
+      if (!fp && DIGITS(n.phone).length < 6) n.err.phone = 1;
       const dobParts = [n.dobD, n.dobM, n.dobY].filter(Boolean).length;
       if (dobParts && dobParts < 3) n.err.dob = 1;
       if (Object.keys(n.err).length) { this.draw(); return toast(n.err.name ? 'Type the client name' : n.err.phone ? 'Type a phone number' : 'Pick the day, month and year of birth'); }
       const d = DIGITS(n.phone);
-      const same = this.data.customers.filter(c => [c.phone].concat(...c.guardians.map(g => g.phones)).map(DIGITS).some(p => p && (p.endsWith(d.slice(-8)))));
+      const same = fp ? [] : this.data.customers.filter(c => [c.phone].concat(...c.guardians.map(g => g.phones)).map(DIGITS).some(p => p && (p.endsWith(d.slice(-8)))));
       const dob = dobParts === 3 ? n.dobY + '-' + String(n.dobM).padStart(2, '0') + '-' + String(n.dobD).padStart(2, '0') : '';
-      f.clients.push({ new: { name: n.name.trim(), phone: n.phone.trim(), parentName: n.parentName.trim(), relationship: n.relationship, level: n.level, medical: n.medical, language: n.langs.join(', '), dob: dob } });
+      const nw = { name: n.name.trim(), phone: n.phone.trim(), parentName: fp ? '' : n.parentName.trim(), relationship: n.relationship, level: n.level, medical: n.medical, language: n.langs.join(', '), dob: dob, source: n.source || '' };
+      if (fp) { if (fp.guardianId) nw.guardianId = fp.guardianId; else nw.sameAs = fp.sameAs; nw.sameLabel = fp.label.replace(/ \(.*$/, ''); }
+      f.clients.push({ new: nw });
       f.adding = null; f.q = ''; delete (f.err || {}).clients; this.autoPrice();
       if (same.length) toast('This phone already belongs to ' + same.map(c => c.name).join(', ') + '. Check it is not the same client.', null, null, 6000);
     }
@@ -1534,7 +1592,8 @@ const NewS = {
           source: f.source, transport: f.transport, notes: f.notes, coaches: f.coaches, clients: f.clients } });
         store.del('bp_day_' + j.date); delete Today.detail[f.editId];
         toast('Session updated');
-        Today.date = j.date; PAGE = 'today'; renderPage();
+        if (f.from === 'planner') { Planner.date = j.date; PAGE = 'planner'; } else { Today.date = j.date; PAGE = 'today'; }
+        renderPage();
         if (f.clients.some(c => c.new)) this.refreshQuiet();
       } catch (e) { if (e.signin) return expired(); f.saving = false; this.draw(); toast(e.message || 'Could not save. Try again.'); }
       return;
@@ -1710,6 +1769,7 @@ const Cust = {
       (isNew && !adult ? fld('Parent name', 'parent', f.parent) + '<div class="lbl">Parent is the</div>' + chipsHtml(RELS, f.rel, 'frel') : '') +
       '<div class="lbl">Date of birth (optional)</div>' + dobSelects(f.dobD, f.dobM, f.dobY) +
       '<div class="lbl">Languages</div>' + chipsHtml(LANGS, f.langs, 'flang', true) + '<div class="lbl">Sport</div>' + chipsHtml(['Ski', 'Snowboard'], f.sport, 'fsport') +
+      (((jget('bp_booking') || {}).leadSources || []).length ? '<div class="lbl">How did they find us?</div>' + chipsHtml(jget('bp_booking').leadSources, f.lead, 'flead') : '') +
       fld('Notes (from parents, things to take care of…)', 'notes', f.notes, 'area') +
       (isNew ? '' : '<div class="lbl">Status</div>' + chipsHtml(['Active', 'Inactive'], f.status, 'fstatus')) + '</div>' +
       '<div class="savebar"><div class="two"><button class="big sec2" data-a="cancelform" style="color:var(--mute);border-color:var(--line)">Cancel</button><button class="big" data-a="savecust"' + (this.busy ? ' disabled' : '') + '>' + (this.busy ? 'Saving…' : isNew ? 'Add client' : 'Save') + '</button></div></div>';
@@ -1718,7 +1778,7 @@ const Cust = {
     const dob = String(C['Date of Birth'] || '').slice(0, 10).split('-');
     const D = this.det[this.id];
     return { kind: isNew ? 'new' : 'edit', type: C['Client Type'] || (isNew ? 'Child' : (D && D.parents.length ? 'Child' : 'Adult')), name: C['Full Name'] || '', phone: C['Own Phone'] || '', parent: '', rel: '',
-      dobY: dob[0] || '', dobM: dob[1] ? +dob[1] : '', dobD: dob[2] ? +dob[2] : '', langs: String(C['Language'] || '').split(/,\s*/).filter(Boolean), sport: C['Sport'] || '', notes: C['Notes'] || '', status: C['Status'] || 'Active' };
+      dobY: dob[0] || '', dobM: dob[1] ? +dob[1] : '', dobD: dob[2] ? +dob[2] : '', langs: String(C['Language'] || '').split(/,\s*/).filter(Boolean), sport: C['Sport'] || '', lead: C['Lead Source'] || '', notes: C['Notes'] || '', status: C['Status'] || 'Active' };
   },
   medicalForm() {
     const f = this.form;
@@ -1765,14 +1825,14 @@ const Cust = {
     if (a === 'tab') { this.tab = val; this.form = null; return this.draw(); }
     if (a === 'edit') { this.form = this.formFrom(D.customer, false); return this.draw(); }
     if (a === 'cancelform') { this.form = null; if (this.mode === 'new') this.mode = 'list'; return this.draw(); }
-    if (f && { ftype: 'type', frel: 'rel', fsport: 'sport', fstatus: 'status', fblood: 'blood', prel: 'rel', itype: 'itype' }[a]) { const k = { ftype: 'type', frel: 'rel', fsport: 'sport', fstatus: 'status', fblood: 'blood', prel: 'rel', itype: 'itype' }[a]; f[k] = f[k] === val && a !== 'ftype' && a !== 'fstatus' ? '' : val; return this.draw(); }
+    if (f && { ftype: 'type', frel: 'rel', fsport: 'sport', flead: 'lead', fstatus: 'status', fblood: 'blood', prel: 'rel', itype: 'itype' }[a]) { const k = { ftype: 'type', frel: 'rel', fsport: 'sport', flead: 'lead', fstatus: 'status', fblood: 'blood', prel: 'rel', itype: 'itype' }[a]; f[k] = f[k] === val && a !== 'ftype' && a !== 'fstatus' ? '' : val; return this.draw(); }
     if (a === 'flang') { const i = f.langs.indexOf(val); if (i >= 0) f.langs.splice(i, 1); else f.langs.push(val); return this.draw(); }
     if (a === 'pprim') { f.primary = val === 'yes'; return this.draw(); }
     if (a === 'savecust') {
       if (!String(f.name).trim()) return toast('Type the client name');
       const parts = [f.dobD, f.dobM, f.dobY].filter(Boolean).length;
       if (parts && parts < 3) return toast('Pick the day, month and year of birth');
-      const fields = { 'Full Name': f.name.trim(), 'Client Type': f.type, 'Language': f.langs.join(', '), 'Sport': f.sport, 'Notes': f.notes, 'Date of Birth': parts === 3 ? f.dobY + '-' + String(f.dobM).padStart(2, '0') + '-' + String(f.dobD).padStart(2, '0') : '' };
+      const fields = { 'Full Name': f.name.trim(), 'Client Type': f.type, 'Language': f.langs.join(', '), 'Sport': f.sport, 'Lead Source': f.lead || '', 'Notes': f.notes, 'Date of Birth': parts === 3 ? f.dobY + '-' + String(f.dobM).padStart(2, '0') + '-' + String(f.dobD).padStart(2, '0') : '' };
       if (f.type === 'Adult') fields['Own Phone'] = f.phone;
       if (this.mode === 'new') {
         if (DIGITS(f.phone).length < 6) return toast('Type a phone number');
@@ -2245,7 +2305,7 @@ const Exp = {
       const f = this.form;
       const pay = f.category === 'PAYOUT', co = this.d.coaches || [], sel = co.find(c => c.id === f.coachId);
       h += '<div class="fsec"><h4>' + (pay ? 'Pay a coach' : 'New expense') + '</h4><div class="lbl" style="margin-top:0">Date</div><input class="inp" type="date" data-in="date" value="' + esc(f.date) + '">' +
-        '<div class="lbl">What for</div>' + chipsHtml([['PAYOUT', '👤 Coach pay']].concat(this.d.categories.filter(c => c.active).map(c => [c.id, c.name])), f.category, 'cat') +
+        '<div class="lbl">What for</div>' + chipsHtml(this.d.categories.filter(c => c.active).map(c => [c.id, c.name]), f.category, 'cat') +
         (pay ? '<div class="lbl">Coach</div><select class="inp" data-in="coachId"><option value="">Pick the coach</option>' + co.map(c => '<option value="' + esc(c.id) + '"' + (f.coachId === c.id ? ' selected' : '') + '>' + esc(c.name) + (c.due > 0 ? ' · owed ' + $$(c.due) : '') + '</option>').join('') + '</select>' +
           (sel ? '<div class="hint">' + esc(sel.name) + ' is owed ' + $$(sel.due) + ' right now.</div>' : '') : '') +
         '<div class="lbl">Amount</div><div class="money"><span>$</span><input class="inp" type="number" inputmode="decimal" min="0" data-in="amount" value="' + esc(f.amount) + '"></div>' +
@@ -2375,6 +2435,76 @@ const Sea = {
   }
 };
 
+/* ---------- Coach pay: finished sessions not paid yet, one compact box per coach ---------- */
+const CPay = {
+  d: null, edits: {}, method: {}, busy: '',
+  mount() { this.d = jget('bp_cpay'); this.edits = {}; this.draw(); this.load(); },
+  async load() {
+    try { const j = await api('coachPayList'); this.d = j; store.set('bp_cpay', JSON.stringify(j)); if (PAGE === 'coachpay' && !this.typing()) this.draw(); }
+    catch (e) { if (e.signin) return expired(); toast(e.message || 'Could not load'); }
+  },
+  typing() { const ae = document.activeElement; return ae && ae.dataset && ae.dataset.amt; },
+  amt(cid, l) { const k = cid + '|' + l.sessionId; return this.edits[k] !== undefined ? this.edits[k] : l.pay; },
+  held(cid, l) { return l.inHoldback ? Math.round(Number(this.amt(cid, l) || 0) * (this.d.coaches.find(c => c.coachId === cid).holdback.share) * 100) / 100 : 0; },
+  totals(c) { let pay = 0, held = 0; c.lines.forEach(l => { pay += Number(this.amt(c.coachId, l) || 0); held += this.held(c.coachId, l); }); return { pay: Math.round(pay * 100) / 100, held: Math.round(held * 100) / 100 }; },
+  hbText(c) {
+    const H = c.holdback, T = this.totals(c);
+    if (!H.days || !H.share) return '';
+    if (H.complete && !T.held) return 'Holdback collected in full · ' + $$(H.heldBefore) + ' held';
+    return (T.held ? $$(T.held) + ' held from these sessions · ' : '') + 'Total holdback ' + $$(H.heldBefore + T.held) + (H.complete ? ' (complete)' : ' · ' + Math.min(H.fullDone, H.days) + ' of ' + H.days + ' full days');
+  },
+  draw() {
+    const v = $('view');
+    let h = '<div class="form"><div class="fhead"><button class="ibtn" data-p="home" aria-label="Back">&#8249;</button><h1>Coach pay</h1><button class="ibtn" data-p="reload" aria-label="Refresh">&#8635;</button></div>';
+    if (!this.d) { v.innerHTML = h + SKEL_PAGE + '</div>'; return this.bind(); }
+    if (!this.d.coaches.length) h += '<div class="empty" style="padding:30px 10px">Every coach is paid ✓</div>';
+    h += this.d.coaches.map(c => {
+      const T = this.totals(c), m = this.method[c.coachId] || 'Cash';
+      return '<div class="cpbox"><div class="cphead"><b>' + esc(c.name) + '</b><span>' + $$(T.pay - T.held) + '</span></div>' +
+        (this.hbText(c) ? '<div class="cphb">' + esc(this.hbText(c)) + '</div>' : '') +
+        c.lines.map(l => '<div class="cpline"><span class="d">' + esc(new Date(l.date + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' })) + '</span><span class="n">' + esc(l.clients || l.type) + (l.inHoldback ? ' <i>HB</i>' : '') + '</span>' +
+          '<span class="a">$<input type="number" inputmode="decimal" min="0" data-amt="' + esc(c.coachId + '|' + l.sessionId) + '" value="' + esc(this.amt(c.coachId, l)) + '"></span></div>').join('') +
+        '<div class="cptot"><span>Total ' + $$(T.pay) + (T.held ? ' − holdback ' + $$(T.held) : '') + '</span><b>' + $$(T.pay - T.held) + '</b></div>' +
+        '<div class="cpact"><div class="chips">' + ['Cash', 'Whish', 'Bank'].map(x => '<button class="chipb' + (m === x ? ' on' : '') + '" data-p="method" data-c="' + esc(c.coachId) + '" data-v="' + x + '">' + x + '</button>').join('') + '</div>' +
+        '<button class="mini primary" data-p="pay" data-c="' + esc(c.coachId) + '"' + (this.busy === c.coachId ? ' disabled' : '') + '>' + (this.busy === c.coachId ? 'Paying…' : 'Pay ' + esc(c.name.split(' ')[0])) + '</button></div></div>';
+    }).join('');
+    v.innerHTML = h + '</div>';
+    this.bind();
+  },
+  bind() {
+    const v = $('view');
+    v.onclick = e => this.click(e); v.onchange = null;
+    v.oninput = e => {
+      const k = e.target.dataset.amt; if (!k) return;
+      this.edits[k] = e.target.value;
+      const box = e.target.closest('.cpbox'), c = this.d.coaches.find(x => x.coachId === k.split('|')[0]), T = this.totals(c); // update totals without redrawing (keeps the keyboard)
+      box.querySelector('.cphead span').textContent = $$(T.pay - T.held);
+      box.querySelector('.cptot').innerHTML = '<span>Total ' + $$(T.pay) + (T.held ? ' − holdback ' + $$(T.held) : '') + '</span><b>' + $$(T.pay - T.held) + '</b>';
+      const hb = box.querySelector('.cphb'); if (hb) hb.textContent = this.hbText(c);
+    };
+  },
+  async click(e) {
+    const b = e.target.closest('[data-p]'); if (!b) return;
+    const a = b.dataset.p;
+    if (a === 'home') { PAGE = 'today'; return renderPage(); }
+    if (a === 'reload') return this.load();
+    if (a === 'method') { this.method[b.dataset.c] = b.dataset.v; return this.draw(); }
+    if (a === 'pay') {
+      const c = this.d.coaches.find(x => x.coachId === b.dataset.c), T = this.totals(c);
+      if (c.lines.some(l => this.amt(c.coachId, l) === '' || !(Number(this.amt(c.coachId, l)) >= 0))) return toast('Check the amounts');
+      if (!confirmTap(b, 'Tap again: pay ' + $$(T.pay - T.held))) return;
+      this.busy = c.coachId; this.draw();
+      try {
+        const j = await api('payCoach', { coachId: c.coachId, method: this.method[c.coachId] || 'Cash', lines: c.lines.map(l => ({ sessionId: l.sessionId, amount: this.amt(c.coachId, l) })) });
+        this.busy = ''; c.lines.forEach(l => delete this.edits[c.coachId + '|' + l.sessionId]);
+        this.d.coaches = this.d.coaches.filter(x => x !== c); this.draw();
+        toast(c.name + ' paid ' + $$(j.paid) + (j.held ? ' · ' + $$(j.held) + ' held back' : ''));
+        this.load();
+      } catch (err) { if (err.signin) return expired(); this.busy = ''; this.draw(); toast(err.message || 'Could not pay'); }
+    }
+  }
+};
+
 /* ---------- Planner: give each session its coach ---------- */
 const Planner = {
   date: null, list: [], order: null, edit: null, q: '', loading: false,
@@ -2386,7 +2516,8 @@ const Planner = {
     this.draw(); this.load(); ensureCoaches(true).then(() => { if (PAGE === 'planner' && this.edit) this.drawResults(); });
   },
   async load(quiet) {
-    if (this.loading) return; this.loading = true;
+    if (this.loading) { this.again = true; return; } // a new day asked while loading: load it right after
+    this.loading = true; this.again = false;
     const want = this.date;
     try {
       const j = await api('today', { date: want });
@@ -2396,7 +2527,7 @@ const Planner = {
       this.list = j.sessions;
       if (!this.edit) this.draw();
     } catch (e) { if (e.signin) return expired(); if (!quiet) toast(e.message || 'Could not load'); }
-    finally { this.loading = false; }
+    finally { this.loading = false; if (this.again || this.date !== want) { this.again = false; if (this.date !== want || !quiet) this.load(quiet); } }
   },
   /* Session order: as it is, until Sort is tapped. New sessions join at the end. */
   rows() {
@@ -2436,12 +2567,13 @@ const Planner = {
     const live = happening(s), clash = s.coaches.filter(c => clashesFor(c.id, s, this.list).length);
     const chips = s.coaches.map(c => '<span class="cchip' + (clash.indexOf(c) >= 0 ? ' warn' : '') + '">' + esc(c.name) + (this.edit === s.id ? '<button data-p="rm" data-id="' + esc(s.id) + '" data-v="' + esc(c.id) + '" aria-label="Remove">×</button>' : '') + '</span>').join('');
     let h = '<div class="prow2' + (live ? '' : ' dim') + (clash.length ? ' clash' : '') + (this.edit === s.id ? ' editing' : '') + '" id="pl_' + esc(s.id) + '">' +
-      '<div class="ptop">' + Today.tile(s) + '<div class="mid"><div class="names">' + esc(s.clients.map(c => c.name).join(', ') || '—') + '</div><div class="sub">' + esc([s.start + (s.end ? '–' + s.end : ''), s.point, s.clients.map(c => c.level).filter(Boolean)[0], live ? '' : label(s.status)].filter(Boolean).join(' · ')) + '</div></div></div>';
+      '<div class="ptop">' + Today.tile(s) + '<button class="mid" data-p="open" data-id="' + esc(s.id) + '"><div class="names">' + esc(s.clients.map(c => c.name).join(', ') || '—') + '</div><div class="sub">' + esc([s.start + (s.end ? '–' + s.end : ''), s.point, s.clients.map(c => c.level).filter(Boolean)[0], live ? '' : label(s.status)].filter(Boolean).join(' · ')) + '</div></button>' +
+      (live && this.edit !== s.id ? '<button class="cbox' + (s.coaches.length ? '' : ' empty') + (clash.length ? ' warn' : '') + '" data-p="edit" data-id="' + esc(s.id) + '">' + (s.coaches.length ? s.coaches.map(c => '<b>' + esc(c.name) + '</b>').join('') : '+ Coach') + '</button>' : '') + '</div>';
     if (!live) return h + '</div>';
     if (this.edit === s.id) {
       h += '<div class="cfield on">' + chips + '<input id="plQ" value="' + esc(this.q) + '" placeholder="' + (s.coaches.length ? 'Add another coach' : 'Type a coach name') + '" autocomplete="off"></div><div id="plRes">' + coachPickHtml(this.q, s, this.list, 'p', 'pick') + '</div>' +
         '<button class="linkb" data-p="done" style="color:var(--mute)">Done</button>';
-    } else h += '<button class="cfield" data-p="edit" data-id="' + esc(s.id) + '">' + (chips || '<span class="ph">Tap to add a coach</span>') + '</button>';
+    }
     if (clash.length) h += '<div class="cwarn">' + clash.map(c => esc(c.name) + ' also has ' + esc(clashesFor(c.id, s, this.list).map(whoOf).join(', ')) + ' at the same time').join('<br>') + '</div>';
     return h + '</div>';
   },
@@ -2456,7 +2588,7 @@ const Planner = {
     setSessionCoaches(s, ids, j => { store.set('bp_day_' + this.date, JSON.stringify(this.list)); if (!j) this.load(true); });
     store.set('bp_day_' + this.date, JSON.stringify(this.list));
   },
-  click(e) {
+  async click(e) {
     const b = e.target.closest('[data-p]'); if (!b) return;
     const a = b.dataset.p;
     if (a === 'prev') return this.shift(-1);
@@ -2464,6 +2596,10 @@ const Planner = {
     if (a === 'sort') { this.edit = null; return this.sort(); }
     if (a === 'edit') { this.edit = b.dataset.id; this.q = ''; this.draw(); return this.focusRow(this.edit); }
     if (a === 'done') { this.edit = null; this.q = ''; return this.draw(); }
+    if (a === 'open') { // tap the client: edit the session (time, starting point, clients, price)
+      try { const D = await api('sessionDetail', { id: b.dataset.id }); return editSession(b.dataset.id, D, 'planner'); }
+      catch (err) { if (err.signin) return expired(); return toast(err.message || 'Could not open'); }
+    }
     const s = this.list.find(x => x.id === this.edit); if (!s) return;
     if (a === 'pick') { this.change(s, s.coaches.map(c => c.id).concat([b.dataset.v])); this.edit = null; this.q = ''; return this.draw(); }
     if (a === 'rm') { this.change(s, s.coaches.map(c => c.id).filter(x => x !== b.dataset.v)); this.draw(); return this.focusRow(s.id); }
@@ -2495,6 +2631,7 @@ setInterval(() => {
   const quiet = {
     today: () => !Today.openId && Today.load(false, true),
     planner: () => !Planner.edit && Planner.load(true),
+    coachpay: () => !CPay.busy && !Object.keys(CPay.edits).length && CPay.load(),
     cash: () => Cash.counted === '' && !Cash.busy && Cash.load(),
     requests: () => Reqs.load(),
     customers: () => Cust.mode === 'list' && Cust.loadList(),
@@ -2518,6 +2655,7 @@ const REFRESH = {
   coaches: () => Coach.refresh(),
   people: () => Ppl.load(),
   planner: () => Planner.load(),
+  coachpay: () => CPay.load(),
   overview: () => Ov.load(),
   expenses: () => Exp.load(),
   pl: () => Pl.load(),

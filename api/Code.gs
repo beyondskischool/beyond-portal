@@ -1,8 +1,8 @@
 /**
  * ============================================================
- *  BEYOND PORTAL API  -  VERSION v16  (Dec 8, 2026)
+ *  BEYOND PORTAL API  -  VERSION v17  (Dec 9, 2026)
  *  To check which version is live, open the web app URL in a
- *  browser: it shows {"version":"v16"}. The portal menu shows it too.
+ *  browser: it shows {"version":"v17"}. The portal menu shows it too.
  * ============================================================
  * Beyond Ski School Portal - API (Google Apps Script web app)
  * Rules: columns are found by header title only; every write is under a lock;
@@ -10,7 +10,7 @@
  * The front end calls this with fetch(POST, Content-Type text/plain, JSON body).
  */
 
-const API_VERSION = 'v16';
+const API_VERSION = 'v17';
 const LOADER_CHECK_MINUTES = 1; // with the loader: how often it looks for a new version of this file
 
 const CFG = {
@@ -45,6 +45,7 @@ const TABLES = {
   'Sessions': { book: 'season', tab: 'Sessions', prefix: 'SES', r: OC, w: OC },
   'Session Clients': { book: 'season', tab: 'Session Links', prefix: 'SCL', r: OC, w: OC },
   'Session Coaches': { book: 'season', tab: 'Session Links', prefix: 'SCO', r: OC, w: OC },
+  'Voided Payments': { book: 'season', tab: 'Voided', prefix: 'VOD', r: ONLY_OWNER, w: ONLY_OWNER },
   'Payments': { book: 'season', tab: 'Payments', prefix: 'PAY', r: OC, w: OC },
   'Booking Requests': { book: 'season', tab: 'Requests', prefix: 'REQ', r: OC, w: OC },
   'Cash Handovers': { book: 'season', tab: 'Cash & Expenses', prefix: 'HND', r: OC, w: OC },
@@ -113,6 +114,8 @@ function route_(req) {
     case 'moveCash': return withLock_(function () { return moveCash_(user, req); });
     case 'handover': return withLock_(function () { return handover_(user, req); });
     case 'setCoaches': return withLock_(function () { return setCoaches_(user, req); });
+    case 'coachPayList': return coachPayList_(user);
+    case 'payCoach': return withLock_(function () { return payCoach_(user, req); });
     case 'confirmHandover': return withLock_(function () { return confirmHandover_(user, req); });
     case 'customerDetail': return customerDetail_(user, req);
     case 'saveCustomer': return withLock_(function () { return saveCustomer_(user, req); });
@@ -380,6 +383,10 @@ function fillIds_(L, cfg) {
       const id = nextId_(L, cfg);
       L.sh.getRange(i + 1, L.c0).setValue(id);
       t.values[i][c] = id; t.shown[i][c] = id;
+      if (L.key === 'Coach ID') { // a coach typed into the sheet gets a login and code at the same time
+        const nm = String(t.values[i][c + L.headers.indexOf('Full Name')] || '').trim();
+        if (nm) try { addCoachLogin_({ 'Name': 'Portal (sheet entry)', 'Role': OWNER }, id, nm); } catch (e) { console.error('Login for ' + id + ': ' + e); }
+      }
     });
   } finally { lock.releaseLock(); }
 }
@@ -740,7 +747,8 @@ function bookingData_(user, req) {
     return { id: c['Customer ID'], name: c['Full Name'], level: c['Level'] || '', medical: String(c['Medical Notes'] || c['Allergies'] || c['Medical Conditions'] || '').trim(), phone: String(c['Own Phone'] || ''), guardians: gs,
       status: c['Status'] || 'Active', type: c['Client Type'] || (gs.length ? 'Child' : 'Adult'), ageGroup: c['Age Group'] || '', dob: String(c['Date of Birth'] || '').slice(0, 10) };
   });
-  return { ok: true, version: API_VERSION, types: types, points: points, coaches: coaches, customers: customers };
+  let leads = []; try { leads = records_('Lists').filter(function (x) { return active_(x) && x['List Name'] === 'Lead source'; }).sort(function (a, b) { return Number(a['Order']) - Number(b['Order']); }).map(function (x) { return x['Value']; }); } catch (e) {}
+  return { ok: true, version: API_VERSION, types: types, points: points, coaches: coaches, customers: customers, leadSources: leads };
 }
 
 function hoursBetween_(a, b) {
@@ -784,15 +792,21 @@ function checkClientClash_(b, exceptSid) {
 /** Existing clients are checked; new ones are created (with a parent when a parent name is given). Returns [{id, guardian}]. */
 function ensureClients_(user, clients, now) {
   const custs = byId_(records_('Customers'), 'Customer ID');
-  return clients.map(function (c) {
+  const made = [];
+  return clients.map(function (c, idx) {
+    const out = (function () {
     if (c.id) {
       if (!custs[c.id]) throw new Error('Client ' + c.id + ' not found');
       return { id: c.id, guardian: c.guardianId || '' };
     }
     const n = c.new || {};
-    const name = String(n.name || '').trim(), phone = String(n.phone || '').trim(), parent = String(n.parentName || '').trim();
+    const name = String(n.name || '').trim();
     if (!name) throw new Error('New client: type the name');
-    if (!phone) throw new Error('New client: type a phone number');
+    // "Same parent as": an existing parent, or the parent of a new client earlier in this booking
+    let sameG = n.guardianId || '';
+    if (!sameG && n.sameAs !== undefined && n.sameAs !== null && n.sameAs !== '' && made[Number(n.sameAs)]) sameG = made[Number(n.sameAs)].guardian;
+    const phone = String(n.phone || '').trim(), parent = String(n.parentName || '').trim();
+    if (!sameG && !phone) throw new Error('New client: type a phone number');
     const cL = layout_('Customers', false);
     const cust = { 'Full Name': name, 'Status': 'Active', 'Created At': now };
     if (n.level) cust['Level'] = n.level;
@@ -801,11 +815,18 @@ function ensureClients_(user, clients, now) {
     if (/^\d{4}-\d{2}-\d{2}$/.test(String(n.dob || ''))) cust['Date of Birth'] = n.dob;
     if (n.notes) cust['Notes'] = String(n.notes).trim();
     if (n.source) cust['Lead Source'] = n.source;
-    if (!parent) cust['Own Phone'] = phone;
+    if (!parent && !sameG) cust['Own Phone'] = phone;
     cust[cL.key] = nextId_(cL, TABLES['Customers']);
     insert_(cL, 'Customers', cust, user);
     let gid = '';
-    if (parent) {
+    if (sameG) { // linked to the same parent: no new parent record
+      gid = sameG;
+      const lL0 = layout_('Customer Guardians', false);
+      const link0 = { 'Customer ID': cust[cL.key], 'Guardian ID': gid, 'Is Primary': 'Yes', 'Status': 'Active' };
+      if (n.relationship) link0['Relationship'] = n.relationship;
+      link0[lL0.key] = nextId_(lL0, TABLES['Customer Guardians']);
+      insert_(lL0, 'Customer Guardians', link0, user);
+    } else if (parent) {
       const gL = layout_('Guardians', false);
       const g = { 'Full Name': parent, 'Phone 1': phone, 'Phone 1 Label': 'Mobile', 'Phone 1 WhatsApp': 'Yes', 'Status': 'Active' };
       g[gL.key] = nextId_(gL, TABLES['Guardians']);
@@ -818,6 +839,9 @@ function ensureClients_(user, clients, now) {
       insert_(lL, 'Customer Guardians', link, user);
     }
     return { id: cust[cL.key], guardian: gid };
+    })();
+    made[idx] = out;
+    return out;
   });
 }
 
@@ -1027,9 +1051,25 @@ function voidPayment_(user, req) {
   const pay = rowsOf_(L).filter(function (r) { return r['Payment ID'] === req.id; })[0];
   if (!pay) throw new Error('Payment not found');
   if (pay['Handover ID'] && user['Role'] !== OWNER) throw new Error('This cash was already handed to the owner. Ask the owner.');
+  const reason = String(req.reason || '').trim();
+  if (!reason) throw new Error('Write why you are voiding this payment');
   writeRow_(L, pay._row, { 'Status': 'Voided' });
-  log_(user, 'update', 'Payments', req.id, 'Voided');
   const s = records_('Sessions').filter(function (r) { return r['Session ID'] === pay['Session ID']; })[0] || {};
+  // Every detail, for the Activity Log and the Voided tab
+  const custs = byId_(records_('Customers'), 'Customer ID'), coaches = byId_(records_('Coaches'), 'Coach ID'), types = byId_(records_('Session Types'), 'Type ID');
+  const clients = records_('Session Clients').filter(function (l) { return l['Session ID'] === pay['Session ID'] && l['Status'] !== 'Removed'; }).map(function (l) { return (custs[l['Customer ID']] || {})['Full Name'] || l['Customer ID']; }).join(', ');
+  const cos = records_('Session Coaches').filter(function (l) { return l['Session ID'] === pay['Session ID'] && l['Status'] !== 'Removed'; }).map(function (l) { return (coaches[l['Coach ID']] || {})['Full Name'] || l['Coach ID']; }).join(', ');
+  const v = { 'Voided At': nowStr_(), 'Voided By': user['Name'], 'Reason': reason, 'Payment ID': req.id, 'Session ID': pay['Session ID'], 'Session Date': String(s['Date'] || '').slice(0, 10),
+    'Session Type': (types[s['Session Type ID']] || {})['Type Name'] || '', 'Clients': clients, 'Coaches': cos, 'Amount': money_(pay['Amount']), 'Method': pay['Method'] || '',
+    'Cash Location': pay['Cash Location'] || '', 'Paid By': pay['Paid By'] || '', 'Received By': pay['Received By'] || '', 'Paid At': pay['Date and Time'] || '' };
+  log_(user, 'update', 'Payments', req.id, 'Voided ' + v['Amount'] + ' ' + v['Method'] + ' · session ' + v['Session ID'] + ' (' + v['Session Date'] + ', ' + v['Session Type'] + ') · clients: ' + (clients || '—') +
+    ' · coach: ' + (cos || '—') + ' · paid by ' + (v['Paid By'] || '—') + ', received by ' + (v['Received By'] || '—') + (v['Cash Location'] ? ', cash ' + v['Cash Location'] : '') + ' · reason: ' + reason);
+  try { // seasons made before the Voided tab existed simply skip this
+    const vL = layout_('Voided Payments', false);
+    Object.keys(v).forEach(function (k) { if (vL.headers.indexOf(k) < 0) delete v[k]; });
+    v[vL.key] = nextId_(vL, TABLES['Voided Payments']);
+    insert_(vL, 'Voided Payments', v, Object.assign({}, user, { 'Role': OWNER }));
+  } catch (e) { console.error('Voided tab: ' + e); }
   return { ok: true, money: sessionMoney_(pay['Session ID'], s['Price']) };
 }
 
@@ -1330,8 +1370,9 @@ const COACH_PUBLIC = ['Coach ID', 'Full Name', 'Phone', 'Emergency Contact Name'
 function coachesList_(user) {
   onlyOC_(user);
   const own = user['Role'] === OWNER;
+  const all = records_('Coaches'); // read first: coaches typed into the sheet get their ID and login here
   const logins = {}; records_('Users').forEach(function (u) { if (u['Role'] === COACH && u['Coach ID'] && u['Status'] === 'Active') logins[u['Coach ID']] = true; });
-  const coaches = records_('Coaches').map(function (c) {
+  const coaches = all.map(function (c) {
     return { id: c['Coach ID'], name: c['Full Name'], phone: String(c['Phone'] || ''), status: c['Status'] || 'Active', sport: c['Sport'] || '', languages: c['Languages'] || '',
       certified: c['Certified'] || '', type: c['Type'] || '', grade: own ? (c['Grade'] || '') : undefined, hasLogin: !!logins[c['Coach ID']] };
   });
@@ -1371,9 +1412,13 @@ function coachDetail_(user, req) {
   // Season holdback: a share of the first full days taught (settings: "Holdback share" and "Holdback days (full days)")
   const set = {}; records_('Settings').forEach(function (r) { set[r['Setting']] = r['Value']; });
   const share = Number(set['Holdback share']) || 0, days = Number(set['Holdback days (full days)']) || 0;
-  const done = work.filter(function (w) { return w.status === 'Finished'; });
+  // Coach pay counts only once it is paid on the Coach pay page (a Payout entry for that session)
+  const paidIds = {}; ledger.forEach(function (e) { if (e.type === 'Payout' && e.sessionId) paidIds[e.sessionId] = true; });
+  work.forEach(function (w) { w.paid = !!paidIds[w.id]; });
+  const done = work.filter(function (w) { return w.status === 'Finished' && w.paid; });
   const earned = done.reduce(function (a, w) { return a + (w.pay || 0); }, 0);
-  const holdback = done.filter(function (w) { return w.basis === 'Full'; }).slice(0, days).reduce(function (a, w) { return a + (w.pay || 0) * share; }, 0);
+  const hbIds = holdbackIds_(work, days);
+  const holdback = done.filter(function (w) { return hbIds[w.id]; }).reduce(function (a, w) { return a + (w.pay || 0) * share; }, 0);
   const sum = function (t, k) { return ledger.filter(function (e) { return e.type === t; }).reduce(function (a, e) { return a + e[k]; }, 0); };
   const released = sum('Holdback release', 'credit') + sum('Holdback release', 'debit');
   const payouts = sum('Payout', 'debit'), deductions = sum('Deduction', 'debit'), cashHeld = sum('Cash held', 'debit');
@@ -1492,6 +1537,86 @@ function saveUser_(user, req) {
   return { ok: true, id: f[L.key], code: f['Access Code'] };
 }
 
+/* ------------------------------------------------------------ Coach pay page (owner and coordinator) */
+
+/* Holdback: a share of the coach's first N full days (finished), in date order. */
+function holdbackIds_(work, days) {
+  const ids = {};
+  work.filter(function (w) { return w.status === 'Finished' && w.basis === 'Full'; })
+    .sort(function (a, b) { return String(a.date + a.start).localeCompare(String(b.date + b.start)); })
+    .slice(0, days).forEach(function (w) { ids[w.id] = true; });
+  return ids;
+}
+function holdbackSettings_() {
+  const set = {}; records_('Settings').forEach(function (r) { set[r['Setting']] = r['Value']; });
+  return { share: Number(set['Holdback share']) || 0, days: Number(set['Holdback days (full days)']) || 0 };
+}
+
+/** Every coach with finished sessions not paid yet: one box each, with the holdback status. */
+function coachPayList_(user) {
+  onlyOC_(user);
+  const H = holdbackSettings_(), r2 = function (n) { return Math.round(n * 100) / 100; };
+  const sessions = byId_(records_('Sessions'), 'Session ID'), types = byId_(records_('Session Types'), 'Type ID'), custs = byId_(records_('Customers'), 'Customer ID');
+  const cl = records_('Session Clients').filter(function (l) { return l['Status'] !== 'Removed'; });
+  const paid = {}; records_('Coach Ledger').forEach(function (e) { if (e['Entry Type'] === 'Payout' && e['Status'] !== 'Voided' && e['Session ID']) paid[e['Coach ID'] + '|' + e['Session ID']] = true; });
+  const links = records_('Session Coaches').filter(function (l) { return l['Status'] !== 'Removed'; });
+  const boxes = records_('Coaches').map(function (c) {
+    const cid = c['Coach ID'];
+    const work = links.filter(function (l) { return l['Coach ID'] === cid; }).map(function (l) {
+      const s = sessions[l['Session ID']] || {};
+      return { id: l['Session ID'], date: String(s['Date'] || '').slice(0, 10), start: s['Start Time'] || '', status: s['Status'] || '', basis: l['Pay Basis'] || '',
+        pay: l['Coach Pay'] === '' ? 0 : money_(l['Coach Pay']), paid: !!paid[cid + '|' + l['Session ID']], type: (types[s['Session Type ID']] || {})['Type Name'] || '',
+        clients: cl.filter(function (x) { return x['Session ID'] === l['Session ID']; }).map(function (x) { return (custs[x['Customer ID']] || {})['Full Name'] || ''; }).join(', ') };
+    });
+    const hb = holdbackIds_(work, H.days);
+    const lines = work.filter(function (w) { return w.status === 'Finished' && !w.paid; }).sort(function (a, b) { return String(a.date + a.start).localeCompare(String(b.date + b.start)); })
+      .map(function (w) { return { sessionId: w.id, date: w.date, type: w.type, clients: w.clients, pay: w.pay, held: hb[w.id] ? r2(w.pay * H.share) : 0, inHoldback: !!hb[w.id] }; });
+    if (!lines.length) return null;
+    const fullDone = work.filter(function (w) { return w.status === 'Finished' && w.basis === 'Full'; }).length;
+    const heldBefore = r2(work.filter(function (w) { return w.paid && hb[w.id]; }).reduce(function (t, w) { return t + w.pay * H.share; }, 0));
+    return { coachId: cid, name: c['Full Name'], lines: lines, holdback: { share: H.share, days: H.days, heldBefore: heldBefore, complete: H.days > 0 && fullDone >= H.days, fullDone: fullDone } };
+  }).filter(Boolean).sort(function (a, b) { return a.name.localeCompare(b.name); });
+  return { ok: true, coaches: boxes };
+}
+
+/** Pays a coach for some finished sessions. An edited amount simply becomes that session's pay.
+    Only now does the pay reach the coach's statement and the P&L. */
+function payCoach_(user, req) {
+  onlyOC_(user);
+  const cid = req.coachId, method = String(req.method || 'Cash');
+  const coach = records_('Coaches').filter(function (c) { return c['Coach ID'] === cid; })[0];
+  if (!coach) throw new Error('Coach not found');
+  const want = (req.lines || []).filter(function (x) { return x && x.sessionId; });
+  if (!want.length) throw new Error('Nothing to pay');
+  const H = holdbackSettings_(), r2 = function (n) { return Math.round(n * 100) / 100; };
+  const sessions = byId_(records_('Sessions'), 'Session ID');
+  const lL = layout_('Session Coaches', false);
+  const links = rowsOf_(lL).filter(function (l) { return l['Coach ID'] === cid && l['Status'] !== 'Removed'; });
+  const already = {}; records_('Coach Ledger').forEach(function (e) { if (e['Entry Type'] === 'Payout' && e['Status'] !== 'Voided' && e['Coach ID'] === cid && e['Session ID']) already[e['Session ID']] = true; });
+  const work = links.map(function (l) { const s = sessions[l['Session ID']] || {}; return { id: l['Session ID'], date: String(s['Date'] || '').slice(0, 10), start: s['Start Time'] || '', status: s['Status'] || '', basis: l['Pay Basis'] || '' }; });
+  const hb = holdbackIds_(work, H.days);
+  const writer = Object.assign({}, user, { 'Role': OWNER }), eL = layout_('Coach Ledger', false);
+  let total = 0, held = 0;
+  want.forEach(function (x) {
+    const l = links.filter(function (k) { return k['Session ID'] === x.sessionId; })[0];
+    if (!l) throw new Error('Session ' + x.sessionId + ' is not on ' + coach['Full Name']);
+    if ((sessions[x.sessionId] || {})['Status'] !== 'Finished') throw new Error('Session ' + x.sessionId + ' is not finished');
+    if (already[x.sessionId]) throw new Error('Session ' + x.sessionId + ' is already paid');
+    const amt = money_(x.amount);
+    if (!(amt >= 0)) throw new Error('Check the amount for ' + x.sessionId);
+    writeRow_(lL, l._row, { 'Coach Pay': amt, 'Pay Locked': 'Yes' });
+    const h = hb[x.sessionId] ? r2(amt * H.share) : 0;
+    const e = { 'Coach ID': cid, 'Date': todayStr_(), 'Entry Type': 'Payout', 'Session ID': x.sessionId, 'Debit': r2(amt - h), 'Status': 'Recorded', 'Visible To Coach': 'Yes',
+      'Description': PAID_BY + user['Name'] + ' · ' + method + ' · Coach pay' + (h ? ' (' + h + ' held back)' : '') };
+    Object.keys(e).forEach(function (k) { if (eL.headers.indexOf(k) < 0) delete e[k]; });
+    e[eL.key] = nextId_(eL, TABLES['Coach Ledger']);
+    insert_(eL, 'Coach Ledger', e, writer);
+    total += amt - h; held += h;
+  });
+  log_(user, 'update', 'Coach Ledger', cid, 'Paid ' + coach['Full Name'] + ' ' + r2(total) + ' ' + method + ' for ' + want.length + ' session(s)' + (held ? ', ' + r2(held) + ' held back' : ''));
+  return { ok: true, paid: r2(total), held: r2(held) };
+}
+
 /* ------------------------------------------------------------ Coach portal */
 
 /** A coach's own sessions for a day, with what they need on the slope: levels, stages, medical notes, last feedback.
@@ -1531,7 +1656,7 @@ function coachMyPay_(user) {
   const full = coachDetail_({ 'Role': OWNER, 'Name': user['Name'] }, { id: user['Coach ID'] });
   const S = full.statement;
   return { ok: true, statement: { earned: S.earned, sessions: S.sessions, holdback: S.holdback, holdbackHeld: S.holdbackHeld, released: S.released, payouts: S.payouts },
-    work: full.work.map(function (w) { return { date: w.date, type: w.type, status: w.status, pay: w.pay, clients: w.clients }; }),
+    work: full.work.map(function (w) { return { date: w.date, type: w.type, status: w.status, pay: w.paid ? w.pay : null, paid: w.paid, clients: w.clients }; }),
     ledger: full.ledger.filter(function (e) { return e.visible && e.type !== 'Deduction'; }) };
 }
 
@@ -1580,7 +1705,9 @@ function weekStart_(dateStr) {
 /** Shared numbers: every session with its price, coach pay and payments. */
 function money_book_() {
   const sessions = records_('Sessions'), types = byId_(records_('Session Types'), 'Type ID');
-  const pay = {}; records_('Session Coaches').forEach(function (l) { if (l['Status'] !== 'Removed') pay[l['Session ID']] = (pay[l['Session ID']] || 0) + money_(l['Coach Pay']); });
+  const paidKey = {}; records_('Coach Ledger').forEach(function (e) { if (e['Entry Type'] === 'Payout' && e['Status'] !== 'Voided' && e['Session ID']) paidKey[e['Coach ID'] + '|' + e['Session ID']] = true; });
+  const pay = {}; records_('Session Coaches').forEach(function (l) { // coach pay is a cost once it is paid on the Coach pay page
+    if (l['Status'] !== 'Removed' && paidKey[l['Coach ID'] + '|' + l['Session ID']]) pay[l['Session ID']] = (pay[l['Session ID']] || 0) + money_(l['Coach Pay']); });
   const paid = {}; const payments = records_('Payments').filter(function (p) { return p['Status'] === 'Recorded'; });
   payments.forEach(function (p) { paid[p['Session ID']] = (paid[p['Session ID']] || 0) + money_(p['Amount']); });
   const list = sessions.map(function (s) {
