@@ -1,8 +1,8 @@
 /**
  * ============================================================
- *  BEYOND PORTAL API  -  VERSION v14  (Dec 8, 2026)
+ *  BEYOND PORTAL API  -  VERSION v15  (Dec 8, 2026)
  *  To check which version is live, open the web app URL in a
- *  browser: it shows {"version":"v14"}. The portal menu shows it too.
+ *  browser: it shows {"version":"v15"}. The portal menu shows it too.
  * ============================================================
  * Beyond Ski School Portal - API (Google Apps Script web app)
  * Rules: columns are found by header title only; every write is under a lock;
@@ -10,7 +10,8 @@
  * The front end calls this with fetch(POST, Content-Type text/plain, JSON body).
  */
 
-const API_VERSION = 'v14';
+const API_VERSION = 'v15';
+const LOADER_CHECK_MINUTES = 1; // with the loader: how often it looks for a new version of this file
 
 const CFG = {
   MASTER_ID: '1FyzcgFK5E8Dw-hZk4rCPyN75SiELlUJ6jJBi-5bnAdY',

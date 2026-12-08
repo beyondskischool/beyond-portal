@@ -13,7 +13,7 @@
 
 const LOADER = {
   SOURCE: 'https://raw.githubusercontent.com/beyondskischool/beyond-portal/main/api/Code.gs',
-  CHECK_MINUTES: 5,   // how often to look for a new version
+  CHECK_MINUTES: 1,   // how often to look for a new version (the API can change this itself: LOADER_CHECK_MINUTES)
   CHUNK: 8000         // stored in pieces (script properties hold 9 KB each)
 };
 
@@ -33,7 +33,8 @@ function api_() {
   if (API_) return API_;
   const props = PropertiesService.getScriptProperties();
   const checked = Number(props.getProperty('SRC_CHECKED') || 0);
-  if (!props.getProperty('SRC_PARTS') || Date.now() - checked > LOADER.CHECK_MINUTES * 60000) {
+  const every = Number(props.getProperty('CHECK_MINUTES')) || LOADER.CHECK_MINUTES;
+  if (!props.getProperty('SRC_PARTS') || Date.now() - checked > every * 60000) {
     try { refresh_(false); } catch (err) { console.error('API update check failed, using the saved copy: ' + err); }
   }
   API_ = compile_(read_(PropertiesService.getScriptProperties()));
@@ -45,7 +46,8 @@ function compile_(src) {
   if (!src) throw new Error('The API is not loaded yet. Run "setup" in the Apps Script editor.');
   return new Function(src + '\n;return { doGet: doGet, doPost: doPost, version: API_VERSION,' +
     ' setupCodes: typeof setupCodes === "function" ? setupCodes : function () {},' +
-    ' authorizeDrive: typeof authorizeDrive === "function" ? authorizeDrive : function () {} };')();
+    ' authorizeDrive: typeof authorizeDrive === "function" ? authorizeDrive : function () {},' +
+    ' checkMinutes: typeof LOADER_CHECK_MINUTES === "number" ? LOADER_CHECK_MINUTES : 0 };')();
 }
 
 function read_(props) {
@@ -67,12 +69,13 @@ function refresh_(force) {
     if (res.getResponseCode() !== 200) throw new Error('GitHub answered ' + res.getResponseCode());
     const src = res.getContentText();
     if (src.indexOf('BEYOND PORTAL API') < 0) throw new Error('This does not look like the portal API');
-    if (src === read_(props)) return compile_(src).version + ' (no change)';
+    if (src === read_(props)) return 'no change';
     const mod = compile_(src); // throws if broken: the saved copy stays live
     const old = Number(props.getProperty('SRC_PARTS') || 0), parts = {};
     let n = 0;
     for (let i = 0; i < src.length; i += LOADER.CHUNK) parts['SRC_' + (n++)] = src.slice(i, i + LOADER.CHUNK);
     parts.SRC_PARTS = String(n);
+    if (mod.checkMinutes > 0) parts.CHECK_MINUTES = String(mod.checkMinutes); // the API decides how often to look for the next version
     props.setProperties(parts);
     for (let i = n; i < old; i++) props.deleteProperty('SRC_' + i);
     return mod.version;
