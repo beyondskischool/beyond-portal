@@ -84,6 +84,6 @@ function refresh_(force) {
 
 /* Never called. It names the Google services the API uses, so Google asks for the right permissions. */
 function scopes_() {
-  SpreadsheetApp.openById(''); DriveApp.getFileById(''); CacheService.getScriptCache(); LockService.getScriptLock();
+  SpreadsheetApp.openById('').insertSheet(''); DriveApp.getFileById('').makeCopy(''); DriveApp.getFileById('').getParents(); CacheService.getScriptCache(); LockService.getScriptLock();
   PropertiesService.getScriptProperties(); UrlFetchApp.fetch(''); Utilities.formatDate(new Date(), 'UTC', 'yyyy'); Logger.log('');
 }
